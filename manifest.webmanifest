@@ -1,0 +1,25 @@
+{
+  "name": "禾木吉克普林 · 离线粉雪GPS地图",
+  "short_name": "吉克普林",
+  "description": "禾木吉克普林国际滑雪度假区官方雪道图、12条实景GIF、推荐粉雪线路与OpenStreetMap无网卫星GPS定位",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b1324",
+  "theme_color": "#0b1324",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
