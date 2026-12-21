@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hemu-jikepulin-pwa-v1';
+const CACHE_NAME = 'hemu-jikepulin-pwa-v2';
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -36,12 +36,14 @@ async function precacheAll() {
       const existing = await cache.match(url);
       if (!existing) {
         const resp = await fetch(url, { cache: 'reload' });
-        if (resp && resp.ok) await cache.put(url, resp);
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        await cache.put(url, resp);
       }
       done++;
       await notifyClients({ type: 'CACHE_PROGRESS', done, total });
     } catch (err) {
-      await notifyClients({ type: 'CACHE_ERROR', url, message: String(err) });
+      await notifyClients({ type: 'CACHE_ERROR', url, done, total, message: String(err) });
+      throw err;
     }
   }
   await notifyClients({ type: 'CACHE_READY', done, total });
@@ -53,9 +55,7 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.delete('hemu-jikepulin-pwa-v1').then(() => self.clients.claim())
   );
 });
 
@@ -72,7 +72,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((cached) => {
+    caches.match(req, { cacheName: CACHE_NAME, ignoreSearch: true }).then((cached) => {
       if (cached) return cached;
       return fetch(req).then((resp) => {
         if (resp && resp.ok && resp.type === 'basic') {
@@ -81,7 +81,7 @@ self.addEventListener('fetch', (event) => {
         }
         return resp;
       }).catch(() => {
-        if (req.mode === 'navigate') return caches.match('./index.html');
+        if (req.mode === 'navigate') return caches.match('./index.html', { cacheName: CACHE_NAME });
         return new Response('Offline', { status: 503 });
       });
     })

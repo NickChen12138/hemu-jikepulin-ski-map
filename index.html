@@ -1,461 +1,619 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#0b1324" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#f3f6fa" id="metaThemeColor" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="吉克普林" />
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="apple-touch-icon" href="./icon-180.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-<title>禾木吉克普林官方雪道图 · 点击放大聚焦版</title>
+<title>禾木吉克普林 · 离线粉雪地图</title>
 <style>
+  /* Impeccable Operate Mode · Swiss Alpine Field-Instrument Palette (OKLCH tinted glacier neutrals) */
+  :root, [data-theme="light"] {
+    --bg: oklch(0.972 0.006 238);
+    --surface: oklch(0.992 0.003 238);
+    --surface-2: oklch(0.946 0.009 238);
+    --ink: oklch(0.195 0.018 248);
+    --ink-2: oklch(0.415 0.018 246);
+    --border: oklch(0.868 0.012 242);
+    --border-strong: oklch(0.76 0.016 244);
 
-  :root {
-    --background: #0b1324;
-    --foreground: #f1f5f9;
-    --muted-foreground: #94a3b8;
-    --card: #111c33;
-    --secondary: #1e293b;
-    --border: rgba(148, 163, 184, 0.24);
-    --primary: #2563eb;
-    --primary-foreground: #ffffff;
-    --ring: #38bdf8;
-    --info: #38bdf8;
-    --warning-surface: rgba(245, 158, 11, 0.16);
-    --warning-foreground: #fcd34d;
-    --destructive-surface: rgba(239, 68, 68, 0.18);
-    --destructive-foreground: #fca5a5;
-    --radius: 10px;
+    --accent: oklch(0.48 0.165 252);
+    --accent-ink: oklch(0.985 0.004 240);
+    --accent-soft: oklch(0.935 0.032 250);
+
+    --top-fg: oklch(0.36 0.115 162);
+    --top-bg: oklch(0.935 0.038 162);
+    --top-bd: oklch(0.78 0.08 162);
+
+    --niche-fg: oklch(0.38 0.125 252);
+    --niche-bg: oklch(0.935 0.035 252);
+    --niche-bd: oklch(0.78 0.08 252);
+
+    --ctrl-fg: oklch(0.44 0.125 65);
+    --ctrl-bg: oklch(0.945 0.042 75);
+    --ctrl-bd: oklch(0.80 0.09 70);
+
+    --ban-fg: oklch(0.42 0.165 24);
+    --ban-bg: oklch(0.945 0.038 24);
+    --ban-bd: oklch(0.80 0.095 24);
+
+    --shadow-sm: 0 1px 2px oklch(0.2 0.02 250 / 0.06);
+    --shadow-md: 0 8px 24px oklch(0.18 0.025 250 / 0.10);
+    --radius-lg: 14px;
+    --radius-md: 10px;
+    --radius-pill: 999px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
   }
+
+  [data-theme="dark"] {
+    --bg: oklch(0.17 0.018 252);
+    --surface: oklch(0.215 0.020 252);
+    --surface-2: oklch(0.265 0.022 252);
+    --ink: oklch(0.95 0.008 240);
+    --ink-2: oklch(0.76 0.015 242);
+    --border: oklch(0.33 0.020 250);
+    --border-strong: oklch(0.44 0.025 250);
+
+    --accent: oklch(0.66 0.155 248);
+    --accent-ink: oklch(0.14 0.02 252);
+    --accent-soft: oklch(0.28 0.055 248);
+
+    --top-fg: oklch(0.82 0.125 162);
+    --top-bg: oklch(0.25 0.045 162);
+    --top-bd: oklch(0.45 0.095 162);
+
+    --niche-fg: oklch(0.80 0.12 248);
+    --niche-bg: oklch(0.25 0.045 248);
+    --niche-bd: oklch(0.45 0.095 248);
+
+    --ctrl-fg: oklch(0.84 0.125 75);
+    --ctrl-bg: oklch(0.27 0.048 70);
+    --ctrl-bd: oklch(0.48 0.095 70);
+
+    --ban-fg: oklch(0.82 0.135 24);
+    --ban-bg: oklch(0.26 0.055 24);
+    --ban-bd: oklch(0.48 0.115 24);
+
+    --shadow-sm: 0 1px 2px oklch(0.08 0.015 250 / 0.35);
+    --shadow-md: 0 10px 28px oklch(0.06 0.015 250 / 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  ::selection { background: var(--accent-soft); color: var(--ink); }
+
   html, body {
-    background: var(--background);
-    color: var(--foreground);
-    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
-    max-width: 960px;
-    margin: 0 auto;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink);
+    background: var(--bg);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
   }
-  .pwa-banner {
+
+  .app-shell {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Unified Single-Row Alpine App Bar (Distilled from 4 cluttered bars down to 1) */
+  .app-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 11px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+  .brand-cluster {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .brand-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  .brand-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+  .status-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+  .status-dot.ready { background: oklch(0.56 0.16 158); }
+  .status-dot.offline { background: oklch(0.68 0.16 70); }
+
+  .header-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Segmented Control */
+  .seg-group {
+    display: inline-flex;
+    padding: 3px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    gap: 2px;
+  }
+  .seg-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 36px;
+    padding: 5px 10px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--ink-2);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 180ms var(--ease), color 180ms var(--ease);
+  }
+  .seg-btn:hover { color: var(--ink); }
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Uniform Icon/Action Button Vocabulary */
+  .ui-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 38px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 180ms var(--ease), border-color 180ms var(--ease), color 180ms var(--ease), transform 120ms var(--ease);
+  }
+  .ui-btn:hover { background: var(--surface-2); border-color: var(--border-strong); }
+  .ui-btn:active { transform: scale(0.98); }
+  .ui-btn:focus-visible, .seg-btn:focus-visible, .chip-btn:focus-visible, .zone-row:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .ui-btn.is-active {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+  .ui-btn.is-rec {
+    background: oklch(0.50 0.19 24);
+    color: oklch(0.985 0.005 24);
+    border-color: oklch(0.50 0.19 24);
+  }
+  .ui-btn.icon-only {
+    padding: 7px 10px;
+    min-width: 40px;
+  }
+  .ui-ico {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* GPS Action Dock + Live Telemetry (Integrated cleanly below header, above or docked to map) */
+  .field-toolbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
     padding: 8px 12px;
-    background: linear-gradient(135deg, #13223f, #0f1b33);
-    border: 1px solid rgba(56, 189, 248, 0.32);
-    border-radius: var(--radius);
-    font-size: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
   }
-  .pwa-brand {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 800;
-    font-size: 13.5px;
-  }
-  .pwa-brand img {
-    width: 28px;
-    height: 28px;
-    border-radius: 7px;
-    border: 1px solid rgba(255,255,255,0.2);
-  }
-  .pwa-status-row {
+  .toolbar-left, .toolbar-right {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
   }
-  .pwa-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 3px 9px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 700;
-    background: rgba(56, 189, 248, 0.14);
-    color: #7dd3fc;
-    border: 1px solid rgba(56, 189, 248, 0.3);
-  }
-  .pwa-chip.ready {
-    background: rgba(16, 185, 129, 0.16);
-    color: #6ee7b7;
-    border-color: rgba(16, 185, 129, 0.4);
-  }
-  .pwa-chip.offline {
-    background: rgba(245, 158, 11, 0.18);
-    color: #fde68a;
-    border-color: rgba(245, 158, 11, 0.4);
-  }
-  .install-modal {
-    position: fixed;
-    inset: 0;
-    background: rgba(2, 6, 23, 0.82);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 120;
-    padding: 16px;
-  }
-  .install-modal.open { display: flex; }
-  .install-card {
-    width: 100%;
-    max-width: 420px;
-    background: #111c33;
-    border: 1px solid rgba(148, 163, 184, 0.32);
-    border-radius: 14px;
-    padding: 16px;
+  .legend-inline {
     display: flex;
-    flex-direction: column;
-    gap: 10px;
-    color: #f1f5f9;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
     font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-2);
   }
-  .install-card h3 { font-size: 15px; font-weight: 800; }
-  .install-step {
-    background: rgba(30, 41, 59, 0.8);
-    border: 1px solid rgba(148, 163, 184, 0.2);
-    border-radius: 9px;
-    padding: 9px 11px;
-    font-size: 12px;
-    line-height: 1.55;
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body {
-    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif);
-    color: var(--foreground, #18181b);
-    line-height: 1.45;
-  }
-  .wrap {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .top-bar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 12px;
-    background: var(--card, rgba(128,128,128,0.06));
-    border: 1px solid var(--border, rgba(128,128,128,0.22));
-    border-radius: var(--radius, 10px);
-    font-size: 12px;
-  }
-  .legend-items {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 11px;
-    align-items: center;
-  }
-  .leg {
+  .leg-item {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    font-weight: 600;
+    gap: 6px;
+    white-space: nowrap;
   }
-  .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-  .dot-top { background: #10b981; }
-  .dot-niche { background: #3b82f6; }
-  .dot-ctrl { background: #f59e0b; }
-  .dot-ban { background: #ef4444; }
-  .sub-note {
-    font-size: 11px;
-    color: var(--muted-foreground, #71717a);
+  .leg-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex-shrink: 0;
   }
 
-  .map-stage {
+  /* Live Telemetry Strip (No side-tab bar! Clean full tinted border) */
+  .telemetry-strip {
+    display: none;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    align-items: center;
+    padding: 10px 14px;
+    background: var(--accent-soft);
+    border: 1px solid var(--niche-bd);
+    border-radius: var(--radius-md);
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .telemetry-strip.active { display: flex; }
+  .tele-cell {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .tele-k {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .tele-v {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .tele-v.ok { color: var(--top-fg); }
+  .tele-v.warn { color: var(--ban-fg); }
+
+  /* Primary Map Canvas (Hero Surface) */
+  .map-stage, .osm-stage {
     position: relative;
     width: 100%;
-    border-radius: var(--radius, 10px);
+    border-radius: var(--radius-lg);
     overflow: hidden;
-    border: 1px solid var(--border, rgba(128,128,128,0.25));
-    background: var(--card, #0f172a);
+    border: 1px solid var(--border);
+    background: oklch(0.16 0.018 252);
+    color: oklch(0.96 0.008 240);
     user-select: none;
     touch-action: none;
   }
+  .map-stage.hidden-view { display: none; }
+  .osm-stage { display: none; }
+  .osm-stage.active { display: block; }
   .map-stage.zoomed { cursor: grab; }
-  .map-stage.dragging { cursor: grabbing; }
+  .map-stage.dragging, svg.osm-svg.dragging { cursor: grabbing; }
 
-  svg.official-overlay {
+  svg.official-overlay, svg.osm-svg {
     width: 100%;
     height: auto;
     display: block;
   }
-  .ov-item { cursor: pointer; transition: opacity 0.22s ease; }
+  svg.osm-svg { cursor: grab; }
+
+  .ov-item { cursor: pointer; transition: opacity 220ms var(--ease); }
   .ov-item:hover polygon { fill-opacity: 0.34; }
   .ov-item.focused polygon {
     fill-opacity: 0.08;
     stroke-width: 3.0;
-    filter: drop-shadow(0 0 6px rgba(255,255,255,0.7));
+    filter: drop-shadow(0 0 6px oklch(0.99 0 0 / 0.7));
   }
-  .ov-badge { cursor: pointer; transition: opacity 0.22s ease; }
-  #mapBgDenoised, #spotReveal {
-    transition: opacity 0.26s ease;
-  }
+  .ov-badge { cursor: pointer; transition: opacity 220ms var(--ease); }
+  #mapBgDenoised, #spotReveal { transition: opacity 260ms var(--ease); }
 
-  /* Zoom-only detailed route layers */
-  .route-layer {
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.28s ease;
-  }
-  .route-layer.visible {
-    opacity: 1;
-  }
-  .rt-casing {
-    fill: none;
-    stroke: #0f172a;
-    stroke-width: 4.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-opacity: 0.85;
-  }
-  .rt-main {
-    fill: none;
-    stroke: #34d399;
-    stroke-width: 2.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 8 4;
-    animation: flowDash 1.4s linear infinite;
-  }
-  .rt-alt {
-    fill: none;
-    stroke: #38bdf8;
-    stroke-width: 2.3;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 6 4;
-    animation: flowDash 1.7s linear infinite;
-  }
-  .rt-avoid {
-    fill: none;
-    stroke: #f87171;
-    stroke-width: 2.2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 3 4;
-  }
-  @keyframes flowDash {
-    to { stroke-dashoffset: -24; }
-  }
-  .rt-pill {
-    fill: #0f172a;
-    fill-opacity: 0.9;
-    stroke-width: 1;
-  }
-  .rt-pill-main { stroke: #34d399; }
-  .rt-pill-alt { stroke: #38bdf8; }
-  .rt-pill-warn { fill: #7f1d1d; fill-opacity: 0.94; stroke: #fca5a5; }
-  .rt-txt {
-    fill: #ffffff;
-    font-size: 8.2px;
-    font-weight: 700;
-    text-anchor: middle;
-  }
-  .rt-dot-txt {
-    fill: #ffffff;
-    font-size: 7.5px;
-    font-weight: 800;
-    text-anchor: middle;
-  }
-  .hud-route-leg {
-    display: none;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-    font-size: 11px;
-    color: var(--muted-foreground, #71717a);
-  }
-  .hud-route-leg span {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-weight: 600;
-  }
-  .rline-sw {
-    display: inline-block;
-    width: 16px;
-    height: 3px;
-    border-radius: 2px;
-  }
-
+  /* Floating Map Controls (40px gloved-finger targets) */
   .map-controls {
     position: absolute;
     right: 10px;
     bottom: 10px;
     display: flex;
     gap: 6px;
-    z-index: 5;
+    z-index: 6;
   }
-  .mbtn {
-    border: 1px solid rgba(255,255,255,0.25);
-    background: rgba(15, 23, 42, 0.84);
-    color: #fff;
-    padding: 5px 10px;
-    border-radius: 8px;
-    font-size: 12px;
+  .map-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 40px;
+    min-width: 40px;
+    padding: 0 12px;
+    border-radius: var(--radius-md);
+    border: 1px solid oklch(0.95 0.01 240 / 0.24);
+    background: oklch(0.16 0.02 252 / 0.88);
+    color: oklch(0.97 0.005 240);
+    font-family: inherit;
+    font-size: 13px;
     font-weight: 700;
     cursor: pointer;
-    backdrop-filter: blur(4px);
-    line-height: 1.2;
+    backdrop-filter: blur(8px);
+    transition: background 150ms var(--ease);
   }
-  .mbtn:hover { background: rgba(30, 41, 59, 0.96); }
-  .mbtn.primary {
-    background: rgba(37, 99, 235, 0.92);
-    border-color: rgba(147, 197, 253, 0.6);
+  .map-btn:hover { background: oklch(0.24 0.025 252 / 0.96); }
+  .map-btn.primary {
+    background: oklch(0.48 0.165 252 / 0.94);
+    border-color: oklch(0.75 0.12 248 / 0.65);
   }
-  .mbtn.hidden { display: none; }
+  .map-btn.hidden { display: none; }
 
-  .zoom-hint {
+  .map-caption-pill {
     position: absolute;
     left: 10px;
     bottom: 10px;
-    background: rgba(15, 23, 42, 0.78);
-    color: #e2e8f0;
-    padding: 4px 10px;
-    border-radius: 8px;
-    font-size: 11px;
-    border: 1px solid rgba(255,255,255,0.16);
+    background: oklch(0.16 0.02 252 / 0.84);
+    color: oklch(0.92 0.01 240);
+    padding: 6px 12px;
+    border-radius: var(--radius-md);
+    font-size: 12.5px;
+    font-weight: 500;
+    border: 1px solid oklch(0.95 0.01 240 / 0.16);
+    pointer-events: none;
+    z-index: 4;
+    max-width: 58%;
+  }
+  .osm-info-pill {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    background: oklch(0.16 0.02 252 / 0.90);
+    color: oklch(0.96 0.006 240);
+    padding: 7px 12px;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid oklch(0.75 0.02 245 / 0.28);
+    max-width: 68%;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .osm-legend {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    background: oklch(0.16 0.02 252 / 0.88);
+    color: oklch(0.92 0.01 240);
+    padding: 8px 10px;
+    border-radius: var(--radius-md);
+    font-size: 12px;
+    border: 1px solid oklch(0.75 0.02 245 / 0.24);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
     pointer-events: none;
     z-index: 4;
   }
-
-  /* Focus detail HUD directly below map */
-  .focus-hud {
-    background: var(--card, rgba(128,128,128,0.06));
-    border: 1px solid var(--border, rgba(128,128,128,0.25));
-    border-left: 4px solid var(--primary, #2563eb);
-    border-radius: var(--radius, 10px);
-    padding: 10px 12px;
+  .osm-leg-row { display: flex; align-items: center; gap: 6px; }
+  .osm-sw { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+  .osm-attr {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    background: oklch(0.16 0.02 252 / 0.84);
+    color: oklch(0.84 0.01 240);
+    padding: 5px 10px;
+    border-radius: 8px;
     font-size: 12px;
+    z-index: 4;
+  }
+  .osm-attr a { color: oklch(0.78 0.13 230); text-decoration: underline; text-underline-offset: 2px; }
+  .osm-piste { cursor: pointer; transition: stroke-width 150ms var(--ease); }
+  .osm-piste:hover { stroke-width: 5.5 !important; }
+
+  /* Zoom-only SVG route overlays */
+  .route-layer { opacity: 0; pointer-events: none; transition: opacity 260ms var(--ease); }
+  .route-layer.visible { opacity: 1; }
+  .rt-casing { fill: none; stroke: #0f172a; stroke-width: 4.8; stroke-linecap: round; stroke-linejoin: round; stroke-opacity: 0.85; }
+  .rt-main { fill: none; stroke: #34d399; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 8 4; animation: flowDash 1.4s linear infinite; }
+  .rt-alt { fill: none; stroke: #38bdf8; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 6 4; animation: flowDash 1.7s linear infinite; }
+  .rt-avoid { fill: none; stroke: #f87171; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 3 4; }
+  @keyframes flowDash { to { stroke-dashoffset: -24; } }
+  @keyframes gpsPulse { 0% { r: 8; opacity: 0.75; } 100% { r: 24; opacity: 0; } }
+  .gps-pulse { animation: gpsPulse 1.8s ease-out infinite; }
+  .rt-pill { fill: #0f172a; fill-opacity: 0.92; stroke-width: 1; }
+  .rt-pill-main { stroke: #34d399; }
+  .rt-pill-alt { stroke: #38bdf8; }
+  .rt-pill-warn { fill: #7f1d1d; fill-opacity: 0.94; stroke: #fca5a5; }
+  .rt-txt { fill: #f8fafc; font-size: 8.2px; font-weight: 700; text-anchor: middle; }
+  .rt-dot-txt { fill: #f8fafc; font-size: 7.5px; font-weight: 800; text-anchor: middle; }
+
+  /* Progressive-Disclosure Focus Inspector (Full hairline border, zero side-tab bar) */
+  .inspector-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 12px;
   }
-  .focus-hud.cat-top { border-left-color: #10b981; }
-  .focus-hud.cat-niche { border-left-color: #3b82f6; }
-  .focus-hud.cat-ctrl { border-left-color: #f59e0b; }
-  .focus-hud.cat-ban { border-left-color: #ef4444; }
-
-  .hud-top {
+  .inspector-head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 10px;
   }
-  .hud-title {
-    font-weight: 800;
-    font-size: 13.5px;
-    display: flex;
-    align-items: center;
-    gap: 7px;
-  }
-  .hud-actions {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-  }
-  .hbtn {
-    border: 1px solid var(--border, rgba(128,128,128,0.3));
-    background: var(--secondary, rgba(128,128,128,0.1));
-    color: var(--foreground, inherit);
-    padding: 3px 9px;
-    border-radius: 6px;
-    font-size: 11.5px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .hbtn:hover { opacity: 0.85; }
-  .hud-meta {
-    font-size: 11.5px;
-    color: var(--muted-foreground, #71717a);
-  }
-  .hud-body {
-    font-size: 12px;
-    color: var(--foreground, inherit);
-  }
-  .hud-warn {
-    font-size: 11.5px;
-    font-weight: 600;
-    padding: 4px 8px;
-    border-radius: 6px;
-    background: var(--warning-surface, rgba(245,158,11,0.14));
-    color: var(--warning-foreground, #b45309);
-  }
-  .focus-hud.cat-ban .hud-warn {
-    background: var(--destructive-surface, rgba(239,68,68,0.14));
-    color: var(--destructive-foreground, #b91c1c);
-  }
-  .hud-links {
+  .inspector-title-wrap {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    font-size: 11.5px;
-  }
-  .hud-links a {
-    display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 3px 9px;
-    border-radius: 6px;
-    background: var(--secondary, rgba(56,189,248,0.14));
-    border: 1px solid var(--border, rgba(128,128,128,0.28));
-    color: var(--info, #38bdf8);
-    text-decoration: none;
-    font-weight: 700;
+    gap: 8px;
   }
-  .hud-links a:hover { opacity: 0.88; text-decoration: underline; }
-
-  .hud-main-grid {
+  .inspector-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .inspector-nav {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .inspector-grid {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-  }
-  .hud-main-grid.with-gif {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 236px;
     gap: 12px;
+  }
+  .inspector-grid.with-gif {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 256px;
+    gap: 16px;
     align-items: start;
   }
-  @media (max-width: 580px) {
-    .hud-main-grid.with-gif {
-      grid-template-columns: 1fr;
-    }
+  @media (max-width: 640px) {
+    .inspector-grid.with-gif { grid-template-columns: 1fr; }
   }
-  .hud-text-col {
+  .inspector-copy {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 10px;
     min-width: 0;
   }
-  .hud-gif-box {
+  .route-legend-row {
+    display: none;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .route-legend-row span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .rline-sw { width: 16px; height: 3px; border-radius: 2px; display: inline-block; }
+
+  .inspector-meta {
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+  .inspector-body {
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--ink);
+    max-width: 68ch;
+  }
+  .inspector-warn {
+    display: none;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.5;
+    background: var(--ctrl-bg);
+    color: var(--ctrl-fg);
+    border: 1px solid var(--ctrl-bd);
+  }
+  .inspector-panel.cat-ban .inspector-warn {
+    background: var(--ban-bg);
+    color: var(--ban-fg);
+    border-color: var(--ban-bd);
+  }
+  .inspector-links {
+    display: none;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .video-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--niche-fg);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 150ms var(--ease), border-color 150ms var(--ease);
+  }
+  .video-link:hover { background: var(--accent-soft); border-color: var(--niche-bd); }
+
+  /* Embedded Real GIF Preview */
+  .gif-frame {
     display: none;
     flex-direction: column;
-    gap: 4px;
-    background: #0b1220;
-    border: 1px solid var(--border, rgba(128,128,128,0.28));
-    border-radius: 8px;
-    padding: 5px;
+    gap: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 8px;
   }
-  .hud-gif-box.visible {
-    display: flex;
-  }
-  .hud-gif-stage {
+  .gif-frame.visible { display: flex; }
+  .gif-stage {
     position: relative;
     width: 100%;
-    height: 168px;
-    background: #020617;
-    border-radius: 6px;
+    height: 176px;
+    background: oklch(0.14 0.015 252);
+    color: oklch(0.96 0.008 240);
+    border-radius: 7px;
     overflow: hidden;
     display: flex;
     align-items: center;
@@ -469,371 +627,289 @@
     width: auto;
     height: auto;
     object-fit: contain;
-    border-radius: 4px;
   }
-  .hud-gif.active {
-    display: block;
+  .hud-gif.active { display: block; }
+  .gif-cap {
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
   }
-  .hud-gif-cap {
+
+  /* Route Directory Section (Clean Swiss Index — zero side-tab rainbow slop) */
+  .dir-head {
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
-    font-size: 10.5px;
-    color: #cbd5e1;
-    padding: 0 2px;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 4px;
   }
-  .gif-tag-live {
+  .dir-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip-btn {
+    min-height: 36px;
+    padding: 6px 13px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease);
+  }
+  .chip-btn:hover { background: var(--surface-2); color: var(--ink); }
+  .chip-btn.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+
+  .zone-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 640px) {
+    .zone-list { grid-template-columns: 1fr; }
+  }
+  .zone-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 13px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 160ms var(--ease), background 160ms var(--ease), box-shadow 160ms var(--ease);
+  }
+  .zone-row:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-2);
+  }
+  .zone-row.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px oklch(0.55 0.16 250 / 0.25);
+  }
+  .zone-row.hidden { display: none; }
+
+  .zr-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .zr-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+    min-width: 0;
+  }
+  .zone-badge {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    font-weight: 700;
-    color: #34d399;
-    white-space: nowrap;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 6px;
+    border-radius: var(--radius-pill);
+    font-size: 12.5px;
+    font-weight: 800;
+    flex-shrink: 0;
+    border: 1px solid transparent;
   }
-  .gif-lightbox {
+  .badge-top { background: var(--top-bg); color: var(--top-fg); border-color: var(--top-bd); }
+  .badge-niche { background: var(--niche-bg); color: var(--niche-fg); border-color: var(--niche-bd); }
+  .badge-ctrl { background: var(--ctrl-bg); color: var(--ctrl-fg); border-color: var(--ctrl-bd); }
+  .badge-ban { background: var(--ban-bg); color: var(--ban-fg); border-color: var(--ban-bd); }
+
+  .zr-tag {
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .zr-summary {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  /* Lightbox & Install Dialog (Zero vh units for T3 frame safety; zero empty img src) */
+  .overlay-modal {
     position: fixed;
     inset: 0;
-    background: rgba(2, 6, 23, 0.86);
+    background: oklch(0.12 0.02 252 / 0.84);
     display: none;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    z-index: 99;
-    padding: 16px;
-    cursor: zoom-out;
+    gap: 12px;
+    z-index: 120;
+    padding: 18px;
   }
-  .gif-lightbox.open {
-    display: flex;
-  }
-  .gif-lightbox img {
+  .overlay-modal.open { display: flex; }
+  .lightbox-img-slot img {
     max-width: min(92%, 520px);
     max-height: 440px;
-    border-radius: 10px;
-    border: 2px solid rgba(255,255,255,0.25);
-    box-shadow: 0 12px 36px rgba(0,0,0,0.6);
+    border-radius: 12px;
+    border: 1px solid oklch(0.95 0.01 240 / 0.25);
+    box-shadow: var(--shadow-md);
   }
-  .gif-lightbox-cap {
-    color: #f1f5f9;
-    font-size: 12.5px;
+  .lightbox-cap {
+    color: oklch(0.95 0.008 240);
+    font-size: 14px;
     font-weight: 600;
     text-align: center;
   }
-
-  .filter-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .fbtn {
-    border: 1px solid var(--border, rgba(128,128,128,0.25));
-    background: var(--secondary, rgba(128,128,128,0.08));
-    color: var(--foreground, inherit);
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 12px;
-    cursor: pointer;
-    font-weight: 500;
-  }
-  .fbtn.active {
-    background: var(--primary, #2563eb);
-    color: var(--primary-foreground, #fff);
-    border-color: transparent;
-  }
-
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-  @media (max-width: 600px) {
-    .grid { grid-template-columns: 1fr; }
-  }
-  .item-card {
-    background: var(--card, rgba(128,128,128,0.05));
-    border: 1px solid var(--border, rgba(128,128,128,0.2));
-    border-left-width: 4px;
-    border-radius: var(--radius, 8px);
-    padding: 8px 10px;
-    font-size: 11.8px;
-    cursor: pointer;
-    transition: box-shadow 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
-  }
-  .item-card:hover {
-    border-color: var(--ring, #60a5fa);
-  }
-  .item-card.selected {
-    box-shadow: 0 0 0 2px var(--ring, #3b82f6);
-  }
-  .item-card.cat-top { border-left-color: #10b981; }
-  .item-card.cat-niche { border-left-color: #3b82f6; }
-  .item-card.cat-ctrl { border-left-color: #f59e0b; }
-  .item-card.cat-ban { border-left-color: #ef4444; }
-  .item-card.hidden { display: none; }
-
-  .ic-hd {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    margin-bottom: 3px;
-  }
-  .ic-title {
-    font-weight: 700;
-    font-size: 12.5px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .num-pill {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 20px;
-    height: 20px;
-    padding: 0 5px;
-    border-radius: 999px;
-    color: #fff;
-    font-size: 11px;
-    font-weight: 800;
-    flex-shrink: 0;
-  }
-  .cat-top .num-pill, .pill-top { background: #059669; }
-  .cat-niche .num-pill, .pill-niche { background: #2563eb; }
-  .cat-ctrl .num-pill, .pill-ctrl { background: #d97706; }
-  .cat-ban .num-pill, .pill-ban { background: #dc2626; }
-
-  .ic-pos {
-    font-size: 11px;
-    color: var(--muted-foreground, #71717a);
-    margin-bottom: 3px;
-  }
-  .ic-body {
-    color: var(--foreground, inherit);
-  }
-
-  /* Mode Switcher & Offline GPS Toolbar */
-  .mode-bar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 12px;
-    background: var(--card, rgba(128,128,128,0.06));
-    border: 1px solid var(--border, rgba(128,128,128,0.24));
-    border-radius: var(--radius, 10px);
-  }
-  .mode-tabs {
-    display: inline-flex;
-    gap: 4px;
-    padding: 3px;
-    border-radius: 9px;
-    background: var(--secondary, rgba(128,128,128,0.12));
-  }
-  .mtab {
-    border: none;
-    background: transparent;
-    color: var(--foreground, inherit);
-    padding: 5px 11px;
-    border-radius: 7px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 0.15s ease;
-  }
-  .mtab.active {
-    background: #2563eb;
-    color: #ffffff;
-    box-shadow: 0 1px 4px rgba(37, 99, 235, 0.45);
-  }
-  .gps-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    align-items: center;
-  }
-  .gbtn {
-    border: 1px solid var(--border, rgba(128,128,128,0.3));
-    background: var(--secondary, rgba(128,128,128,0.1));
-    color: var(--foreground, inherit);
-    padding: 4px 10px;
-    border-radius: 7px;
-    font-size: 11.5px;
-    font-weight: 700;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-  }
-  .gbtn:hover { opacity: 0.88; }
-  .gbtn.on {
-    background: #059669;
-    color: #fff;
-    border-color: #34d399;
-  }
-  .gbtn.sim-on {
-    background: #0284c7;
-    color: #fff;
-    border-color: #38bdf8;
-  }
-  .gbtn.rec-on {
-    background: #dc2626;
-    color: #fff;
-    border-color: #fca5a5;
-  }
-  .telemetry-bar {
-    display: none;
-    flex-wrap: wrap;
-    gap: 8px 14px;
-    align-items: center;
-    padding: 7px 12px;
-    background: var(--card, rgba(15,23,42,0.08));
-    border: 1px solid var(--border, rgba(128,128,128,0.25));
-    border-left: 4px solid #38bdf8;
-    border-radius: var(--radius, 8px);
-    font-size: 11.5px;
-  }
-  .telemetry-bar.active { display: flex; }
-  .tele-item { display: inline-flex; align-items: baseline; gap: 4px; }
-  .tele-lbl { color: var(--muted-foreground, #71717a); font-size: 10.5px; }
-  .tele-val { font-weight: 800; font-family: var(--font-mono, monospace); font-size: 11.5px; }
-  .tele-ok { color: #10b981; }
-  .tele-warn { color: #ef4444; }
-
-  /* Offline OSM Vector Stage */
-  .osm-stage {
-    position: relative;
+  .install-card {
     width: 100%;
-    border-radius: var(--radius, 10px);
-    overflow: hidden;
-    border: 1px solid var(--border, rgba(128,128,128,0.28));
-    background: #0b1324;
-    display: none;
-    user-select: none;
-    touch-action: none;
-  }
-  .osm-stage.active { display: block; }
-  .map-stage.hidden-view { display: none; }
-  svg.osm-svg {
-    width: 100%;
-    height: auto;
-    display: block;
-    cursor: grab;
-  }
-  svg.osm-svg.dragging { cursor: grabbing; }
-  .osm-piste { cursor: pointer; transition: stroke-width 0.15s ease, opacity 0.15s ease; }
-  .osm-piste:hover { stroke-width: 5.5 !important; }
-  .osm-info-pill {
-    position: absolute;
-    left: 10px;
-    top: 10px;
-    background: rgba(15, 23, 42, 0.9);
-    color: #f1f5f9;
-    padding: 5px 10px;
-    border-radius: 8px;
-    font-size: 11.5px;
-    font-weight: 600;
-    border: 1px solid rgba(148,163,184,0.3);
-    max-width: 70%;
-    pointer-events: none;
-    z-index: 5;
-  }
-  .osm-legend {
-    position: absolute;
-    right: 10px;
-    top: 10px;
-    background: rgba(15, 23, 42, 0.86);
-    color: #cbd5e1;
-    padding: 5px 9px;
-    border-radius: 8px;
-    font-size: 10.5px;
-    border: 1px solid rgba(148,163,184,0.25);
+    max-width: 440px;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px;
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    pointer-events: none;
-    z-index: 4;
+    gap: 12px;
+    box-shadow: var(--shadow-md);
   }
-  .osm-leg-row { display: flex; align-items: center; gap: 5px; }
-  .osm-sw { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
-  .osm-attr {
-    position: absolute;
-    left: 10px;
-    bottom: 10px;
-    background: rgba(15, 23, 42, 0.82);
-    color: #94a3b8;
-    padding: 3px 8px;
-    border-radius: 6px;
-    font-size: 10px;
-    z-index: 4;
+  .install-card h3 { font-size: 16px; font-weight: 700; }
+  .install-step {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ink);
   }
-  .osm-attr a { color: #38bdf8; text-decoration: none; }
-  @keyframes gpsPulse {
-    0% { r: 8; opacity: 0.75; }
-    100% { r: 24; opacity: 0; }
-  }
-  .gps-pulse { animation: gpsPulse 1.8s ease-out infinite; }
 
+  @media (max-width: 520px) {
+    .header-controls { width: 100%; }
+    .seg-group { flex: 1; }
+    .seg-btn { flex: 1; justify-content: center; padding: 6px 6px; font-size: 12.5px; }
+    .toolbar-left {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .toolbar-left .ui-btn { width: 100%; }
+    .map-caption-pill {
+      max-width: 66%;
+      padding: 5px 9px;
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-
-  <!-- PWA App Header & Offline Cache Verification -->
-  <div class="pwa-banner">
-    <div class="pwa-brand">
-      <img src="./icon-180.png" alt="吉克普林图标" />
-      <span>禾木吉克普林 · 离线粉雪App</span>
+<div class="app-shell">
+  <!-- Single Unified Alpine Header -->
+  <header class="app-header">
+    <div class="brand-cluster">
+      <img class="brand-icon" src="./icon-180.png" alt="禾木吉克普林图标" />
+      <div class="brand-meta">
+        <span class="brand-title">禾木吉克普林 · 离线粉雪地图</span>
+        <span class="status-line"><span class="status-dot ready" id="pwaStatusDot"></span><span id="pwaCacheChip">官方实图 · 88段OSM · 12动图</span></span>
+      </div>
     </div>
-    <div class="pwa-status-row">
-      <span class="pwa-chip" id="pwaCacheChip">⏳ 检测离线缓存…</span>
-      <button class="gbtn" id="btnWakeLock" title="保持屏幕常亮，方便雪地看图定位">🔆 防息屏</button>
-      <button class="gbtn" id="btnInstallHelp">📲 装到桌面</button>
+
+    <div class="header-controls">
+      <div class="seg-group" role="tablist" aria-label="地图视图切换">
+        <button class="seg-btn active" id="tabOfficial" role="tab" aria-selected="true">
+          <svg class="ui-ico" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21 3 6"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+          <span>官方雪道图</span>
+        </button>
+        <button class="seg-btn" id="tabOsm" role="tab" aria-selected="false">
+          <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          <span>离线GPS矢量</span>
+        </button>
+      </div>
+      <button class="ui-btn icon-only" id="btnTheme" title="切换雪地日光 / 高山夜览主题" aria-label="切换日夜主题">
+        <svg class="ui-ico" id="icoTheme" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button class="ui-btn" id="btnInstallHelp" title="安装到手机桌面指南">
+        <svg class="ui-ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>安装</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Compact Field Action Bar (GPS + Simulator + Track + Legend) -->
+  <div class="field-toolbar">
+    <div class="toolbar-left">
+      <button class="ui-btn" id="btnGps" title="调用手机GPS/北斗卫星离线定位（无需蜂窝网络）">
+        <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/></svg>
+        <span>离线定位</span>
+      </button>
+      <button class="ui-btn" id="btnSim" title="模拟从云霄峰经净泉谷滑回6索下站">
+        <svg class="ui-ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        <span>模拟滑行</span>
+      </button>
+      <button class="ui-btn" id="btnRec" title="离线记录滑行轨迹到本机">
+        <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg>
+        <span>录轨迹</span>
+      </button>
+      <button class="ui-btn" id="btnGpx" style="display:none;" title="导出标准GPX轨迹文件">
+        <svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 19h16"/></svg>
+        <span>导出GPX</span>
+      </button>
+      <button class="ui-btn" id="btnWakeLock" title="保持屏幕常亮">
+        <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+        <span>防息屏</span>
+      </button>
+    </div>
+    <div class="toolbar-right legend-inline">
+      <span class="leg-item"><span class="leg-swatch" style="background:#10b981;"></span>单板首选</span>
+      <span class="leg-item"><span class="leg-swatch" style="background:#3b82f6;"></span>西区小众</span>
+      <span class="leg-item"><span class="leg-swatch" style="background:#f59e0b;"></span>强控三件套</span>
+      <span class="leg-item"><span class="leg-swatch" style="background:#ef4444;"></span>雪崩禁区</span>
     </div>
   </div>
 
-  <div class="top-bar">
-    <div class="legend-items">
-      <span class="leg"><span class="dot dot-top"></span>①–③ 单板首选循环</span>
-      <span class="leg"><span class="dot dot-niche"></span>④–⑥ 西区小众/练粉</span>
-      <span class="leg"><span class="dot dot-ctrl"></span>⑦–⑨ 旗舰强管控(三件套)</span>
-      <span class="leg"><span class="dot dot-ban"></span>A–C 官方雪崩区</span>
-    </div>
-    <span class="sub-note">点击地图任意区域或下方卡片可放大聚焦 · 放大后支持拖拽平移与 +/- 细看雪道名</span>
+  <!-- Live Telemetry Strip -->
+  <div class="telemetry-strip" id="teleBar" role="status" aria-live="polite">
+    <span class="tele-cell"><span class="tele-k">状态</span><span class="tele-v" id="teleStatus">待机</span></span>
+    <span class="tele-cell"><span class="tele-k">坐标</span><span class="tele-v" id="teleCoord">--</span></span>
+    <span class="tele-cell"><span class="tele-k">海拔</span><span class="tele-v" id="teleAlt">--</span></span>
+    <span class="tele-cell"><span class="tele-k">速度</span><span class="tele-v" id="teleSpd">--</span></span>
+    <span class="tele-cell"><span class="tele-k">最近索道站</span><span class="tele-v" id="teleNear">--</span></span>
+    <span class="tele-cell"><span class="tele-k">边界</span><span class="tele-v" id="teleBound">--</span></span>
   </div>
 
-
-  <!-- Dual-View Mode Switcher & Offline GPS Controls -->
-  <div class="mode-bar">
-    <div class="mode-tabs">
-      <button class="mtab active" id="tabOfficial">🗺 官方雪道图（实景GIF+推荐线）</button>
-      <button class="mtab" id="tabOsm">🛰 离线GPS矢量图（OSM 88雪道·无网定位）</button>
-    </div>
-    <div class="gps-actions">
-      <button class="gbtn" id="btnGps" title="调用手机GPS/北斗卫星离线定位（无需蜂窝网络）">📍 离线定位</button>
-      <button class="gbtn" id="btnSim" title="桌面模拟从云霄峰经净泉谷滑回6索下站">▶ 模拟滑行</button>
-      <button class="gbtn" id="btnRec" title="离线记录轨迹到本地">● 录轨迹</button>
-      <button class="gbtn" id="btnGpx" style="display:none;" title="导出标准 .gpx 文件">⬇ 导出GPX</button>
-    </div>
-  </div>
-
-  <!-- Live GPS Telemetry Strip -->
-  <div class="telemetry-bar" id="teleBar">
-    <span class="tele-item"><span class="tele-lbl">状态</span><span class="tele-val" id="teleStatus">待机</span></span>
-    <span class="tele-item"><span class="tele-lbl">坐标</span><span class="tele-val" id="teleCoord">--</span></span>
-    <span class="tele-item"><span class="tele-lbl">海拔</span><span class="tele-val" id="teleAlt">--</span></span>
-    <span class="tele-item"><span class="tele-lbl">速度</span><span class="tele-val" id="teleSpd">--</span></span>
-    <span class="tele-item"><span class="tele-lbl">最近索道站</span><span class="tele-val" id="teleNear">--</span></span>
-    <span class="tele-item"><span class="tele-lbl">界内校验</span><span class="tele-val" id="teleBound">--</span></span>
-  </div>
-
+  <!-- View 1: Official Trail Map + Spotlight Denoise + Animated Routes -->
   <div class="map-stage" id="mapStage">
-    <svg class="official-overlay" id="mapSvg" viewBox="0 0 1400 1172" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="禾木吉克普林官方雪道图可缩放聚焦标注版">
+    <svg class="official-overlay" id="mapSvg" viewBox="0 0 1400 1172" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="禾木吉克普林官方雪道图精确标注版">
       <defs>
         <filter id="tagShadow" x="-15%" y="-15%" width="130%" height="140%">
-          <feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#000" flood-opacity="0.6" />
+          <feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#000" flood-opacity="0.55" />
         </filter>
         <filter id="bgDenoise" x="-5%" y="-5%" width="110%" height="110%">
           <feColorMatrix type="saturate" values="0.05" />
@@ -865,22 +941,18 @@
         </marker>
       </defs>
 
-      <!-- 2.2K high-detail official trail map (full clarity in overview) -->
       <image id="mapBg" href="./official-map.jpg" x="0" y="0" width="1400" height="1172" preserveAspectRatio="xMidYMid meet" />
-
-      <!-- Denoised dimmed/blurred backdrop + crisp spotlight reveal for focused region -->
       <image id="mapBgDenoised" href="./official-map.jpg" x="0" y="0" width="1400" height="1172" preserveAspectRatio="xMidYMid meet" filter="url(#bgDenoise)" opacity="0" style="pointer-events:none;" />
       <g id="spotReveal" mask="url(#spotMask)" opacity="0" style="pointer-events:none;">
         <image href="./official-map.jpg" x="0" y="0" width="1400" height="1172" preserveAspectRatio="xMidYMid meet" />
       </g>
 
-      <!-- Orientation banners (auto-fade when zoomed) -->
-      <g id="orientBanners" filter="url(#tagShadow)" font-size="16.5" font-weight="800" style="transition:opacity 0.2s ease;">
+      <g id="orientBanners" filter="url(#tagShadow)" font-size="16" font-weight="800" style="transition:opacity 200ms ease;">
         <rect x="16" y="14" width="256" height="34" rx="8" fill="#0f172a" fill-opacity="0.86" stroke="#60a5fa" stroke-width="1.5" />
-        <text x="144" y="37" text-anchor="middle" fill="#ffffff">◀ 西区（2/3/4索·树林谷地）</text>
+        <text x="144" y="37" text-anchor="middle" fill="#f8fafc">← 西区（2/3/4索 · 树林谷地）</text>
 
         <rect x="1098" y="14" width="286" height="34" rx="8" fill="#0f172a" fill-opacity="0.86" stroke="#fbbf24" stroke-width="1.5" />
-        <text x="1241" y="37" text-anchor="middle" fill="#ffffff">东区（1/6索·2800主峰/大谷）▶</text>
+        <text x="1241" y="37" text-anchor="middle" fill="#f8fafc">东区（1/6索 · 2800主峰）→</text>
       </g>
 
       <!-- ==================== EXACT TERRAIN-FITTED POLYGONS ==================== -->
@@ -1243,25 +1315,24 @@
       </g>
     </svg>
 
-    <div class="zoom-hint" id="zoomHint">点击任意区域放大细看雪道细节</div>
+    <div class="map-caption-pill" id="zoomHint">点选彩色区域放大看线路与动图</div>
     <div class="map-controls">
-      <button class="mbtn hidden primary" id="btnDenoise" title="切换周边无关文字与图标降噪遮罩">降噪：开</button>
-      <button class="mbtn hidden" id="btnReset" title="返回全景 (Esc)">← 返回全景</button>
-      <button class="mbtn" id="btnZoomIn" title="放大">+</button>
-      <button class="mbtn" id="btnZoomOut" title="缩小">−</button>
+      <button class="map-btn hidden primary" id="btnDenoise" title="切换周边无关文字与图标降噪">降噪：开</button>
+      <button class="map-btn hidden" id="btnReset" title="返回全景 (Esc)">返回全景</button>
+      <button class="map-btn" id="btnZoomIn" aria-label="放大地图">+</button>
+      <button class="map-btn" id="btnZoomOut" aria-label="缩小地图">−</button>
     </div>
   </div>
 
-
-  <!-- Pure Offline OpenStreetMap Vector GPS Map (Zero network tiles required) -->
+  <!-- View 2: Pure Offline OpenStreetMap Vector GPS Map -->
   <div class="osm-stage" id="osmStage">
-    <svg class="osm-svg" id="osmSvg" viewBox="0 0 1000 780" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="禾木吉克普林 OpenStreetMap 离线GPS矢量雪道图">
+    <svg class="osm-svg" id="osmSvg" viewBox="0 0 1000 780" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OpenStreetMap 离线GPS矢量雪道图">
       <defs>
         <pattern id="osmGrid" width="80" height="80" patternUnits="userSpaceOnUse">
           <path d="M 80 0 L 0 0 0 80" fill="none" stroke="#1e293b" stroke-width="1" />
         </pattern>
       </defs>
-      <rect x="0" y="0" width="1000" height="780" fill="#0b1324" />
+      <rect x="0" y="0" width="1000" height="780" fill="#0d1526" />
       <rect x="0" y="0" width="1000" height="780" fill="url(#osmGrid)" />
       <g id="osmLayerBoundary"></g>
       <g id="osmLayerPistes"></g>
@@ -1269,336 +1340,393 @@
       <g id="osmLayerLabels"></g>
       <g id="osmLayerTrack"></g>
       <g id="osmLayerGps" style="display:none; pointer-events:none;">
-        <circle id="osmGpsAcc" cx="0" cy="0" r="16" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.5" />
+        <circle id="osmGpsAcc" cx="0" cy="0" r="16" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.55" />
         <circle id="osmGpsPulse" cx="0" cy="0" r="8" fill="#38bdf8" class="gps-pulse" />
-        <circle id="osmGpsDot" cx="0" cy="0" r="6" fill="#0ea5e9" stroke="#ffffff" stroke-width="2.2" />
+        <circle id="osmGpsDot" cx="0" cy="0" r="6" fill="#0ea5e9" stroke="#f8fafc" stroke-width="2.2" />
       </g>
     </svg>
-    <div class="osm-info-pill" id="osmInfoPill">🛰 离线矢量底图就绪 · 88段雪道 / 11条索道 · 点击任意雪道查看名称与长度</div>
+    <div class="osm-info-pill" id="osmInfoPill">离线矢量底图 · 88段雪道 / 11条索道 · 点选雪道查看名称与长度</div>
     <div class="osm-legend">
-      <div class="osm-leg-row"><span class="osm-sw" style="background:#22c55e;"></span>初级绿道 (Easy)</div>
-      <div class="osm-leg-row"><span class="osm-sw" style="background:#38bdf8;"></span>中级蓝道 (Intermediate)</div>
-      <div class="osm-leg-row"><span class="osm-sw" style="background:#e2e8f0;"></span>高级黑道 (Advanced)</div>
-      <div class="osm-leg-row"><span class="osm-sw" style="background:#f59e0b;"></span>专家/野雪 (Expert)</div>
-      <div class="osm-leg-row"><span class="osm-sw" style="background:#ef4444;"></span>索道/拖牵 (Lift)</div>
-      <div class="osm-leg-row"><span class="osm-sw" style="background:#facc15;"></span>离线滑行轨迹</div>
+      <div class="osm-leg-row"><span class="osm-sw" style="background:#22c55e;"></span>初级绿道</div>
+      <div class="osm-leg-row"><span class="osm-sw" style="background:#38bdf8;"></span>中级蓝道</div>
+      <div class="osm-leg-row"><span class="osm-sw" style="background:#e2e8f0;"></span>高级黑道</div>
+      <div class="osm-leg-row"><span class="osm-sw" style="background:#f59e0b;"></span>专家/野雪</div>
+      <div class="osm-leg-row"><span class="osm-sw" style="background:#ef4444;"></span>索道/拖牵</div>
+      <div class="osm-leg-row"><span class="osm-sw" style="background:#facc15;"></span>离线轨迹</div>
     </div>
-    <div class="osm-attr">矢量数据 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors (ODbL)</a> · 卫星定位无网可用，雪道开放以现场公告为准</div>
+    <div class="osm-attr">矢量底图 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap (ODbL)</a> · 实际开放以现场公告为准</div>
     <div class="map-controls">
-      <button class="mbtn" id="btnOsmCenter" title="居中到当前位置">◎ 居中定位</button>
-      <button class="mbtn" id="btnOsmReset" title="重置全景">↺ 全景</button>
-      <button class="mbtn" id="btnOsmIn" title="放大">+</button>
-      <button class="mbtn" id="btnOsmOut" title="缩小">−</button>
+      <button class="map-btn" id="btnOsmCenter">居中定位</button>
+      <button class="map-btn" id="btnOsmReset">全景</button>
+      <button class="map-btn" id="btnOsmIn" aria-label="放大矢量图">+</button>
+      <button class="map-btn" id="btnOsmOut" aria-label="缩小矢量图">−</button>
     </div>
   </div>
 
-  <!-- Dynamic Focus HUD -->
-  <div class="focus-hud" id="focusHud">
-    <div class="hud-top">
-      <div class="hud-title" id="hudTitle">全景总览 · 点击地图区域或下方卡片放大聚焦</div>
-      <div class="hud-actions">
-        <button class="hbtn" id="btnPrev">‹ 上一区</button>
-        <button class="hbtn" id="btnNext">下一区 ›</button>
-        <button class="hbtn" id="btnHudReset" style="display:none;">返回全景</button>
+  <!-- Progressive-Disclosure Focus Inspector -->
+  <section class="inspector-panel" id="focusHud" aria-label="区域详情">
+    <div class="inspector-head">
+      <div class="inspector-title-wrap">
+        <h2 class="inspector-title" id="hudTitle">选择雪道图区域以查看路线、避坑与实景动图</h2>
+      </div>
+      <div class="inspector-nav">
+        <button class="ui-btn" id="btnPrev">上一区</button>
+        <button class="ui-btn" id="btnNext">下一区</button>
+        <button class="ui-btn" id="btnHudReset" style="display:none;">返回全景</button>
       </div>
     </div>
-    <div class="hud-main-grid" id="hudMainGrid">
-      <div class="hud-text-col">
-        <div class="hud-route-leg" id="hudRouteLeg">
-          <span><i class="rline-sw" style="background:#34d399;"></i>绿色箭头：推荐主线</span>
-          <span><i class="rline-sw" style="background:#38bdf8;"></i>蓝色箭头：备选/进阶线</span>
-          <span><i class="rline-sw" style="background:#f87171;"></i>红色虚线：避坑/禁入方向</span>
+
+    <div class="inspector-grid" id="hudMainGrid">
+      <div class="inspector-copy">
+        <div class="route-legend-row" id="hudRouteLeg">
+          <span><i class="rline-sw" style="background:#10b981;"></i>绿色：推荐主线</span>
+          <span><i class="rline-sw" style="background:#0284c7;"></i>蓝色：备选/进阶线</span>
+          <span><i class="rline-sw" style="background:#ef4444;"></i>红虚线：避坑/禁入</span>
         </div>
-        <div class="hud-meta" id="hudMeta">覆盖 ①–⑨ 粉雪与小众野雪门 + A–C 官方雪崩风险区 · 点击任一区自动放大、周边降噪并播放该区 B站实景动图</div>
-        <div class="hud-body" id="hudBody">操作提示：点击地图上的彩色区域、标签或下方卡片，即可平滑放大并查看推荐线路与实景 GIF；点击动图可放大查看，按 Esc 或点空白处返回全景。</div>
-        <div class="hud-warn" id="hudWarn" style="display:none;"></div>
-        <div class="hud-links" id="hudLinks" style="display:none;"></div>
+        <p class="inspector-meta" id="hudMeta">底图基于 2022–2023 官方导视图（左西右东）精确沿雪道描边 · 放大后自动开启周边降噪</p>
+        <p class="inspector-body" id="hudBody">点击上方地图中的任意彩色区域，或从下方列表选定片区，即可平滑聚焦、展示该区实景动图与滑行要点；放大后支持双指捏合与单指拖拽。</p>
+        <div class="inspector-warn" id="hudWarn"></div>
+        <div class="inspector-links" id="hudLinks"></div>
       </div>
 
-      <div class="hud-gif-box" id="hudGifBox">
-        <div class="hud-gif-stage" id="hudGifStage" title="点击放大观看动图">
-          <img class="hud-gif" data-gif-zone="z1" src="./z1-jingquangu.gif" alt="净泉谷大白坡实拍GIF" />
-          <img class="hud-gif" data-gif-zone="z2" src="./z2-jiangjun2150.gif" alt="2150将军山道粉雪实拍GIF" />
-          <img class="hud-gif" data-gif-zone="z3" src="./z3-yekaxia1850.gif" alt="1850野卡峡实拍GIF" />
-          <img class="hud-gif" data-gif-zone="z4" src="./z4-meiguigu.gif" alt="玫瑰谷实拍GIF" />
-          <img class="hud-gif" data-gif-zone="z5" src="./z5-liulangu.gif" alt="柳兰谷树林实拍GIF" />
-          <img class="hud-gif" data-gif-zone="z6" src="./z6-jinlianhua.gif" alt="金莲花谷与无名谷实景GIF" />
-          <img class="hud-gif" data-gif-zone="z7" src="./z7-yunxiaofeng2800.gif" alt="2800云霄峰大白坡实拍GIF" />
-          <img class="hud-gif" data-gif-zone="z8" src="./z8-caihonggu.gif" alt="彩虹谷陡坡粉雪实拍GIF" />
-          <img class="hud-gif" data-gif-zone="z9" src="./z9-lingyungu.gif" alt="凌云谷冲粉实拍GIF" />
-          <img class="hud-gif" data-gif-zone="zA" src="./zA-avalanche-east.gif" alt="白杨-花楸雪崩区实景警示GIF" />
-          <img class="hud-gif" data-gif-zone="zB" src="./zB-avalanche-2150.gif" alt="2150/2200雪崩事故区警示GIF" />
-          <img class="hud-gif" data-gif-zone="zC" src="./zC-avalanche-2450.gif" alt="2450青格里雪崩区警示GIF" />
+      <div class="gif-frame" id="hudGifBox">
+        <div class="gif-stage" id="hudGifStage" role="button" tabindex="0" aria-label="放大查看实景动图">
+          <img class="hud-gif" data-gif-zone="z1" src="./z1-jingquangu.gif" alt="净泉谷大白坡实拍" />
+          <img class="hud-gif" data-gif-zone="z2" src="./z2-jiangjun2150.gif" alt="2150将军山道粉雪实拍" />
+          <img class="hud-gif" data-gif-zone="z3" src="./z3-yekaxia1850.gif" alt="1850野卡峡滑行实拍" />
+          <img class="hud-gif" data-gif-zone="z4" src="./z4-meiguigu.gif" alt="玫瑰谷全景实拍" />
+          <img class="hud-gif" data-gif-zone="z5" src="./z5-liulangu.gif" alt="柳兰谷树林穿行实拍" />
+          <img class="hud-gif" data-gif-zone="z6" src="./z6-jinlianhua.gif" alt="金莲花谷与无名谷定位" />
+          <img class="hud-gif" data-gif-zone="z7" src="./z7-yunxiaofeng2800.gif" alt="2800云霄峰大白坡实拍" />
+          <img class="hud-gif" data-gif-zone="z8" src="./z8-caihonggu.gif" alt="彩虹谷陡坡扬粉实拍" />
+          <img class="hud-gif" data-gif-zone="z9" src="./z9-lingyungu.gif" alt="凌云谷冲粉实拍" />
+          <img class="hud-gif" data-gif-zone="zA" src="./zA-avalanche-east.gif" alt="白杨花楸雪崩区实景警示" />
+          <img class="hud-gif" data-gif-zone="zB" src="./zB-avalanche-2150.gif" alt="2150与2200雪崩事故警示" />
+          <img class="hud-gif" data-gif-zone="zC" src="./zC-avalanche-2450.gif" alt="2450青格里雪崩区警示" />
         </div>
-        <div class="hud-gif-cap">
-          <span class="gif-tag-live">● 实景 GIF</span>
-          <span id="hudGifMeta">点击动图放大</span>
-        </div>
+        <div class="gif-cap" id="hudGifMeta">点击动图可放大查看</div>
       </div>
     </div>
+  </section>
+
+  <!-- Scannable Route Directory -->
+  <div class="dir-head">
+    <h2 class="dir-title">全山粉雪区与雪崩红线索引</h2>
+    <div class="filter-pills" id="filters" role="group" aria-label="区域分类筛选">
+      <button class="chip-btn active" data-filter="all">全部 (12)</button>
+      <button class="chip-btn" data-filter="top">单板首选</button>
+      <button class="chip-btn" data-filter="niche">西区小众</button>
+      <button class="chip-btn" data-filter="ctrl">强控三件套</button>
+      <button class="chip-btn" data-filter="ban">雪崩禁区</button>
+    </div>
   </div>
 
-  <!-- Lightbox for full-size GIF preview -->
-  <div class="gif-lightbox" id="gifLightbox" title="点击关闭">
-    <img id="gifLightboxImg" src="" alt="放大动图预览" />
-    <div class="gif-lightbox-cap" id="gifLightboxCap"></div>
+  <div class="zone-list" id="cards">
+    <button class="zone-row" data-zone="z1" data-cat="top">
+      <div class="zr-top">
+        <span class="zr-name"><span class="zone-badge badge-top">1</span>净泉谷大白坡 &amp; 滴水泉道</span>
+        <span class="zr-tag badge-top">首选循环</span>
+      </div>
+      <span class="zr-summary">6索无限循环，坡宽雪干，高海拔单板几乎零脱板压力。</span>
+    </button>
+
+    <button class="zone-row" data-zone="z2" data-cat="top">
+      <div class="zr-top">
+        <span class="zr-name"><span class="zone-badge badge-top">2</span>2150 将军山道左 1–4 门</span>
+        <span class="zr-tag badge-top">林间白坡</span>
+      </div>
+      <span class="zr-summary">3号门最稳妥，夹林大白坡与30°未压雪回可可托海道。</span>
+    </button>
+
+    <button class="zone-row" data-zone="z3" data-cat="top">
+      <div class="zr-top">
+        <span class="zr-name"><span class="zone-badge badge-top">3</span>1850 野卡峡 &amp; 狼山道树林</span>
+        <span class="zr-tag badge-top">短途循环</span>
+      </div>
+      <span class="zr-summary">1/2门流畅小白坡回野卡峡或穿林出狼山道末端；3门避水井。</span>
+    </button>
+
+    <button class="zone-row" data-zone="z4" data-cat="niche">
+      <div class="zr-top">
+        <span class="zr-name"><span class="zone-badge badge-niche">4</span>玫瑰谷 &amp; 禾木道东侧</span>
+        <span class="zr-tag badge-niche">热身宝宝粉</span>
+      </div>
+      <span class="zr-summary">紧贴机压道零出沟成本，适合顶门头两趟热身找浮力。</span>
+    </button>
+
+    <button class="zone-row" data-zone="z5" data-cat="niche">
+      <div class="zr-top">
+        <span class="zr-name"><span class="zone-badge badge-niche">5</span>柳兰谷树林（盘古道右侧）</span>
+        <span class="zr-tag badge-niche">必左出林</span>
+      </div>
+      <span class="zr-summary">陡谷树林趣味强；滑行后必须从滑手左侧回盘古道，右侧有围挡。</span>
+    </button>
+
+    <button class="zone-row" data-zone="z6" data-cat="niche">
+      <div class="zr-top">
+        <span class="zr-name"><span class="zone-badge badge-niche">6</span>金莲花谷 &amp; 三无名谷</span>
+        <span class="zr-tag badge-niche">西区长谷</span>
+      </div>
+      <span class="zr-summary">西区最长天然粉谷，全程保速防陷雪；无名2谷忌12点下公路。</span>
+    </button>
+
+    <button class="zone-row" data-zone="z7" data-cat="ctrl">
+      <div class="zr-top">
+        <span class="zr-name"><span class="zone-badge badge-ctrl">7</span>2800 云霄峰 3 个野雪门</span>
+        <span class="zr-tag badge-ctrl">高海拔强控</span>
+      </div>
+      <span class="zr-summary">1门12点大白坡30°+；2门紧贴安全网；3门极平单板易刨坑。</span>
+    </button>
+
+    <button class="zone-row" data-zone="z8" data-cat="ctrl">
+      <div class="zr-top">
+        <span class="zr-name"><span class="zone-badge badge-ctrl">8</span>彩虹谷（凌云谷右侧副本）</span>
+        <span class="zr-tag badge-ctrl">陡坡三件套</span>
+      </div>
+      <span class="zr-summary">陡坡多岩石跳点，严禁坡面横切，出口注意谷底暗河。</span>
+    </button>
+
+    <button class="zone-row" data-zone="z9" data-cat="ctrl">
+      <div class="zr-top">
+        <span class="zr-name"><span class="zone-badge badge-ctrl">9</span>凌云谷（东区旗舰野雪大谷）</span>
+        <span class="zr-tag badge-ctrl">强控三件套</span>
+      </div>
+      <span class="zr-summary">含东侧双缓沟、山脊垭口宽白坡及深处陡密树林，必配三件套。</span>
+    </button>
+
+    <button class="zone-row" data-zone="zA" data-cat="ban">
+      <div class="zr-top">
+        <span class="zr-name"><span class="zone-badge badge-ban">A</span>白杨-花楸崩沟 &amp; 红柳上雪崩区</span>
+        <span class="zr-tag badge-ban">禁止切入</span>
+      </div>
+      <span class="zr-summary">彩虹谷与凌云谷交界官方雪崩阴影区，降雪后高发雪崩。</span>
+    </button>
+
+    <button class="zone-row" data-zone="zB" data-cat="ban">
+      <div class="zr-top">
+        <span class="zr-name"><span class="zone-badge badge-ban">B</span>2200可可左坡 &amp; 2150事故区</span>
+        <span class="zr-tag badge-ban">严禁翻网</span>
+      </div>
+      <span class="zr-summary">望云台西历史雪崩事故段及曾冲毁雪炮陡坡，绝对禁滑。</span>
+    </button>
+
+    <button class="zone-row" data-zone="zC" data-cat="ban">
+      <div class="zr-top">
+        <span class="zr-name"><span class="zone-badge badge-ban">C</span>2450 青格里检查口外雪崩区</span>
+        <span class="zr-tag badge-ban">严禁翻网</span>
+      </div>
+      <span class="zr-summary">高海拔风吹雪板雪崩暴露区，未开放期间严禁切入。</span>
+    </button>
   </div>
+</div>
 
-  <div class="filter-row" id="filters">
-    <button class="fbtn active" data-filter="all">全部区域 (12)</button>
-    <button class="fbtn" data-filter="top">①–③ 单板首选循环</button>
-    <button class="fbtn" data-filter="niche">④–⑥ 西区小众/练粉</button>
-    <button class="fbtn" data-filter="ctrl">⑦–⑨ 旗舰强管控</button>
-    <button class="fbtn" data-filter="ban">A–C 官方雪崩区</button>
-  </div>
+<!-- Lightbox (No empty img src in initial DOM) -->
+<div class="overlay-modal" id="gifLightbox" role="dialog" aria-modal="true" aria-label="实景动图放大查看">
+  <div class="lightbox-img-slot" id="lightboxSlot"></div>
+  <div class="lightbox-cap" id="gifLightboxCap"></div>
+  <button class="ui-btn" id="btnCloseLightbox">关闭预览</button>
+</div>
 
-  <div class="grid" id="cards">
-    <div class="item-card cat-top" data-zone="z1" data-cat="top">
-      <div class="ic-hd"><span class="ic-title"><span class="num-pill">①</span>净泉谷大白坡 &amp; 净泉/滴水泉道</span><span>★★★★★</span></div>
-      <div class="ic-pos">点击放大 · 6索(西北) / 蝴蝶泉-滴水泉-石泉-清泉道(东) / 净泉道(南)</div>
-      <div class="ic-body">可可托海道/吉克普林道切入，汇聚至 6 索下站(2289m)无限循环，高海拔干粉首选。</div>
+<!-- Install Guide Modal -->
+<div class="overlay-modal" id="installModal" role="dialog" aria-modal="true" aria-label="添加到手机桌面指南">
+  <div class="install-card">
+    <h3>安装到手机桌面（飞行模式可用）</h3>
+    <div class="install-step">
+      <strong>iPhone（用 Safari 打开）</strong><br/>
+      1. 确认顶部绿点显示「全离线就绪 (20/20)」<br/>
+      2. 点底部中间「分享」按钮 → 选择「添加到主屏幕」<br/>
+      3. 上山前切飞行模式点桌面图标验证一次，并授权定位权限。
     </div>
-
-    <div class="item-card cat-top" data-zone="z2" data-cat="top">
-      <div class="ic-hd"><span class="ic-title"><span class="num-pill">②</span>2150 将军山道左 1–4 门（林间大白坡）</span><span>★★★★☆</span></div>
-      <div class="ic-pos">点击放大 · 将军山道(图左) / 鸭泽湖-可可托海道(图右) / 云湖干湖双湖林带</div>
-      <div class="ic-body">3 门离断崖最远（9点夹林白坡、10–11点30°未压雪回可可托海道），出口暗河+断崖必减速。</div>
+    <div class="install-step">
+      <strong>安卓（Chrome / Edge / 夸克）</strong><br/>
+      1. 确认顶部显示「全离线就绪」<br/>
+      2. 点右上角菜单 →「安装应用 / 添加到主屏幕」<br/>
+      3. 首次打开授予位置权限，无蜂窝网络时仍可接收 GPS/北斗信号。
     </div>
-
-    <div class="item-card cat-top" data-zone="z3" data-cat="top">
-      <div class="ic-hd"><span class="ic-title"><span class="num-pill">③</span>1850 野卡峡左 1–3 门 &amp; 狼山道树林</span><span>★★★★☆</span></div>
-      <div class="ic-pos">点击放大 · 野卡峡道(图左) / 美丽峰道(东) / 狼山道末端与芍药谷树林</div>
-      <div class="ic-body">1/2 门小白坡流畅回野卡峡或穿树林出狼山道末端；3 门疏林末树前必右拐避水井。</div>
-    </div>
-
-    <div class="item-card cat-niche" data-zone="z4" data-cat="niche">
-      <div class="ic-hd"><span class="ic-title"><span class="num-pill">④</span>玫瑰谷 &amp; 禾木道东侧短粉坡</span><span>★★★★★</span></div>
-      <div class="ic-pos">点击放大 · 盘古道与青格里/喀纳斯道间(玫瑰谷) + 禾木道图右侧窄带</div>
-      <div class="ic-body">著名“宝宝粉”，离机压道极近零出沟成本；顶门早刷最佳，午后易滑烂。</div>
-    </div>
-
-    <div class="item-card cat-niche" data-zone="z5" data-cat="niche">
-      <div class="ic-hd"><span class="ic-title"><span class="num-pill">⑤</span>柳兰谷树林（盘古道右侧）</span><span>★★★☆☆</span></div>
-      <div class="ic-pos">点击放大 · 3号索道/盘古道图左侧，沿白哈巴道(W22/W21)展开</div>
-      <div class="ic-body">陡谷+树林趣味强；滑行后必须从滑手左侧（靠盘古道/图右）出林，右侧围挡只能爬坡。</div>
-    </div>
-
-    <div class="item-card cat-niche" data-zone="z6" data-cat="niche">
-      <div class="ic-hd"><span class="ic-title"><span class="num-pill">⑥</span>金莲花谷 &amp; 喀纳斯/神仙湾/月亮湾三无名谷</span><span>★★☆~★★★</span></div>
-      <div class="ic-pos">点击放大 · 神石城/喀纳斯道与禾木道间(金莲花谷) + 西区最左下三谷</div>
-      <div class="ic-body">金莲花谷为西区最长天然粉谷；无名2谷忌12点直下公路，3谷排水渠须及时右切回3索。</div>
-    </div>
-
-    <div class="item-card cat-ctrl" data-zone="z7" data-cat="ctrl">
-      <div class="ic-hd"><span class="ic-title"><span class="num-pill">⑦</span>2800 云霄峰大白坡（3 个野雪门）</span><span>★★★☆☆</span></div>
-      <div class="ic-pos">点击放大 · 云霄峰 2779m 下方，吉克普林道与可可托海道上段间</div>
-      <div class="ic-body">1 门 12 点大白坡 30°+（避 1–2 点乱石及塔下坑）；2 门贴网；3 门下段极平易刨坑。</div>
-    </div>
-
-    <div class="item-card cat-ctrl" data-zone="z8" data-cat="ctrl">
-      <div class="ic-hd"><span class="ic-title"><span class="num-pill">⑧</span>彩虹谷（凌云谷右侧陡坡副本）</span><span>★★★☆☆</span></div>
-      <div class="ic-pos">点击放大 · 吉克普林道(图左)与白杨/白桦道下脊(图右)之间</div>
-      <div class="ic-body">陡坡多岩石跳点，雪崩风险高于主谷；严禁横切，出口注意谷底暗河，必配三件套。</div>
-    </div>
-
-    <div class="item-card cat-ctrl" data-zone="z9" data-cat="ctrl">
-      <div class="ic-hd"><span class="ic-title"><span class="num-pill">⑨</span>凌云谷（东区旗舰野雪大谷）</span><span>★★★☆☆</span></div>
-      <div class="ic-pos">点击放大 · 泰加林道(西)至官方红虚线界边(金莲花/凌云/云杉/红柳道)</div>
-      <div class="ic-body">2026年1月曾全面封闭；开放时含东侧双缓沟、山脊垭口宽白坡及深处陡林，必带三件套。</div>
-    </div>
-
-    <div class="item-card cat-ban" data-zone="zA" data-cat="ban">
-      <div class="ic-hd"><span class="ic-title"><span class="num-pill">A</span>A1 白杨-花楸崩沟 &amp; A2 红柳上雪崩区</span><span>⛔ 禁区</span></div>
-      <div class="ic-pos">点击放大 · 彩虹谷/凌云谷两侧官方粉红雪崩阴影区</div>
-      <div class="ic-body">本地滑手明确标注：白杨–泰加林双沟与红柳–金莲花上方每次降雪后极易发生雪崩。</div>
-    </div>
-
-    <div class="item-card cat-ban" data-zone="zB" data-cat="ban">
-      <div class="ic-hd"><span class="ic-title"><span class="num-pill">B</span>B1 2200可可左坡 &amp; B2 2150/2200事故区</span><span>⛔ 禁区</span></div>
-      <div class="ic-pos">点击放大 · 望云台西侧(小狐狸右~2200)及 2200 可可托海道左坡</div>
-      <div class="ic-body">B2 为历史雪崩事故及封闭区；B1 雪崩曾直接冲毁吉克普林道二段雪炮，绝对严禁翻网。</div>
-    </div>
-
-    <div class="item-card cat-ban" data-zone="zC" data-cat="ban">
-      <div class="ic-hd"><span class="ic-title"><span class="num-pill">C</span>2450 青格里道三件套口外雪崩区</span><span>⛔ 禁区</span></div>
-      <div class="ic-pos">点击放大 · 观云台西侧青格里道下方两片大面积官方粉红雪崩区</div>
-      <div class="ic-body">高海拔开阔迎/背风雪崩带，无论是否看到他人滑痕，未开放状态绝对禁止切入。</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+      <button class="ui-btn" id="btnRecache">重新校验离线缓存</button>
+      <button class="ui-btn is-active" id="btnTriggerInstall" style="display:none;">一键安装 App</button>
+      <button class="ui-btn" id="btnCloseInstall">关闭</button>
     </div>
   </div>
 </div>
 
-
-  <!-- Install to Home Screen Guide Modal -->
-  <div class="install-modal" id="installModal">
-    <div class="install-card">
-      <h3>📲 将「吉克普林离线地图」安装到手机桌面</h3>
-      <div class="install-step">
-        <strong>iPhone（必须用 Safari 打开）</strong><br/>
-        1. 等顶部绿标显示「✅ 离线就绪 (20/20)」<br/>
-        2. 点 Safari 底部中间的 <strong>分享图标（方框向上箭头）</strong><br/>
-        3. 下滑点击 <strong>「添加到主屏幕」</strong> → 右上角「添加」<br/>
-        4. 上山前切飞行模式点桌面图标测一次，能正常打开即 100% 稳妥。
-      </div>
-      <div class="install-step">
-        <strong>安卓手机（Chrome / Edge / 夸克）</strong><br/>
-        1. 等顶部绿标显示「✅ 离线就绪」<br/>
-        2. 点浏览器右上角菜单 <strong>「添加到主屏幕 / 安装应用」</strong><br/>
-        3. 首次打开授权「使用期间允许位置信息」，上山断网也能用 GPS/北斗蓝点。
-      </div>
-      <div style="display:flex;gap:8px;justify-content:flex-end;">
-        <button class="gbtn" id="btnRecache">🔄 重新校验离线缓存</button>
-        <button class="gbtn on" id="btnTriggerInstall" style="display:none;">⬇ 一键安装 App</button>
-        <button class="gbtn" id="btnCloseInstall">关闭</button>
-      </div>
-    </div>
-  </div>
-
 <script>
+  // Theme switcher (Daylight Snow-Glare default vs Alpine Twilight Dark)
+  const rootEl = document.documentElement;
+  const btnTheme = document.getElementById('btnTheme');
+  const icoTheme = document.getElementById('icoTheme');
+  const metaTheme = document.getElementById('metaThemeColor');
+  function setTheme(t) {
+    rootEl.setAttribute('data-theme', t);
+    try { localStorage.setItem('hemu_theme_v2', t); } catch(_) {}
+    if (metaTheme) metaTheme.setAttribute('content', t === 'dark' ? '#111827' : '#f3f6fa');
+    icoTheme.innerHTML = t === 'dark'
+      ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>'
+      : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  }
+  try {
+    const saved = localStorage.getItem('hemu_theme_v2');
+    if (saved === 'dark' || saved === 'light') setTheme(saved);
+  } catch(_) {}
+  btnTheme.addEventListener('click', () => setTheme(rootEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
   const FULL_VB = { x: 0, y: 0, w: 1400, h: 1172 };
   const ASPECT = FULL_VB.w / FULL_VB.h;
 
   const ZONES = {
     z1: {
-      num: '①', cat: 'top', title: '净泉谷大白坡 & 净泉/滴水泉道', rating: '单板 ★★★★★',
+      num: '1', cat: 'top', badgeCls: 'badge-top', tag: '单板首选循环', title: '净泉谷大白坡 & 滴水泉道',
       vb: { x: 540, y: 80, w: 430, h: 360 },
-      meta: '真实边界：6号索道(西北) · 云霄峰(北) · 蝴蝶泉/滴水泉/石泉/清泉道(东) · 净泉道(南)',
-      body: '从可可托海道与吉克普林道交汇处切入，全区自然汇聚至 6 索下站（净泉谷 2289m）实现无限循环；海拔高、粉雪干轻、坡面均匀，单板几乎零脱板压力。',
-      warn: '注意：谷底不可当回村路线；2026–2027 当日 6 索与天然雪道开关以官方公告为准。',
+      meta: '边界：6号索道(西北) · 云霄峰(北) · 蝴蝶泉/滴水泉/石泉/清泉道(东) · 净泉道(南)',
+      body: '从可可托海道与吉克普林道交汇处切入，全区自然汇聚至 6 索下站（净泉谷 2289m）无限循环；高海拔干粉轻盈、坡面均匀，单板几乎零脱板压力。',
+      warn: '注意：谷底不可作为回村路线；当日 6 索与天然雪道开关以雪场官方公告为准。',
+      gifCap: 'BV1y6wAzzE4F · 01:07–01:11.5 · 净泉谷大白坡实拍（点击放大）',
       links: [
-        { label: 'B站实拍：净泉谷滴水泉道 (BV1oAQhBGE5L)', url: 'https://www.bilibili.com/video/BV1oAQhBGE5L' },
-        { label: 'B站实拍：净泉谷大白坡 (BV1y6wAzzE4F)', url: 'https://www.bilibili.com/video/BV1y6wAzzE4F' },
-        { label: 'B站讲解：净泉谷段约10:23 (BV1w76rBWEd7)', url: 'https://www.bilibili.com/video/BV1w76rBWEd7?t=623' }
+        { label: 'B站实拍：净泉谷滴水泉道', url: 'https://www.bilibili.com/video/BV1oAQhBGE5L' },
+        { label: 'B站实拍：净泉谷大白坡', url: 'https://www.bilibili.com/video/BV1y6wAzzE4F' },
+        { label: 'B站讲解：净泉谷段 约10:23', url: 'https://www.bilibili.com/video/BV1w76rBWEd7?t=623' }
       ]
     },
     z2: {
-      num: '②', cat: 'top', title: '2150 将军山道左 1–4 门（林间大白坡）', rating: '单板 ★★★★☆',
+      num: '2', cat: 'top', badgeCls: 'badge-top', tag: '小众林间白坡', title: '2150 将军山道左 1–4 门',
       vb: { x: 605, y: 472, w: 470, h: 393 },
-      meta: '真实边界：将军山道(图左) · 鸭泽湖/可可托海/吉克普林道(图右) · 含云湖/干湖/双湖林带',
-      body: '3 号门最稳妥（离断崖最远）：9 点进山脊下夹林大白坡，10–11 点为 30° 未压雪天然道，顺 11 点回可可托海道。左 1/2 门须走 10–11 点（或瞄变电箱）；左 4 门 11 点山脊正对假日酒店，为 2150 最陡区。',
-      warn: '避坑：左 1/2 门 9 点有断崖；大白坡出口有暗河且右侧有 2m 断崖，临近出口务必减速观察！',
+      meta: '边界：将军山道(图左) · 鸭泽湖/可可托海/吉克普林道(图右) · 含云湖/干湖/双湖林带',
+      body: '3 号门最稳妥（离断崖最远）：9 点进山脊下夹林大白坡，10–11 点为 30° 未压雪天然道，顺 11 点回可可托海道。左 1/2 门须走 10–11 点；左 4 门 11 点山脊正对假日酒店，为 2150 最陡区。',
+      warn: '避坑：左 1/2 门 9 点有断崖；大白坡出口有暗河且右侧有 2m 断崖，临近出口务必减速观察。',
+      gifCap: 'BV1A1Ujz4E75 · 00:10–00:15 · 单板粉雪转向实拍（点击放大）',
       links: [
-        { label: 'B站逐门拆解：2150段约00:21 (BV1w76rBWEd7)', url: 'https://www.bilibili.com/video/BV1w76rBWEd7?t=21' },
-        { label: 'B站实拍：将军山道全程 (BV1icfbBHEtD)', url: 'https://www.bilibili.com/video/BV1icfbBHEtD' },
-        { label: 'B站单板：伊雷木湖道粉雪 (BV1A1Ujz4E75)', url: 'https://www.bilibili.com/video/BV1A1Ujz4E75' }
+        { label: 'B站逐门拆解：2150段 约00:21', url: 'https://www.bilibili.com/video/BV1w76rBWEd7?t=21' },
+        { label: 'B站实拍：将军山道全程', url: 'https://www.bilibili.com/video/BV1icfbBHEtD' },
+        { label: 'B站单板：伊雷木湖道粉雪', url: 'https://www.bilibili.com/video/BV1A1Ujz4E75' }
       ]
     },
     z3: {
-      num: '③', cat: 'top', title: '1850 野卡峡左 1–3 门 & 狼山道树林', rating: '单板 ★★★★☆',
+      num: '3', cat: 'top', badgeCls: 'badge-top', tag: '短途树林循环', title: '1850 野卡峡 & 狼山道树林',
       vb: { x: 445, y: 585, w: 430, h: 360 },
-      meta: '真实边界：野卡峡道(图左) · 飞云台/雪崩区南缘(北) · 美丽峰道(东) · 狼山道末端与芍药谷树林(南)',
-      body: '1/2 号门为流畅小白坡，汇合野卡峡下段或串联山脚树林从狼山道末端滑出，短途循环极爽；3 号门位于野卡峡与狼山道交汇处，12 点方向为新手友好疏林。',
-      warn: '避坑：汇合前与右侧树林下方均有暗河须减速；3 门疏林必须在最后一棵树前右拐回野卡峡，旁侧道水井极危！',
+      meta: '边界：野卡峡道(图左) · 飞云台/雪崩区南缘(北) · 美丽峰道(东) · 狼山道末端与芍药谷树林(南)',
+      body: '1/2 号门为流畅小白坡，汇合野卡峡下段或串联山脚树林从狼山道末端滑出；3 号门位于野卡峡与狼山道交汇处，12 点方向为新手友好疏林。',
+      warn: '避坑：汇合前与右侧树林下均有暗河须减速；3 门疏林须在最后一棵树前右拐回野卡峡，旁侧道水井极危。',
+      gifCap: 'BV1Wx4y1N7dB · 03:04–03:08.5 · 野卡峡谷滑行（点击放大）',
       links: [
-        { label: 'B站逐门拆解：1850段03:49 (BV1w76rBWEd7)', url: 'https://www.bilibili.com/video/BV1w76rBWEd7?t=229' },
-        { label: 'B站实拍：野卡峡道9分钟全程 (BV1Wx4y1N7dB)', url: 'https://www.bilibili.com/video/BV1Wx4y1N7dB' }
+        { label: 'B站逐门拆解：1850段 03:49', url: 'https://www.bilibili.com/video/BV1w76rBWEd7?t=229' },
+        { label: 'B站实拍：野卡峡道全程', url: 'https://www.bilibili.com/video/BV1Wx4y1N7dB' }
       ]
     },
     z4: {
-      num: '④', cat: 'niche', title: '玫瑰谷 & 禾木道东侧短粉坡', rating: '单板 ★★★★★',
+      num: '4', cat: 'niche', badgeCls: 'badge-niche', tag: '热身宝宝粉', title: '玫瑰谷 & 禾木道东侧短粉坡',
       vb: { x: 278, y: 635, w: 410, h: 343 },
-      meta: '真实边界：2索与3索间（盘古道与青格里/喀纳斯道夹谷）+ 禾木道图右侧窄带',
-      body: '禾木著名“宝宝粉”练手区，紧贴机压雪道，单板无论怎么切入都能零阻力回到雪道，最适合顶门抢头两趟热身找浮力感。',
-      warn: '提示：知名度极高，降雪后头 1–2 小时体验最好，午后通常被滑成乱雪包。',
+      meta: '边界：2索与3索间（盘古道与青格里/喀纳斯道夹谷）+ 禾木道图右侧窄带',
+      body: '紧贴机压雪道的练粉区，单板切入后可零阻力回道，适合顶门头两趟热身找粉雪浮力。',
+      warn: '提示：知名度较高，新雪后前两小时雪质最佳，午后容易被滑成乱雪包。',
+      gifCap: 'BV1YzUszYE3L · 02:30–02:35 · 玫瑰谷全景实拍（点击放大）',
       links: [
-        { label: 'B站实拍：玫瑰谷/喀纳斯道/大白坡 (BV1YzUszYE3L)', url: 'https://www.bilibili.com/video/BV1YzUszYE3L' },
-        { label: 'B站讲解：玫瑰谷与禾木道约05:33 (BV1w76rBWEd7)', url: 'https://www.bilibili.com/video/BV1w76rBWEd7?t=333' }
+        { label: 'B站实拍：玫瑰谷与喀纳斯道', url: 'https://www.bilibili.com/video/BV1YzUszYE3L' },
+        { label: 'B站讲解：玫瑰谷段 约05:33', url: 'https://www.bilibili.com/video/BV1w76rBWEd7?t=333' }
       ]
     },
     z5: {
-      num: '⑤', cat: 'niche', title: '柳兰谷树林（盘古道右侧）', rating: '单板 ★★★☆☆',
+      num: '5', cat: 'niche', badgeCls: 'badge-niche', tag: '必从左侧出林', title: '柳兰谷树林（盘古道右侧）',
       vb: { x: 105, y: 605, w: 390, h: 326 },
-      meta: '真实边界：西区 3 号索道与盘古道图左侧，沿白哈巴道（W22/W21）展开的林带谷地',
-      body: '西区高趣味小众点：沿盘古道 1 点方向进陡谷与林带，落差与树距组合很好玩，能留住较久未滑烂的粉雪。',
-      warn: '必记出林法则：无论怎么滑最后必须从滑手左侧（靠盘古道/图右侧）出林！右侧因初级道抬高与酒店围挡，滑进去只能脱板爬坡；谷内右侧与 3 点方向有暗坑。',
+      meta: '边界：西区 3 号索道与盘古道图左侧，沿白哈巴道（W22/W21）展开的林带谷地',
+      body: '沿盘古道 1 点方向进陡谷与林带，树距与坡度组合极佳，粉雪保存时间较长。',
+      warn: '必记出林法则：无论怎么滑最后必须从滑手左侧（靠盘古道/图右侧）出林；右侧有酒店围挡只能脱板爬坡，谷内注意暗坑。',
+      gifCap: 'BV1w76rBWEd7 · 08:36–08:41 · 柳兰谷稀疏树林（点击放大）',
       links: [
-        { label: 'B站讲解：柳兰谷与出林路线约08:09 (BV1w76rBWEd7)', url: 'https://www.bilibili.com/video/BV1w76rBWEd7?t=489' },
-        { label: 'B站避坑：43个道外风险点 (BV1mnbN6NEFx)', url: 'https://www.bilibili.com/video/BV1mnbN6NEFx' }
+        { label: 'B站讲解：柳兰谷与出林 约08:09', url: 'https://www.bilibili.com/video/BV1w76rBWEd7?t=489' },
+        { label: 'B站避坑：43个道外风险点', url: 'https://www.bilibili.com/video/BV1mnbN6NEFx' }
       ]
     },
     z6: {
-      num: '⑥', cat: 'niche', title: '金莲花谷 & 喀纳斯/神仙湾/月亮湾三无名谷', rating: '单板 ★★☆~★★★',
+      num: '6', cat: 'niche', badgeCls: 'badge-niche', tag: '西区最长粉谷', title: '金莲花谷 & 三无名谷',
       vb: { x: 170, y: 785, w: 460, h: 385 },
-      meta: '真实边界：神石城/喀纳斯道与禾木道间(金莲花谷) + 神仙湾/驼颈湾/月亮湾/喀纳斯下段三谷',
-      body: '金莲花谷是西区最长天然粉谷，进阶练习很爽但需全程保速防单板陷雪；无名 2 号谷 9 点回 2 索、2–3 点回 3 索；无名 3 号谷经排水渠可回 3 索。',
-      warn: '避坑：无名 1 谷有变电箱等障碍；无名 2 谷绝不能朝 12 点直下（会滑到公路步行返回）；无名 3 谷下排水渠后须及时右切防缓坡刨坑；低海拔注意灌木。',
+      meta: '边界：神石城/喀纳斯道与禾木道间(金莲花谷) + 神仙湾/驼颈湾/月亮湾/喀纳斯下段三谷',
+      body: '金莲花谷为西区最长天然粉谷，需全程保速防单板陷雪；无名 2 谷 9 点回 2 索、2–3 点回 3 索；无名 3 谷经排水渠右切回 3 索。',
+      warn: '避坑：无名 1 谷有变电箱等障碍；无名 2 谷绝不能朝 12 点直下（会滑上公路）；低海拔注意灌木。',
+      gifCap: 'BV1w76rBWEd7 · 06:47–06:52 · 无名谷航拍定位（点击放大）',
       links: [
-        { label: 'B站讲解：金莲花谷&三无名谷约06:22 (BV1w76rBWEd7)', url: 'https://www.bilibili.com/video/BV1w76rBWEd7?t=382' },
-        { label: 'B站实拍：喀纳斯道周边视野 (BV1YzUszYE3L)', url: 'https://www.bilibili.com/video/BV1YzUszYE3L' }
+        { label: 'B站讲解：金莲花&无名谷 约06:22', url: 'https://www.bilibili.com/video/BV1w76rBWEd7?t=382' },
+        { label: 'B站实拍：喀纳斯道周边', url: 'https://www.bilibili.com/video/BV1YzUszYE3L' }
       ]
     },
     z7: {
-      num: '⑦', cat: 'ctrl', title: '2800 云霄峰大白坡（3 个野雪门）', rating: '单板 ★★★☆☆',
+      num: '7', cat: 'ctrl', badgeCls: 'badge-ctrl', tag: '高海拔强控', title: '2800 云霄峰 3 个野雪门',
       vb: { x: 700, y: 55, w: 460, h: 385 },
-      meta: '真实边界：云霄峰 2779m 顶站正下方，吉克普林道上/中段与可可托海道上段之间',
-      body: '1 号门 12 点大白坡坡度 30°+ 视野无敌；2 号隐形门在吉克普林道左侧，顺着安全网边缘滑行；3 号门在吉克普林道下方大白坡方向，须顺 3 点方向出。',
-      warn: '避坑：1 门 1–2 点多裸石、1 索上半段塔柱下多深坑；2 门切勿远离安全网（多断崖）；3 门名义新手门但下段极平，单板极易刨坑！',
+      meta: '边界：云霄峰 2779m 顶站正下方，吉克普林道上中段与可可托海道上段之间',
+      body: '1 号门 12 点大白坡 30°+ 视野开阔；2 号隐形门位于吉克普林道左侧，需紧贴安全网滑行；3 号门顺 3 点方向滑出。',
+      warn: '避坑：1 门 1–2 点多裸石、1 索塔下多深坑；2 门远离护网有断崖；3 门下段极平，单板极易刨坑。',
+      gifCap: 'BV1BN4y1i7zE · 03:34–03:38.5 · 2800大白坡俯冲（点击放大）',
       links: [
-        { label: 'B站实拍：云霄峰2800大白坡POV (BV1BN4y1i7zE)', url: 'https://www.bilibili.com/video/BV1BN4y1i7zE' },
-        { label: 'B站实拍：云霄峰道非机压黑道 (BV1Cp421C743)', url: 'https://www.bilibili.com/video/BV1Cp421C743' },
-        { label: 'B站讲解：2800三门约09:00 (BV1w76rBWEd7)', url: 'https://www.bilibili.com/video/BV1w76rBWEd7?t=540' }
+        { label: 'B站实拍：云霄峰2800大白坡', url: 'https://www.bilibili.com/video/BV1BN4y1i7zE' },
+        { label: 'B站实拍：云霄峰非机压黑道', url: 'https://www.bilibili.com/video/BV1Cp421C743' },
+        { label: 'B站讲解：2800三门 约09:00', url: 'https://www.bilibili.com/video/BV1w76rBWEd7?t=540' }
       ]
     },
     z8: {
-      num: '⑧', cat: 'ctrl', title: '彩虹谷（凌云谷右侧陡坡副本）', rating: '单板 ★★★☆☆',
+      num: '8', cat: 'ctrl', badgeCls: 'badge-ctrl', tag: '陡坡三件套', title: '彩虹谷（凌云谷右侧副本）',
       vb: { x: 785, y: 365, w: 450, h: 377 },
-      meta: '真实边界：吉克普林道(图左)与白杨道/白桦道下脊(图右)之间，夹于 A1 与 A2 官方雪崩区之间',
-      body: '位于凌云谷右侧（图左侧）的独立硬核副本，坡度比凌云谷主坡更陡、天然岩石和跳点密集，适合有野雪基础的高阶滑手。',
-      warn: '强管控红线：雪崩风险极高，严禁在坡面横切（最易诱发表层雪崩）；两侧 A1/A2 为官方雪崩区，出口附近有暗河；必配三件套且核对当日开放状态。',
+      meta: '边界：吉克普林道(图左)与白杨/白桦道下脊(图右)之间，夹于 A1 与 A2 官方雪崩区之间',
+      body: '坡度比凌云谷主坡更陡、天然岩石与跳点密集，适合有扎实大山野雪经验的滑手。',
+      warn: '强管控红线：雪崩风险高，严禁在坡面横切；出口附近存在暗河；必须佩戴三件套并核对当日开放状态。',
+      gifCap: 'BV143ZDBcE7G · 00:08–00:13 · 彩虹谷陡坡扬粉（点击放大）',
       links: [
-        { label: 'B站实拍：凌云谷与彩虹谷山脊线 (BV1HKihBjEfd)', url: 'https://www.bilibili.com/video/BV1HKihBjEfd' },
-        { label: 'B站实拍：彩虹谷陡坡粉雪 (BV143ZDBcE7G)', url: 'https://www.bilibili.com/video/BV143ZDBcE7G' },
-        { label: 'B站单板：下凌云谷&彩虹谷谷底 (BV1JPzAYLEES)', url: 'https://www.bilibili.com/video/BV1JPzAYLEES' }
+        { label: 'B站实拍：凌云谷与彩虹谷山脊线', url: 'https://www.bilibili.com/video/BV1HKihBjEfd' },
+        { label: 'B站实拍：彩虹谷陡坡粉雪', url: 'https://www.bilibili.com/video/BV143ZDBcE7G' },
+        { label: 'B站单板：下凌云谷与彩虹谷谷底', url: 'https://www.bilibili.com/video/BV1JPzAYLEES' }
       ]
     },
     z9: {
-      num: '⑨', cat: 'ctrl', title: '凌云谷（东区旗舰野雪大谷）', rating: '单板 ★★★☆☆',
+      num: '9', cat: 'ctrl', badgeCls: 'badge-ctrl', tag: '旗舰强管控', title: '凌云谷（东区旗舰野雪大谷）',
       vb: { x: 800, y: 274, w: 600, h: 502 },
-      meta: '真实边界：泰加林道(西)至官方红虚线界边（金莲花道/凌云道/云杉道/冷杉道/红柳道/蔷薇道）',
-      body: '过三件套检查口后右转有两条较缓入门沟（很快到底）；沿山脊到第一垭口展开巨宽大白坡（南缓北陡）；再爬过垭口至最后山脊可刷陡密树林。',
-      warn: '强管控红线：2026 年 1 月 5 日阿勒泰文旅曾全面封闭凌云谷；重开时必带雪崩三件套+结伴/向导，红柳道–金莲花道间为雪崩高危区，谷底出口防暗河，严禁越过红虚线！',
+      meta: '边界：泰加林道(西)至官方红虚线界边（金莲花/凌云/云杉/冷杉/红柳/蔷薇道）',
+      body: '过检查口右转有两条较缓入门沟；沿山脊到第一垭口展开巨宽大白坡（南缓北陡）；爬过垭口上最后山脊可刷陡密树林。',
+      warn: '强管控红线：2026年1月曾全面临时封闭；开放时必配雪崩三件套并结伴或请向导，红柳道上方高危，谷底出口防暗河，严禁越红虚线。',
+      gifCap: 'BV1hA411o7fs · 00:05–00:10 · 凌云谷冲粉实拍（点击放大）',
       links: [
-        { label: 'B站拆解：凌云谷线路与风险 (BV1mcQyYrECq)', url: 'https://www.bilibili.com/video/BV1mcQyYrECq' },
-        { label: 'B站实拍：凌云谷冲粉体验 (BV11dAueTEsJ)', url: 'https://www.bilibili.com/video/BV11dAueTEsJ' },
-        { label: 'B站实拍：凌云谷+树林粉雪 (BV1hA411o7fs)', url: 'https://www.bilibili.com/video/BV1hA411o7fs' }
+        { label: 'B站拆解：凌云谷线路与风险', url: 'https://www.bilibili.com/video/BV1mcQyYrECq' },
+        { label: 'B站实拍：凌云谷冲粉体验', url: 'https://www.bilibili.com/video/BV11dAueTEsJ' },
+        { label: 'B站实拍：凌云谷+树林', url: 'https://www.bilibili.com/video/BV1hA411o7fs' }
       ]
     },
     zA: {
-      num: 'A', cat: 'ban', title: 'A1 白杨-花楸崩沟 & A2 红柳上雪崩区', rating: '⛔ 绝对禁区',
+      num: 'A', cat: 'ban', badgeCls: 'badge-ban', tag: '雪崩禁区', title: '白杨-花楸崩沟 & 红柳上雪崩区',
       vb: { x: 820, y: 265, w: 500, h: 419 },
-      meta: '精确贴合官方导视图两处粉红雪崩阴影（白杨/白桦/花楸道沟槽 + 彩虹/凌云交界红柳上方）',
-      body: '本地老滑手与官方地图双重标记的常发雪崩沟槽，每次明显降雪或升温大风后极易发生自然或人为触发雪崩。',
-      warn: '铁律：无论周边凌云谷/彩虹谷是否开放，这两处沟槽与阴影区务必绕行避开，绝不横切或停留在落雪路径下。',
+      meta: '精确贴合官方导视图两处粉红雪崩阴影（白杨/白桦/花楸沟槽 + 彩虹/凌云交界红柳上方）',
+      body: '官方与本地滑手双重标记的常发雪崩沟槽，每次明显降雪或大风升温后极易发生雪崩。',
+      warn: '铁律：无论周边谷区是否开放，这两处阴影区务必绕行避开，绝不横切或停留在落雪路径下。',
+      gifCap: 'BV1w76rBWEd7 · 10:53–10:58 · 警示：彩虹谷双崩沟（点击放大）',
       links: [
-        { label: 'B站讲解：未开放雪崩区约10:40 (BV1w76rBWEd7)', url: 'https://www.bilibili.com/video/BV1w76rBWEd7?t=640' },
-        { label: 'B站必看：43个道外风险点 (BV1mnbN6NEFx)', url: 'https://www.bilibili.com/video/BV1mnbN6NEFx' }
+        { label: 'B站讲解：未开放雪崩区 约10:40', url: 'https://www.bilibili.com/video/BV1w76rBWEd7?t=640' },
+        { label: 'B站必看：43个道外风险点', url: 'https://www.bilibili.com/video/BV1mnbN6NEFx' }
       ]
     },
     zB: {
-      num: 'B', cat: 'ban', title: 'B1 2200可可左坡 & B2 2150/2200事故红线', rating: '⛔ 绝对禁区',
+      num: 'B', cat: 'ban', badgeCls: 'badge-ban', tag: '事故红线', title: '2200可可左坡 & 2150/2200事故区',
       vb: { x: 475, y: 335, w: 500, h: 419 },
       meta: '精确贴合望云台西侧(小狐狸右~2200)及 2200 可可托海道左坡官方粉红雪崩阴影',
-      body: 'B2 为低海拔历史雪崩事故段（对应下方野卡峡封闭段）；B1 为 2200 可可托海道左侧常年雪崩陡坡，历史上救援队人工排雪崩曾直接将吉克普林道二段雪炮冲毁。',
-      warn: '铁律：严禁翻越安全网切入！另附红线：将军山道右侧野雪门 4–6 点方向紧邻事故区，同样坚决禁滑。',
+      body: 'B2 为低海拔历史雪崩事故段；B1 为 2200 可可托海道左侧常年雪崩陡坡，人工排雪崩曾直接冲毁吉克普林道二段雪炮。',
+      warn: '铁律：严禁翻网切入；将军山道右侧野雪门 4–6 点方向紧邻事故区，同样坚决禁滑。',
+      gifCap: 'BV1w76rBWEd7 · 11:56–12:00.5 · 警示：2200雪崩画面（点击放大）',
       links: [
-        { label: 'B站讲解：2150/2200雪崩段约11:20 (BV1w76rBWEd7)', url: 'https://www.bilibili.com/video/BV1w76rBWEd7?t=680' },
-        { label: 'B站必看：43个道外风险点 (BV1mnbN6NEFx)', url: 'https://www.bilibili.com/video/BV1mnbN6NEFx' }
+        { label: 'B站讲解：2150/2200段 约11:20', url: 'https://www.bilibili.com/video/BV1w76rBWEd7?t=680' },
+        { label: 'B站必看：43个道外风险点', url: 'https://www.bilibili.com/video/BV1mnbN6NEFx' }
       ]
     },
     zC: {
-      num: 'C', cat: 'ban', title: '2450 青格里道三件套口外雪崩区', rating: '⛔ 绝对禁区',
+      num: 'C', cat: 'ban', badgeCls: 'badge-ban', tag: '雪崩禁区', title: '2450 青格里检查口外雪崩区',
       vb: { x: 300, y: 295, w: 420, h: 352 },
       meta: '精确贴合 2450 观云台西侧、青格里道下方两片大面积官方粉红雪崩区',
-      body: '海拔高、风吹雪板明显，整个检查口外的斜坡区域雪崩暴露极高。',
-      warn: '铁律：未开放期间严禁翻网进入；即便未来开放也必须全员佩戴三件套并评估当日风载雪板风险。',
+      body: '高海拔开阔迎/背风雪崩带，风载雪板风险极高。',
+      warn: '铁律：未开放期间绝对禁止翻网切入，切勿因看到他人滑痕而盲目跟进。',
+      gifCap: 'BV1w76rBWEd7 · 11:16–11:21 · 警示：2450风险区圈注（点击放大）',
       links: [
-        { label: 'B站讲解：2450雪崩区约11:00 (BV1w76rBWEd7)', url: 'https://www.bilibili.com/video/BV1w76rBWEd7?t=660' },
-        { label: 'B站必看：43个道外风险点 (BV1mnbN6NEFx)', url: 'https://www.bilibili.com/video/BV1mnbN6NEFx' }
+        { label: 'B站讲解：2450雪崩区 约11:00', url: 'https://www.bilibili.com/video/BV1w76rBWEd7?t=660' },
+        { label: 'B站必看：43个道外风险点', url: 'https://www.bilibili.com/video/BV1mnbN6NEFx' }
       ]
     }
   };
 
   const ORDER = ['z1','z2','z3','z4','z5','z6','z7','z8','z9','zA','zB','zC'];
-
   const svg = document.getElementById('mapSvg');
   const stage = document.getElementById('mapStage');
   const orient = document.getElementById('orientBanners');
@@ -1622,29 +1750,14 @@
   const hudGifMeta = document.getElementById('hudGifMeta');
   const hudGifs = document.querySelectorAll('.hud-gif');
   const gifLightbox = document.getElementById('gifLightbox');
-  const gifLightboxImg = document.getElementById('gifLightboxImg');
+  const lightboxSlot = document.getElementById('lightboxSlot');
   const gifLightboxCap = document.getElementById('gifLightboxCap');
-
-  const GIF_CAPS = {
-    z1: 'BV1y6wAzzE4F · 01:07–01:11.5 · 净泉谷大白坡POV',
-    z2: 'BV1A1Ujz4E75 · 00:10–00:15 · 单板粉雪转向实拍',
-    z3: 'BV1Wx4y1N7dB · 03:04–03:08.5 · 野卡峡谷滑行',
-    z4: 'BV1YzUszYE3L · 02:30–02:35 · 玫瑰谷全景实拍',
-    z5: 'BV1w76rBWEd7 · 08:36–08:41 · 柳兰谷稀疏树林',
-    z6: 'BV1w76rBWEd7 · 06:47–06:52 · 无名谷航拍定位',
-    z7: 'BV1BN4y1i7zE · 03:34–03:38.5 · 2800大白坡俯冲',
-    z8: 'BV143ZDBcE7G · 00:08–00:13 · 彩虹谷陡坡扬粉',
-    z9: 'BV1hA411o7fs · 00:05–00:10 · 凌云谷冲粉实拍',
-    zA: 'BV1w76rBWEd7 · 10:53–10:58 · 警示：彩虹谷双崩沟',
-    zB: 'BV1w76rBWEd7 · 11:56–12:00.5 · 警示：2200雪崩画面',
-    zC: 'BV1w76rBWEd7 · 11:16–11:21 · 警示：2450风险区'
-  };
 
   const items = document.querySelectorAll('.ov-item');
   const badges = document.querySelectorAll('.ov-badge');
   const routes = document.querySelectorAll('.route-layer');
-  const cards = document.querySelectorAll('.item-card');
-  const fbtns = document.querySelectorAll('.fbtn');
+  const cards = document.querySelectorAll('.zone-row');
+  const fbtns = document.querySelectorAll('.chip-btn');
 
   let curVB = { ...FULL_VB };
   let animFrame = null;
@@ -1666,7 +1779,6 @@
       clone.setAttribute('points', poly.getAttribute('points'));
       clone.setAttribute('fill', '#ffffff');
       clone.setAttribute('stroke', '#ffffff');
-      // Tight 10px halo so boundary trail names stay sharp while adjacent service icons/text melt into background
       clone.setAttribute('stroke-width', '10');
       clone.setAttribute('stroke-linejoin', 'round');
       spotMaskShapes.appendChild(clone);
@@ -1693,11 +1805,11 @@
     orient.style.opacity = (isZoomed || activeZone) ? '0' : '1';
     const scaleStr = (FULL_VB.w / curVB.w).toFixed(1) + '×';
     zoomHint.textContent = isZoomed
-      ? `当前放大 ${scaleStr} · 按住拖拽平移 · 点空白/按 Esc 返回全景`
-      : '点击任意区域放大细看雪道细节';
+      ? `放大 ${scaleStr} · 拖拽平移 · 点空白/Esc返回`
+      : '点选任意区域放大查看推荐线路与实景动图';
   }
 
-  function animateVB(target, duration = 360) {
+  function animateVB(target, duration = 320) {
     if (animFrame) cancelAnimationFrame(animFrame);
     const start = { ...curVB };
     const end = clampVB(target);
@@ -1718,11 +1830,11 @@
   }
 
   function renderHud(zid) {
-    hud.className = 'focus-hud';
+    hud.className = 'inspector-panel';
     if (!zid) {
-      hudTitle.textContent = '全景总览 · 点击地图区域或下方卡片放大聚焦';
-      hudMeta.textContent = '覆盖 ①–⑨ 粉雪与小众野雪门 + A–C 官方雪崩风险区 · 点击任一区自动放大、周边降噪并播放该区 B站实景动图';
-      hudBody.textContent = '操作提示：点击地图上的彩色区域、标签或下方卡片，即可平滑放大并查看推荐线路与实景 GIF；点击动图可放大查看，按 Esc 或点空白处返回全景。';
+      hudTitle.textContent = '选择雪道图区域以查看路线、避坑与实景动图';
+      hudMeta.textContent = '底图基于 2022–2023 官方导视图（左西右东）精确沿雪道描边 · 放大后自动开启周边降噪';
+      hudBody.textContent = '点击上方地图中的任意彩色区域，或从下方列表选定片区，即可平滑聚焦、展示该区实景动图与滑行要点；放大后支持双指捏合与单指拖拽。';
       hudWarn.style.display = 'none';
       hudLinks.style.display = 'none';
       hudRouteLeg.style.display = 'none';
@@ -1734,51 +1846,43 @@
     }
     const z = ZONES[zid];
     hud.classList.add('cat-' + z.cat);
-    hudTitle.innerHTML = `<span class="num-pill pill-${z.cat}">${z.num}</span> ${z.title} <span style="font-size:11.5px;font-weight:600;opacity:0.75;">${z.rating}</span>`;
+    hudTitle.innerHTML = `<span class="zone-badge ${z.badgeCls}">${z.num}</span> ${z.title} <span class="zr-tag ${z.badgeCls}">${z.tag}</span>`;
     hudRouteLeg.style.display = 'flex';
     hudMeta.textContent = z.meta;
     hudBody.textContent = z.body;
     hudWarn.textContent = z.warn;
     hudWarn.style.display = 'block';
-    hudLinks.innerHTML = z.links.map(l => `<a href="${l.url}" target="_blank" rel="noopener">▶ ${l.label}</a>`).join('');
+    hudLinks.innerHTML = z.links.map(l => `<a class="video-link" href="${l.url}" target="_blank" rel="noopener"><svg class="ui-ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>${l.label}</span></a>`).join('');
     hudLinks.style.display = z.links.length ? 'flex' : 'none';
-    btnHudReset.style.display = 'inline-block';
+    btnHudReset.style.display = 'inline-flex';
     hudMainGrid.classList.add('with-gif');
     hudGifBox.classList.add('visible');
     hudGifs.forEach(g => g.classList.toggle('active', g.dataset.gifZone === zid));
-    hudGifMeta.textContent = GIF_CAPS[zid] || '点击动图放大';
+    hudGifMeta.textContent = z.gifCap;
   }
 
   function focusZone(zid, scrollMap = false) {
     activeZone = zid;
     const z = ZONES[zid];
     if (!z) return resetView();
+    if (currentMode !== 'official') setMode('official');
     items.forEach(el => {
       const match = el.dataset.zone === zid;
       el.style.opacity = match ? '1' : '0';
       el.style.pointerEvents = match ? 'auto' : 'none';
       el.classList.toggle('focused', match);
     });
-    badges.forEach(b => {
-      b.style.opacity = '0';
-      b.style.pointerEvents = 'none';
-    });
-    routes.forEach(r => {
-      r.classList.toggle('visible', r.dataset.route === zid);
-    });
+    badges.forEach(b => { b.style.opacity = '0'; b.style.pointerEvents = 'none'; });
+    routes.forEach(r => r.classList.toggle('visible', r.dataset.route === zid));
     cards.forEach(c => {
       c.classList.toggle('selected', c.dataset.zone === zid);
-      if (activeFilter !== 'all' && c.dataset.cat !== activeFilter && c.dataset.zone === zid) {
-        applyFilter('all', false);
-      }
+      if (activeFilter !== 'all' && c.dataset.cat !== activeFilter && c.dataset.zone === zid) applyFilter('all', false);
     });
     updateSpotlight(zid);
     btnDenoise.classList.remove('hidden');
     renderHud(zid);
     animateVB(z.vb);
-    if (scrollMap) {
-      stage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
+    if (scrollMap) stage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
   function resetView() {
@@ -1828,14 +1932,11 @@
   }
 
   function zoomBy(factor) {
-    const cx = curVB.x + curVB.w / 2;
-    const cy = curVB.y + curVB.h / 2;
-    const nw = curVB.w * factor;
-    const nh = nw / ASPECT;
-    animateVB({ x: cx - nw / 2, y: cy - nh / 2, w: nw, h: nh }, 220);
+    const cx = curVB.x + curVB.w / 2, cy = curVB.y + curVB.h / 2;
+    const nw = curVB.w * factor, nh = nw / ASPECT;
+    animateVB({ x: cx - nw / 2, y: cy - nh / 2, w: nw, h: nh }, 200);
   }
 
-  // Click on map zones and overview badges
   [...items, ...badges].forEach(el => {
     el.addEventListener('click', (e) => {
       if (wasDragging) return;
@@ -1845,26 +1946,17 @@
       else focusZone(zid, false);
     });
   });
-
-  // Click on cards
-  cards.forEach(c => {
-    c.addEventListener('click', () => {
-      const zid = c.dataset.zone;
-      if (activeZone === zid) resetView();
-      else focusZone(zid, true);
-    });
-  });
-
-  // Click on map background to reset
+  cards.forEach(c => c.addEventListener('click', () => {
+    const zid = c.dataset.zone;
+    if (activeZone === zid) resetView();
+    else focusZone(zid, true);
+  }));
   document.getElementById('mapBg').addEventListener('click', () => {
     if (wasDragging) return;
     if (activeZone || curVB.w < FULL_VB.w - 20) resetView();
   });
-
-  // Filter buttons
   fbtns.forEach(b => b.addEventListener('click', () => applyFilter(b.dataset.filter, true)));
 
-  // Control buttons
   btnDenoise.addEventListener('click', (e) => {
     e.stopPropagation();
     denoiseOn = !denoiseOn;
@@ -1876,87 +1968,75 @@
   btnHudReset.addEventListener('click', resetView);
   document.getElementById('btnZoomIn').addEventListener('click', (e) => { e.stopPropagation(); zoomBy(0.72); });
   document.getElementById('btnZoomOut').addEventListener('click', (e) => { e.stopPropagation(); zoomBy(1.38); });
-
   document.getElementById('btnPrev').addEventListener('click', () => {
     const idx = activeZone ? ORDER.indexOf(activeZone) : 0;
-    const prev = ORDER[(idx - 1 + ORDER.length) % ORDER.length];
-    focusZone(prev, false);
+    focusZone(ORDER[(idx - 1 + ORDER.length) % ORDER.length], false);
   });
   document.getElementById('btnNext').addEventListener('click', () => {
     const idx = activeZone ? ORDER.indexOf(activeZone) : -1;
-    const next = ORDER[(idx + 1) % ORDER.length];
-    focusZone(next, false);
+    focusZone(ORDER[(idx + 1) % ORDER.length], false);
   });
 
-  // Lightbox for GIF zoom
-  hudGifStage.addEventListener('click', () => {
+  function openLightbox() {
     const activeImg = document.querySelector('.hud-gif.active');
     if (!activeImg) return;
-    gifLightboxImg.src = activeImg.src;
-    gifLightboxCap.textContent = (activeZone && ZONES[activeZone] ? ZONES[activeZone].title + ' · ' : '') + (GIF_CAPS[activeZone] || '');
+    lightboxSlot.innerHTML = '';
+    const clone = document.createElement('img');
+    clone.src = activeImg.src;
+    clone.alt = activeImg.alt;
+    lightboxSlot.appendChild(clone);
+    gifLightboxCap.textContent = (activeZone && ZONES[activeZone] ? ZONES[activeZone].title + ' · ' + ZONES[activeZone].gifCap.replace('（点击放大）','') : '');
     gifLightbox.classList.add('open');
-  });
-  gifLightbox.addEventListener('click', () => gifLightbox.classList.remove('open'));
+  }
+  function closeLightbox() {
+    gifLightbox.classList.remove('open');
+    lightboxSlot.innerHTML = '';
+  }
+  hudGifStage.addEventListener('click', openLightbox);
+  hudGifStage.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(); } });
+  document.getElementById('btnCloseLightbox').addEventListener('click', closeLightbox);
+  gifLightbox.addEventListener('click', (e) => { if (e.target === gifLightbox) closeLightbox(); });
 
-  // Keyboard Esc / Left / Right
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (gifLightbox.classList.contains('open')) gifLightbox.classList.remove('open');
+      if (gifLightbox.classList.contains('open')) closeLightbox();
+      else if (installModal.classList.contains('open')) installModal.classList.remove('open');
       else resetView();
     } else if (e.key === 'ArrowRight' && activeZone) {
-      const next = ORDER[(ORDER.indexOf(activeZone) + 1) % ORDER.length];
-      focusZone(next, false);
+      focusZone(ORDER[(ORDER.indexOf(activeZone) + 1) % ORDER.length], false);
     } else if (e.key === 'ArrowLeft' && activeZone) {
-      const prev = ORDER[(ORDER.indexOf(activeZone) - 1 + ORDER.length) % ORDER.length];
-      focusZone(prev, false);
+      focusZone(ORDER[(ORDER.indexOf(activeZone) - 1 + ORDER.length) % ORDER.length], false);
     }
   });
 
-  // Drag to pan when zoomed
+  // Drag pan on official map
   let isDown = false, wasDragging = false, startPt = null, startVB = null;
   stage.addEventListener('pointerdown', (e) => {
     if (e.target.closest('.map-controls')) return;
     if (curVB.w >= FULL_VB.w - 15) return;
-    isDown = true;
-    wasDragging = false;
-    startPt = { x: e.clientX, y: e.clientY };
-    startVB = { ...curVB };
+    isDown = true; wasDragging = false;
+    startPt = { x: e.clientX, y: e.clientY }; startVB = { ...curVB };
     stage.setPointerCapture(e.pointerId);
   });
   stage.addEventListener('pointermove', (e) => {
     if (!isDown) return;
-    const dx = e.clientX - startPt.x;
-    const dy = e.clientY - startPt.y;
-    if (Math.hypot(dx, dy) > 4) {
-      wasDragging = true;
-      stage.classList.add('dragging');
-    }
+    const dx = e.clientX - startPt.x, dy = e.clientY - startPt.y;
+    if (Math.hypot(dx, dy) > 4) { wasDragging = true; stage.classList.add('dragging'); }
     if (!wasDragging) return;
     const rect = svg.getBoundingClientRect();
-    const scaleX = startVB.w / rect.width;
-    const scaleY = startVB.h / rect.height;
-    applyVB({
-      x: startVB.x - dx * scaleX,
-      y: startVB.y - dy * scaleY,
-      w: startVB.w,
-      h: startVB.h
-    });
+    applyVB({ x: startVB.x - dx * (startVB.w / rect.width), y: startVB.y - dy * (startVB.h / rect.height), w: startVB.w, h: startVB.h });
   });
   function endDrag(e) {
     if (!isDown) return;
-    isDown = false;
-    stage.classList.remove('dragging');
-    if (e && e.pointerId !== undefined) {
-      try { stage.releasePointerCapture(e.pointerId); } catch (_) {}
-    }
+    isDown = false; stage.classList.remove('dragging');
+    try { stage.releasePointerCapture(e.pointerId); } catch (_) {}
     setTimeout(() => { wasDragging = false; }, 30);
   }
   stage.addEventListener('pointerup', endDrag);
   stage.addEventListener('pointercancel', endDrag);
 
-  // ==================== OFFLINE OSM VECTOR MAP + LIVE GPS + GPX RECORDER ====================
+  // ==================== OFFLINE OSM VECTOR MAP + GPS + GPX ====================
   const OSM_DATA = {"type":"FeatureCollection","bbox":[87.51675,48.58182,87.58501,48.63263],"attribution":"© OpenStreetMap contributors, ODbL 1.0 https://www.openstreetmap.org/copyright","source":"https://maps.mail.ru/osm/tools/overpass/api/interpreter","timestamp_osm_base":"2026-12-21T02:33:03Z","features":[{"type":"Feature","id":"node/9739678233","properties":{"addr:city":"阿勒泰","addr:district":"布尔津","addr:province":"新疆","name":"禾木(吉克普林)滑雪场","operator":"阿勒泰旅游集团","tourism":"attraction"},"geometry":{"type":"Point","coordinates":[87.54096,48.58413]}},{"type":"Feature","id":"node/9739678264","properties":{"aerialway":"station","public_transport":"station","lift_way_ids":[1060081275]},"geometry":{"type":"Point","coordinates":[87.54445,48.58382]}},{"type":"Feature","id":"node/9739678265","properties":{"aerialway":"station","public_transport":"station","lift_way_ids":[1060081275]},"geometry":{"type":"Point","coordinates":[87.5426,48.601]}},{"type":"Feature","id":"node/9964137140","properties":{"ele":"2848","name":"阿西麦里峰","natural":"peak"},"geometry":{"type":"Point","coordinates":[87.56788,48.63263]}},{"type":"Feature","id":"node/10294573641","properties":{"ele":"2779","name":"云霄峰","natural":"peak"},"geometry":{"type":"Point","coordinates":[87.55202,48.62982]}},{"type":"Feature","id":"node/10311939635","properties":{"aerialway":"station","public_transport":"station","lift_way_ids":[1127891881]},"geometry":{"type":"Point","coordinates":[87.54946,48.61862]}},{"type":"Feature","id":"node/10311939636","properties":{"aerialway":"station","public_transport":"station","lift_way_ids":[1127891881]},"geometry":{"type":"Point","coordinates":[87.54173,48.60162]}},{"type":"Feature","id":"node/10311939637","properties":{"aerialway":"station","public_transport":"station","lift_way_ids":[1127891898]},"geometry":{"type":"Point","coordinates":[87.54841,48.61904]}},{"type":"Feature","id":"node/10311939638","properties":{"aerialway":"station","public_transport":"station","lift_way_ids":[1127891898]},"geometry":{"type":"Point","coordinates":[87.54273,48.62307]}},{"type":"Feature","id":"node/10311939639","properties":{"aerialway":"station","public_transport":"station","lift_way_ids":[1127891899]},"geometry":{"type":"Point","coordinates":[87.54513,48.62236]}},{"type":"Feature","id":"node/10311939640","properties":{"aerialway":"station","public_transport":"station","lift_way_ids":[1127891899]},"geometry":{"type":"Point","coordinates":[87.55407,48.6295]}},{"type":"Feature","id":"node/10311940155","properties":{"aerialway":"station","public_transport":"station","lift_way_ids":[1127891930]},"geometry":{"type":"Point","coordinates":[87.55464,48.62961]}},{"type":"Feature","id":"node/10311940156","properties":{"aerialway":"station","public_transport":"station","lift_way_ids":[1127891930,1127891932]},"geometry":{"type":"Point","coordinates":[87.55273,48.60626]}},{"type":"Feature","id":"node/10311940157","properties":{"aerialway":"station","public_transport":"station","lift_way_ids":[1127891932]},"geometry":{"type":"Point","coordinates":[87.55789,48.58748]}},{"type":"Feature","id":"node/10311940299","properties":{"aerialway":"station","public_transport":"station","lift_way_ids":[1127891944]},"geometry":{"type":"Point","coordinates":[87.54165,48.60106]}},{"type":"Feature","id":"node/10311940300","properties":{"aerialway":"station","public_transport":"station","lift_way_ids":[1127891944]},"geometry":{"type":"Point","coordinates":[87.53352,48.5854]}},{"type":"Feature","id":"node/10536189470","properties":{"natural":"peak"},"geometry":{"type":"Point","coordinates":[87.58501,48.63251]}},{"type":"Feature","id":"node/11185849437","properties":{"name":"云霄峰（2800米）","tourism":"artwork"},"geometry":{"type":"Point","coordinates":[87.55187,48.62957]}},{"type":"Feature","id":"node/11185849438","properties":{"name":"禾木吉克普林滑雪场东区服务大厅","tourism":"attraction"},"geometry":{"type":"Point","coordinates":[87.55876,48.58685]}},{"type":"Feature","id":"way/1060081275","properties":{"aerialway":"gondola","aerialway:occupancy":"8","name":"2号索道"},"geometry":{"type":"LineString","coordinates":[[87.54445,48.58382],[87.5426,48.601]]}},{"type":"Feature","id":"way/1060081276","properties":{"name":"喀纳斯道","piste:difficulty":"intermediate","piste:ref":"W6","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.54206,48.60139],[87.5426,48.601],[87.54318,48.6007],[87.54375,48.60008],[87.54393,48.59905],[87.54379,48.59772],[87.54414,48.59672],[87.54398,48.59513],[87.54387,48.59387],[87.54397,48.59307],[87.54382,48.59245],[87.54368,48.59204],[87.54328,48.59167],[87.54326,48.59127],[87.54327,48.59087],[87.54395,48.59],[87.54472,48.58933],[87.54491,48.58892],[87.54503,48.58827],[87.54518,48.58748],[87.54589,48.58673],[87.54693,48.58632],[87.54769,48.58611],[87.54834,48.5857],[87.54858,48.58512],[87.54851,48.58458],[87.5476,48.58407],[87.54652,48.58353],[87.54529,48.58352],[87.54445,48.58382]]}},{"type":"Feature","id":"way/1127891843","properties":{"landuse":"winter_sports","name":"禾木（吉克普林）国际滑雪度假区"},"geometry":{"type":"Polygon","coordinates":[[[87.53287,48.61327],[87.52998,48.61255],[87.5275,48.61098],[87.52472,48.61011],[87.5219,48.61033],[87.5175,48.60877],[87.51692,48.60505],[87.51675,48.59719],[87.51754,48.59228],[87.51829,48.58868],[87.52312,48.58758],[87.5278,48.58581],[87.53146,48.58486],[87.54042,48.58319],[87.54779,48.58271],[87.54964,48.58182],[87.55441,48.58353],[87.56039,48.58705],[87.56312,48.58907],[87.56136,48.58988],[87.5676,48.59619],[87.56857,48.59916],[87.56953,48.59986],[87.57087,48.59993],[87.57312,48.59922],[87.57551,48.5999],[87.57674,48.60147],[87.5788,48.60278],[87.57932,48.60401],[87.57945,48.60533],[87.57981,48.60613],[87.58071,48.60712],[87.58069,48.60806],[87.58082,48.60925],[87.58123,48.61013],[87.5811,48.61166],[87.5796,48.6138],[87.57775,48.61538],[87.57601,48.61718],[87.5753,48.61919],[87.57505,48.62338],[87.57505,48.62562],[87.57455,48.62796],[87.5737,48.62939],[87.57196,48.63023],[87.56966,48.63074],[87.56698,48.63128],[87.56284,48.63177],[87.56039,48.63177],[87.55708,48.63136],[87.55452,48.63076],[87.55337,48.62948],[87.55241,48.62837],[87.54749,48.62455],[87.54586,48.62331],[87.54389,48.62309],[87.53914,48.62391],[87.53596,48.62237],[87.53572,48.6183],[87.53612,48.61657],[87.53649,48.61484],[87.53509,48.6139],[87.53287,48.61327]]]}},{"type":"Feature","id":"way/1127891847","properties":{"piste:difficulty":"easy","piste:ref":"W29","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.53139,48.59009],[87.52975,48.58809]]}},{"type":"Feature","id":"way/1127891848","properties":{"piste:difficulty":"easy","piste:ref":"W28","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.53167,48.58999],[87.53006,48.58798]]}},{"type":"Feature","id":"way/1127891849","properties":{"aerialway":"magic_carpet"},"geometry":{"type":"LineString","coordinates":[[87.52989,48.58806],[87.53153,48.59005]]}},{"type":"Feature","id":"way/1127891850","properties":{"piste:difficulty":"easy","piste:ref":"W30","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.53381,48.59199],[87.53353,48.592],[87.53287,48.59141],[87.53256,48.59103],[87.53237,48.59063],[87.53202,48.59006],[87.53167,48.58964],[87.53105,48.58886],[87.53031,48.5879],[87.52968,48.58708]]}},{"type":"Feature","id":"way/1127891851","properties":{"piste:difficulty":"easy","piste:ref":"W31","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.53381,48.59199],[87.53339,48.59121],[87.53298,48.59078],[87.53263,48.59028],[87.53225,48.58974],[87.53174,48.58914],[87.53134,48.58864],[87.53094,48.58804],[87.53064,48.58762],[87.53008,48.58696]]}},{"type":"Feature","id":"way/1127891853","properties":{"piste:difficulty":"easy","piste:ref":"W26","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.5328,48.58967],[87.53193,48.58837]]}},{"type":"Feature","id":"way/1127891854","properties":{"piste:difficulty":"easy","piste:ref":"W24","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.53193,48.58837],[87.53108,48.58709]]}},{"type":"Feature","id":"way/1127891855","properties":{"piste:difficulty":"easy","piste:ref":"W23","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.5326,48.58819],[87.53171,48.58689]]}},{"type":"Feature","id":"way/1127891856","properties":{"name":"丁香道","piste:difficulty":"expert","piste:ref":"L13","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.578,48.60267],[87.57689,48.6027],[87.57618,48.60283],[87.57542,48.603]]}},{"type":"Feature","id":"way/1127891857","properties":{"name":"蔷薇道","piste:difficulty":"expert","piste:ref":"L12","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.57885,48.60398],[87.57805,48.60353],[87.57646,48.60315],[87.57542,48.603],[87.57447,48.60286],[87.57288,48.60273],[87.57155,48.60211],[87.5709,48.60135],[87.57007,48.6007],[87.56871,48.59992]]}},{"type":"Feature","id":"way/1127891858","properties":{"name":"冷杉道","piste:difficulty":"expert","piste:ref":"L7","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.57761,48.61497],[87.57748,48.61431],[87.57694,48.61327],[87.57627,48.61247],[87.57537,48.61154],[87.57436,48.61053],[87.57346,48.60972],[87.57301,48.60904]]}},{"type":"Feature","id":"way/1127891859","properties":{"name":"云杉道","piste:difficulty":"expert","piste:ref":"L15","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.58031,48.61237],[87.58011,48.61134],[87.57927,48.61068],[87.57813,48.60984],[87.57673,48.60914],[87.57569,48.6088],[87.57489,48.60863],[87.574,48.60841],[87.57321,48.60784]]}},{"type":"Feature","id":"way/1127891860","properties":{"name":"巴丹莉道","piste:difficulty":"expert","piste:ref":"L9","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.5798,48.60776],[87.57921,48.60787],[87.57832,48.60784],[87.57735,48.60796],[87.57643,48.60812]]}},{"type":"Feature","id":"way/1127891861","properties":{"name":"红柳道","piste:difficulty":"expert","piste:ref":"L10","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.5798,48.60776],[87.5795,48.60728],[87.57929,48.60688],[87.57869,48.60653],[87.57744,48.60626],[87.57663,48.60605],[87.57577,48.60603],[87.57505,48.60587],[87.5746,48.60561],[87.57393,48.60562],[87.57284,48.60553]]}},{"type":"Feature","id":"way/1127891862","properties":{"name":"山楂道","piste:difficulty":"expert","piste:ref":"L8","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.58034,48.60957],[87.5799,48.60904],[87.57893,48.60871],[87.57793,48.60844],[87.57684,48.60817],[87.57643,48.60812],[87.57525,48.60799],[87.57425,48.60782],[87.57317,48.6076]]}},{"type":"Feature","id":"way/1127891863","properties":{"name":"山楂道","piste:difficulty":"expert","piste:ref":"L8","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.57425,48.60782],[87.57384,48.60762],[87.57364,48.60746],[87.57346,48.60717],[87.5736,48.60697],[87.57344,48.60673],[87.5733,48.60658],[87.57333,48.60638],[87.57317,48.60609],[87.57299,48.60574],[87.57284,48.60553],[87.57245,48.6053]]}},{"type":"Feature","id":"way/1127891864","properties":{"name":"柳兰道","piste:difficulty":"expert","piste:ref":"L14","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.57591,48.61669],[87.57589,48.61639],[87.57562,48.61602],[87.57516,48.61571],[87.57489,48.61558],[87.57392,48.61507],[87.57288,48.61445],[87.57202,48.61371],[87.57132,48.61325],[87.57066,48.61277],[87.57017,48.61226]]}},{"type":"Feature","id":"way/1127891865","properties":{"name":"芍药道","piste:difficulty":"expert","piste:ref":"L5","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.57464,48.62164],[87.5741,48.62088],[87.57347,48.62037],[87.57256,48.61985],[87.57178,48.61954],[87.57075,48.61909],[87.56996,48.61828]]}},{"type":"Feature","id":"way/1127891866","properties":{"name":"金莲花道","piste:difficulty":"expert","piste:ref":"L6","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.56799,48.62703],[87.56952,48.62681],[87.57103,48.62654],[87.5722,48.62624],[87.57311,48.62591],[87.57396,48.62543],[87.57458,48.62465],[87.57472,48.62356],[87.5746,48.62261],[87.57464,48.62164],[87.57486,48.62072],[87.57481,48.61983],[87.57496,48.61905],[87.57532,48.61813],[87.57541,48.61757],[87.57565,48.61709],[87.57591,48.61669],[87.5767,48.616],[87.57689,48.61558],[87.57761,48.61497],[87.57837,48.61441],[87.57898,48.61392],[87.57975,48.61323],[87.58031,48.61237],[87.5808,48.61159],[87.58097,48.61084],[87.58089,48.61031],[87.58034,48.60957],[87.58025,48.60888],[87.58013,48.60816],[87.57989,48.60798],[87.5798,48.60776],[87.58025,48.60746],[87.58041,48.60718],[87.58032,48.60699],[87.57995,48.60664],[87.57967,48.60636],[87.57924,48.6058],[87.57896,48.60505],[87.57885,48.60398],[87.57857,48.60312],[87.578,48.60267],[87.57705,48.60207],[87.57628,48.60134],[87.57565,48.60073],[87.57511,48.60016],[87.57387,48.59961],[87.57302,48.59946],[87.57158,48.59987],[87.57068,48.60022],[87.56986,48.60024],[87.56871,48.59992]]}},{"type":"Feature","id":"way/1127891872","properties":{"piste:difficulty":"easy","piste:ref":"E15","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.56548,48.59525],[87.56508,48.59448],[87.56438,48.59368],[87.56379,48.59307],[87.56312,48.59233],[87.56268,48.59183],[87.56215,48.59123],[87.56117,48.59028],[87.56025,48.58936],[87.55917,48.58847]]}},{"type":"Feature","id":"way/1127891873","properties":{"aerialway":"magic_carpet"},"geometry":{"type":"LineString","coordinates":[[87.53078,48.58719],[87.5325,48.58973]]}},{"type":"Feature","id":"way/1127891874","properties":{"aerialway":"magic_carpet"},"geometry":{"type":"LineString","coordinates":[[87.53143,48.58696],[87.53235,48.58826]]}},{"type":"Feature","id":"way/1127891875","properties":{"name":"滴水泉道","piste:difficulty":"advanced","piste:ref":"N2","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55571,48.62555],[87.55473,48.62478],[87.55393,48.62407],[87.55326,48.62332],[87.55281,48.62262],[87.55241,48.62199],[87.55211,48.62166],[87.55176,48.62155]]}},{"type":"Feature","id":"way/1127891876","properties":{"name":"石泉道","piste:difficulty":"advanced","piste:ref":"N3","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55571,48.62555],[87.5551,48.62469],[87.55463,48.62412],[87.55386,48.62287],[87.55356,48.62232],[87.55314,48.62177],[87.55277,48.62143],[87.55229,48.62138],[87.55176,48.62155],[87.55149,48.6216],[87.55075,48.6217],[87.54987,48.62183],[87.54923,48.62194],[87.54867,48.622],[87.54799,48.6221],[87.54739,48.62214],[87.54675,48.62218],[87.54611,48.62229]]}},{"type":"Feature","id":"way/1127891877","properties":{"name":"蝴蝶泉道","piste:difficulty":"advanced","piste:ref":"N13","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55335,48.62804],[87.55321,48.62717],[87.55326,48.62656],[87.55342,48.62559],[87.55311,48.6245],[87.5523,48.62365],[87.55076,48.62266],[87.54983,48.62208],[87.54923,48.62194]]}},{"type":"Feature","id":"way/1127891878","properties":{"name":"云霄峰道","piste:difficulty":"advanced","piste:ref":"N9","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.5542,48.62944],[87.55372,48.62853],[87.55335,48.62804],[87.55212,48.62678],[87.55067,48.62553],[87.54939,48.62448],[87.54818,48.62349],[87.54727,48.62284],[87.54611,48.62229],[87.54542,48.62222]]}},{"type":"Feature","id":"way/1127891879","properties":{"name":"五指泉道","piste:difficulty":"intermediate","piste:ref":"N6","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55267,48.61819],[87.55365,48.61869],[87.55408,48.61934],[87.5541,48.61986],[87.55349,48.62043],[87.55221,48.62123]]}},{"type":"Feature","id":"way/1127891880","properties":{"name":"响泉道","piste:difficulty":"advanced","piste:ref":"N7","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55111,48.61866],[87.55162,48.61905],[87.55199,48.61954],[87.55206,48.62011],[87.55171,48.62069],[87.55103,48.62121],[87.55028,48.62154]]}},{"type":"Feature","id":"way/1127891881","properties":{"aerialway":"gondola","aerialway:occupancy":"8","name":"4号索道"},"geometry":{"type":"LineString","coordinates":[[87.54173,48.60162],[87.54946,48.61862]]}},{"type":"Feature","id":"way/1127891882","properties":{"name":"也麦盖特道","piste:difficulty":"intermediate","piste:ref":"W40","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.54437,48.61643],[87.54428,48.61545],[87.54408,48.61461],[87.54408,48.61362],[87.54444,48.61281],[87.54477,48.6121],[87.54486,48.61123],[87.54441,48.61045],[87.54397,48.60979],[87.54383,48.60874],[87.54428,48.6078],[87.5449,48.60726],[87.54537,48.60651],[87.54633,48.60581],[87.54658,48.60522]]}},{"type":"Feature","id":"way/1127891883","properties":{"piste:difficulty":"intermediate","piste:ref":"W40","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.54542,48.61706],[87.54549,48.61647],[87.5454,48.61568],[87.54572,48.615],[87.54635,48.61409],[87.54689,48.61347],[87.54739,48.61275],[87.54787,48.61208],[87.54815,48.61157],[87.5479,48.61095]]}},{"type":"Feature","id":"way/1127891884","properties":{"name":"青格里道","piste:difficulty":"advanced","piste:ref":"W19","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.53929,48.60548],[87.54014,48.60528],[87.54077,48.60494],[87.54116,48.60464],[87.54156,48.60405],[87.54193,48.60328],[87.54223,48.60204]]}},{"type":"Feature","id":"way/1127891885","properties":{"name":"青格里道","piste:difficulty":"advanced","piste:ref":"W19","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.54877,48.61834],[87.54843,48.61799],[87.54798,48.61775],[87.54732,48.61756],[87.54671,48.61746],[87.54602,48.61735],[87.54542,48.61706],[87.54437,48.61643],[87.54348,48.61615],[87.54247,48.61595],[87.54202,48.61553],[87.54074,48.61521],[87.53979,48.61486],[87.53901,48.61453],[87.53822,48.61421],[87.5374,48.61372],[87.53671,48.61318],[87.5362,48.61258],[87.5358,48.61185],[87.53516,48.61097],[87.5351,48.60986],[87.5358,48.60923],[87.53669,48.60865],[87.53775,48.60752],[87.53826,48.60684],[87.5388,48.60604],[87.53929,48.60548],[87.53992,48.6046],[87.54006,48.60395],[87.53987,48.60323],[87.53984,48.60241],[87.53979,48.60159]]}},{"type":"Feature","id":"way/1127891886","properties":{"name":"野卡峡道","piste:difficulty":"advanced","piste:ref":"W1","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55024,48.6187],[87.55061,48.61831],[87.55042,48.61774],[87.55013,48.61712],[87.54964,48.61647],[87.54904,48.61574],[87.54865,48.61507],[87.54804,48.61417],[87.54776,48.61347],[87.54802,48.61283],[87.54851,48.61232],[87.54864,48.61178]]}},{"type":"Feature","id":"way/1127891887","properties":{"name":"青格里道","piste:difficulty":"intermediate","piste:ref":"W19","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.54206,48.60139],[87.54165,48.60106],[87.54163,48.60035],[87.54174,48.59973],[87.54186,48.59923],[87.54186,48.59867],[87.54165,48.59835],[87.54111,48.598],[87.54084,48.59766],[87.54082,48.59718],[87.54103,48.59675],[87.54129,48.59639],[87.54181,48.59615],[87.54213,48.5959],[87.54214,48.59555],[87.54181,48.59501],[87.54129,48.59467],[87.54103,48.59415],[87.54105,48.59377],[87.54112,48.59335],[87.54144,48.593],[87.54193,48.59277],[87.54219,48.59233],[87.54204,48.59185],[87.54163,48.59155],[87.54064,48.59137],[87.53976,48.59126],[87.53894,48.59148],[87.53834,48.59199],[87.53794,48.59238],[87.53708,48.59277],[87.53609,48.59289],[87.53502,48.59263],[87.53424,48.59231],[87.53381,48.59199],[87.53376,48.59108],[87.53347,48.59032],[87.53331,48.58993],[87.53311,48.58934],[87.53319,48.58833],[87.53334,48.58778],[87.53347,48.58704],[87.53355,48.5862],[87.53352,48.5854]]}},{"type":"Feature","id":"way/1127891888","properties":{"name":"不冻泉道","piste:difficulty":"advanced","piste:ref":"N12","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.5489,48.61874],[87.54828,48.61843],[87.54764,48.61844],[87.54717,48.61892],[87.5469,48.61932],[87.54645,48.6196],[87.54572,48.61991],[87.54526,48.62037],[87.54453,48.62119]]}},{"type":"Feature","id":"way/1127891889","properties":{"name":"圣泉道","piste:difficulty":"advanced","piste:ref":"N9","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.5489,48.61874],[87.54877,48.61922],[87.54837,48.61983],[87.54778,48.62075],[87.54741,48.62139],[87.54692,48.62194]]}},{"type":"Feature","id":"way/1127891890","properties":{"name":"望泉道","piste:difficulty":"intermediate","piste:ref":"N11","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.5489,48.61874],[87.54877,48.61834],[87.54823,48.61806],[87.54755,48.61788],[87.54642,48.61785],[87.54565,48.61812],[87.54518,48.61858],[87.54491,48.61918],[87.54477,48.61976],[87.54465,48.62043],[87.54453,48.62119],[87.54453,48.62203],[87.54404,48.62282]]}},{"type":"Feature","id":"way/1127891891","properties":{"name":"友谊峰道","piste:difficulty":"easy","piste:ref":"N12","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.54841,48.61904],[87.5489,48.61874],[87.54946,48.61862],[87.55024,48.6187],[87.55111,48.61866],[87.55181,48.61855],[87.55267,48.61819],[87.55412,48.61819],[87.55559,48.61863],[87.55634,48.61914],[87.55662,48.61947],[87.55705,48.61957],[87.55744,48.61934]]}},{"type":"Feature","id":"way/1127891892","properties":{"name":"友谊峰道","piste:difficulty":"easy","piste:ref":"N12","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55662,48.61947],[87.55681,48.61984],[87.55665,48.62013],[87.55632,48.62043]]}},{"type":"Feature","id":"way/1127891893","properties":{"name":"清泉道","piste:difficulty":"intermediate","piste:ref":"N5","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55657,48.62264],[87.55665,48.62199],[87.55634,48.6216],[87.55585,48.6211],[87.55511,48.62071],[87.55403,48.62058]]}},{"type":"Feature","id":"way/1127891894","properties":{"name":"静泉谷","piste:difficulty":"easy","piste:ref":"N5","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55727,48.62142],[87.55704,48.62083],[87.55632,48.62043],[87.5555,48.62036],[87.5545,48.62043],[87.55403,48.62058],[87.55338,48.62083],[87.55221,48.62123],[87.55157,48.62144],[87.55028,48.62154],[87.54935,48.62168],[87.54876,48.62181],[87.54771,48.62194],[87.54692,48.62194],[87.546,48.62205],[87.54542,48.62222],[87.54513,48.62236],[87.54404,48.62282],[87.54273,48.62307]]}},{"type":"Feature","id":"way/1127891895","properties":{"piste:difficulty":"easy","piste:ref":"E5","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55281,48.61757],[87.55338,48.61699],[87.5546,48.61645]]}},{"type":"Feature","id":"way/1127891896","properties":{"name":"谷帘泉道","piste:difficulty":"advanced","piste:ref":"N8","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.54946,48.61862],[87.54994,48.61909],[87.55007,48.61975],[87.54977,48.62043],[87.54926,48.62094],[87.54865,48.6214],[87.54771,48.62194]]}},{"type":"Feature","id":"way/1127891897","properties":{"name":"将军山道","piste:difficulty":"advanced","piste:ref":"E3","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55267,48.61819],[87.55281,48.61757],[87.55267,48.6164],[87.55253,48.61538],[87.55235,48.61434],[87.55192,48.61298],[87.55153,48.61194],[87.55163,48.61101]]}},{"type":"Feature","id":"way/1127891898","properties":{"aerialway":"chair_lift","aerialway:occupancy":"4","name":"5号索道"},"geometry":{"type":"LineString","coordinates":[[87.54273,48.62307],[87.54841,48.61904]]}},{"type":"Feature","id":"way/1127891899","properties":{"aerialway":"gondola","aerialway:occupancy":"8","name":"6号索道"},"geometry":{"type":"LineString","coordinates":[[87.54513,48.62236],[87.55407,48.6295]]}},{"type":"Feature","id":"way/1127891900","properties":{"piste:difficulty":"easy","piste:ref":"E5","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55884,48.61772],[87.55869,48.61715],[87.55992,48.61666]]}},{"type":"Feature","id":"way/1127891901","properties":{"name":"白桦道","piste:difficulty":"expert","piste:ref":"L2","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55735,48.62067],[87.55908,48.61976],[87.56082,48.61934],[87.56191,48.61887],[87.56246,48.61805],[87.56318,48.61748],[87.56458,48.61706],[87.56569,48.61665]]}},{"type":"Feature","id":"way/1127891902","properties":{"name":"花楸道","piste:difficulty":"expert","piste:ref":"L3","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55602,48.62357],[87.55639,48.62349],[87.55735,48.62317],[87.55842,48.6228],[87.56034,48.62224],[87.56154,48.62166],[87.56323,48.62093],[87.56454,48.62019],[87.56545,48.61972],[87.56625,48.619],[87.56632,48.61848],[87.56629,48.61763],[87.56569,48.61665],[87.56563,48.61614],[87.56576,48.61547],[87.56614,48.61483],[87.56637,48.6142],[87.56623,48.61371],[87.56632,48.61334],[87.5667,48.61309],[87.56753,48.6132],[87.56834,48.61335],[87.56963,48.61317]]}},{"type":"Feature","id":"way/1127891903","properties":{"name":"泰加林道","piste:difficulty":"expert","piste:ref":"L4","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.56783,48.62702],[87.56819,48.62631],[87.56861,48.62534],[87.56913,48.62387],[87.56964,48.62215],[87.56975,48.62029],[87.56993,48.61886],[87.56996,48.61828],[87.56999,48.6178],[87.56969,48.61653],[87.56998,48.61555],[87.57002,48.61451],[87.56963,48.61317],[87.57017,48.61226],[87.57122,48.61093],[87.57236,48.61019],[87.57301,48.60904],[87.57321,48.60784],[87.57317,48.6076],[87.57306,48.60679],[87.57245,48.6053],[87.57157,48.60425],[87.57052,48.60314],[87.56943,48.60175],[87.5689,48.60132],[87.56841,48.60094],[87.56817,48.60065],[87.56832,48.60042],[87.5687,48.60019],[87.56871,48.59992],[87.56841,48.5997],[87.5679,48.59913],[87.56766,48.59857],[87.56753,48.59792],[87.56754,48.59739],[87.56741,48.59672],[87.56701,48.59634],[87.56698,48.5961],[87.56629,48.59561],[87.56589,48.59534],[87.56548,48.59525],[87.56493,48.59514]]}},{"type":"Feature","id":"way/1127891904","properties":{"piste:difficulty":"advanced","piste:ref":"W3","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.54722,48.59556],[87.54828,48.59518],[87.54895,48.59475],[87.54988,48.59435],[87.55085,48.59392]]}},{"type":"Feature","id":"way/1127891905","properties":{"name":"盘古道","piste:difficulty":"advanced","piste:ref":"W20","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.54163,48.60035],[87.54124,48.59975],[87.5409,48.59927],[87.54039,48.59878],[87.53985,48.59826],[87.53951,48.59741],[87.53964,48.59665],[87.54,48.59612],[87.54013,48.5955],[87.54009,48.5947],[87.53998,48.59406],[87.54024,48.59323],[87.54075,48.5927],[87.54154,48.59246],[87.54219,48.59233]]}},{"type":"Feature","id":"way/1127891906","properties":{"name":"白哈巴道","piste:difficulty":"advanced","piste:grooming":"backcountry","piste:ref":"W22","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.54223,48.60204],[87.54136,48.60204],[87.54037,48.60181],[87.53979,48.60159],[87.53967,48.60114],[87.53948,48.60071],[87.53915,48.60027],[87.53915,48.59978],[87.53866,48.59927],[87.53822,48.59889],[87.5375,48.59864],[87.5367,48.59839],[87.53609,48.59821],[87.5357,48.59771],[87.53525,48.59726],[87.53447,48.59689],[87.53383,48.59634],[87.53344,48.59555],[87.5333,48.59455]]}},{"type":"Feature","id":"way/1127891907","properties":{"name":"美丽峰道","piste:difficulty":"advanced","piste:ref":"E17","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55475,48.60305],[87.55498,48.60246],[87.55477,48.60188],[87.55403,48.60113],[87.55343,48.60035],[87.55241,48.59945],[87.55191,48.59862],[87.5511,48.59777],[87.55014,48.59698]]}},{"type":"Feature","id":"way/1127891908","properties":{"name":"伊雷木湖道","piste:difficulty":"expert","piste:ref":"E6","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55672,48.6023],[87.55809,48.60249],[87.55971,48.6027],[87.56164,48.60283],[87.56359,48.60298],[87.56494,48.60292],[87.56617,48.60238]]}},{"type":"Feature","id":"way/1127891909","properties":{"name":"云湖道","piste:difficulty":"advanced","piste:ref":"E7","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55576,48.6025],[87.55672,48.6023],[87.55756,48.60211],[87.55991,48.60187],[87.56123,48.60186],[87.56312,48.60195],[87.56458,48.6017],[87.56536,48.6013],[87.56649,48.60038]]}},{"type":"Feature","id":"way/1127891910","properties":{"name":"双湖道","piste:difficulty":"advanced","piste:ref":"E9","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55658,48.60015],[87.55746,48.59926],[87.55845,48.59871],[87.55917,48.59846],[87.55988,48.5982],[87.56054,48.59795],[87.56185,48.59724],[87.56245,48.59664],[87.5633,48.59574],[87.56365,48.595],[87.56368,48.59463],[87.56345,48.59374]]}},{"type":"Feature","id":"way/1127891911","properties":{"name":"干湖道","piste:difficulty":"advanced","piste:ref":"E8","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55534,48.60268],[87.55576,48.6025],[87.55705,48.60195],[87.55873,48.60101],[87.56046,48.60009],[87.56206,48.59928],[87.56339,48.59866],[87.56392,48.59847],[87.5646,48.59791],[87.56527,48.59736],[87.56551,48.59689],[87.56587,48.59638]]}},{"type":"Feature","id":"way/1127891912","properties":{"name":"连接道","piste:difficulty":"easy","piste:ref":"E19","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55404,48.58548],[87.55393,48.58507],[87.55376,48.58466],[87.55346,48.58433],[87.55241,48.58408],[87.55154,48.58399],[87.55029,48.58405]]}},{"type":"Feature","id":"way/1127891913","properties":{"name":"连接道","piste:difficulty":"easy","piste:ref":"E18","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.5517,48.58624],[87.55236,48.5859],[87.55304,48.58555],[87.55404,48.58548],[87.5551,48.58559],[87.55621,48.58585]]}},{"type":"Feature","id":"way/1127891914","properties":{"name":"黑湖道","piste:difficulty":"advanced","piste:ref":"E11","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55567,48.59324],[87.55601,48.59269],[87.55642,48.5923],[87.5572,48.59175],[87.5581,48.59121],[87.55892,48.59083],[87.55938,48.59038],[87.55973,48.58996],[87.55977,48.58934]]}},{"type":"Feature","id":"way/1127891915","properties":{"name":"白沙湖道","piste:difficulty":"advanced","piste:ref":"E12","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55486,48.59121],[87.55505,48.59072],[87.55529,48.59024],[87.55576,48.58985],[87.55638,48.58948],[87.55702,48.58927],[87.55773,48.58921],[87.55816,48.58886],[87.55837,48.58849],[87.55827,48.58778]]}},{"type":"Feature","id":"way/1127891916","properties":{"name":"白湖道","piste:difficulty":"advanced","piste:ref":"E10","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55656,48.59655],[87.55699,48.59562],[87.55771,48.59511],[87.55864,48.59447],[87.55989,48.59388],[87.56115,48.59322],[87.56182,48.59262],[87.56196,48.59172]]}},{"type":"Feature","id":"way/1127891917","properties":{"piste:difficulty":"advanced","piste:ref":"E14","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55534,48.60268],[87.55538,48.60217],[87.55544,48.60167],[87.55556,48.60115],[87.55565,48.60071],[87.55573,48.60033],[87.55585,48.59966],[87.55629,48.5989]]}},{"type":"Feature","id":"way/1127891918","properties":{"name":"贾登峪道","piste:difficulty":"intermediate","piste:grooming":"backcountry","piste:ref":"W41","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.54647,48.60111],[87.54725,48.60037],[87.54801,48.59987],[87.54858,48.59937],[87.54885,48.59875],[87.54907,48.59812],[87.54954,48.59756],[87.55014,48.59698],[87.55089,48.59656],[87.55136,48.59649],[87.55181,48.59628],[87.55194,48.59587],[87.55199,48.59549],[87.55247,48.5951],[87.55281,48.59487],[87.55269,48.59437],[87.55245,48.59394],[87.55274,48.59333],[87.55342,48.5928],[87.55361,48.59227],[87.55366,48.59179],[87.55349,48.59122],[87.55329,48.59074],[87.55316,48.59017],[87.55301,48.58974],[87.55316,48.5894],[87.55363,48.58884],[87.55372,48.58832],[87.55384,48.58775],[87.5541,48.58744],[87.55423,48.58709],[87.55427,48.58676],[87.55431,48.58642],[87.55459,48.58614],[87.55538,48.58598]]}},{"type":"Feature","id":"way/1127891919","properties":{"name":"野卡峡道","piste:difficulty":"intermediate","piste:ref":"W1","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.54206,48.60139],[87.54207,48.60164],[87.54223,48.60204],[87.54267,48.60236],[87.54354,48.60243],[87.54422,48.60234],[87.54464,48.60198],[87.545,48.60152],[87.54512,48.60112],[87.54548,48.60057],[87.5459,48.60021],[87.54637,48.59992],[87.54691,48.59972],[87.54766,48.59914]]}},{"type":"Feature","id":"way/1127891920","properties":{"name":"狼山道","piste:difficulty":"intermediate","piste:ref":"E16","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55656,48.59655],[87.55609,48.59624],[87.55541,48.59626],[87.55477,48.59667],[87.55427,48.59691],[87.55369,48.59692],[87.55314,48.59692],[87.5529,48.59732],[87.5525,48.59748],[87.55163,48.59739],[87.55068,48.59723],[87.55014,48.59698],[87.54988,48.59687],[87.54946,48.5962]]}},{"type":"Feature","id":"way/1127891921","properties":{"name":"野卡峡道","piste:difficulty":"intermediate","piste:ref":"W1","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55163,48.61101],[87.55086,48.61063],[87.55051,48.61029],[87.54993,48.61006],[87.54958,48.61019],[87.54958,48.61058],[87.54978,48.61094],[87.54975,48.61141],[87.54955,48.61176],[87.54903,48.6119],[87.54864,48.61178],[87.54846,48.6115],[87.5484,48.61115],[87.54826,48.61104],[87.5479,48.61095],[87.54734,48.61097],[87.54715,48.61086],[87.54703,48.61058],[87.54698,48.61028],[87.54665,48.60997],[87.54631,48.6097],[87.54592,48.60954],[87.54559,48.60918],[87.54551,48.60866],[87.54593,48.60812],[87.54596,48.60758],[87.54613,48.60718],[87.5464,48.60683],[87.54646,48.60628],[87.54695,48.60592],[87.547,48.60542],[87.54658,48.60522],[87.54592,48.60519],[87.54562,48.60507],[87.54541,48.60483],[87.54541,48.60415],[87.54541,48.60371],[87.54542,48.60335],[87.54554,48.60302],[87.5456,48.60272],[87.54578,48.60237],[87.54605,48.60213],[87.54634,48.60189],[87.54646,48.60148],[87.54647,48.60111],[87.54667,48.60053],[87.54715,48.60002],[87.54739,48.59968],[87.54766,48.59914],[87.54781,48.59863],[87.54838,48.59776],[87.54871,48.59712],[87.54946,48.5962],[87.55018,48.59543],[87.55051,48.59475],[87.5507,48.59432],[87.55085,48.59392],[87.55121,48.59328],[87.55163,48.59223],[87.55193,48.59106],[87.55202,48.59052],[87.55205,48.58994],[87.55217,48.58931],[87.55188,48.58865],[87.5516,48.58804],[87.55136,48.58733],[87.5514,48.58681],[87.5517,48.58624],[87.55169,48.58577],[87.55149,48.58524],[87.55124,48.5845],[87.55029,48.58405],[87.54888,48.58386],[87.54652,48.58353]]}},{"type":"Feature","id":"way/1127891922","properties":{"name":"将军山道","piste:difficulty":"advanced","piste:ref":"E3","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.5529,48.60522],[87.55337,48.6045],[87.55391,48.60367],[87.55475,48.60305],[87.55534,48.60268],[87.55576,48.6025],[87.55629,48.60191],[87.55663,48.60119],[87.55658,48.60015],[87.55656,48.5997],[87.55629,48.5989],[87.55629,48.59799],[87.55656,48.59655],[87.55621,48.59561],[87.55589,48.59463],[87.55597,48.594],[87.55567,48.59324],[87.55522,48.59255],[87.55507,48.59158],[87.55486,48.59121],[87.55453,48.59062],[87.55424,48.58988],[87.55444,48.58924],[87.5548,48.58872],[87.55475,48.58818],[87.55477,48.58742],[87.55475,48.58674],[87.55492,48.58634],[87.55538,48.58598],[87.55621,48.58585],[87.55716,48.58623],[87.55762,48.58675],[87.55795,48.58717],[87.55789,48.58748]]}},{"type":"Feature","id":"way/1127891923","properties":{"name":"鸭泽湖道","piste:difficulty":"advanced","piste:ref":"E4","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55163,48.61101],[87.55223,48.61038],[87.5531,48.6102],[87.5539,48.61003],[87.55547,48.60969],[87.55696,48.60935],[87.55819,48.60949],[87.55932,48.60955],[87.56058,48.60935],[87.56171,48.60878]]}},{"type":"Feature","id":"way/1127891924","properties":{"name":"白杨道","piste:difficulty":"expert","piste:ref":"L1","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55992,48.61666],[87.56142,48.61631],[87.56279,48.61598],[87.56371,48.61575],[87.5647,48.61557],[87.56548,48.61546],[87.56576,48.61547]]}},{"type":"Feature","id":"way/1127891925","properties":{"name":"吉克普林道","piste:difficulty":"easy","piste:ref":"E1","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55602,48.62357],[87.5562,48.6231],[87.55657,48.62264],[87.55698,48.62212],[87.55727,48.62142],[87.55735,48.62067],[87.55744,48.61934]]}},{"type":"Feature","id":"way/1127891926","properties":{"name":"吉克普林道","piste:difficulty":"advanced","piste:ref":"E1","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55464,48.62961],[87.55499,48.62948],[87.55538,48.62919],[87.55516,48.62852],[87.55502,48.62799],[87.5552,48.62738],[87.55576,48.62641],[87.55571,48.62555],[87.55573,48.62486],[87.55602,48.62357]]}},{"type":"Feature","id":"way/1127891927","properties":{"name":"吉克普林道","piste:difficulty":"easy","piste:ref":"E1","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.5636,48.60687],[87.56428,48.60606],[87.56527,48.60497],[87.56584,48.60377],[87.56617,48.60238],[87.5665,48.60099],[87.56649,48.60038],[87.56647,48.5997],[87.56617,48.5989],[87.56629,48.59783],[87.56602,48.59672],[87.56587,48.59638],[87.56493,48.59514],[87.56418,48.59452],[87.56345,48.59374],[87.56261,48.59266],[87.56196,48.59172],[87.56152,48.59116],[87.56028,48.58984],[87.55977,48.58934],[87.55944,48.58903],[87.55917,48.58847],[87.55827,48.58778],[87.55789,48.58748]]}},{"type":"Feature","id":"way/1127891928","properties":{"name":"可可托海道","piste:difficulty":"easy","piste:ref":"E2","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55744,48.61934],[87.55716,48.6186],[87.55678,48.61806],[87.55626,48.61772],[87.55559,48.61742],[87.55492,48.61713],[87.55468,48.6168],[87.5546,48.61645],[87.55496,48.61624],[87.55542,48.61635],[87.55573,48.61649],[87.55614,48.61675],[87.55714,48.61708],[87.55771,48.61725],[87.55827,48.61731],[87.55869,48.61715],[87.55864,48.61692],[87.55824,48.61665],[87.55732,48.61644],[87.55669,48.61623],[87.55638,48.61601],[87.55589,48.61551],[87.55571,48.61507],[87.55556,48.61455],[87.55546,48.614],[87.55508,48.61351],[87.55447,48.61308],[87.5529,48.61198],[87.55215,48.6115],[87.55163,48.61101],[87.55146,48.61042],[87.55163,48.60984],[87.55191,48.60913],[87.55245,48.60841],[87.55262,48.60767],[87.55232,48.6069],[87.55217,48.60634],[87.55203,48.60587],[87.55211,48.60545],[87.5529,48.60522],[87.55369,48.60532],[87.55475,48.60571],[87.55538,48.60623],[87.55573,48.60698],[87.55562,48.60767],[87.55525,48.60832],[87.55499,48.60877],[87.55523,48.60894],[87.55574,48.60892],[87.55597,48.60875],[87.55642,48.60831],[87.55702,48.6081],[87.55738,48.60808],[87.55768,48.60765],[87.55768,48.60726],[87.55756,48.60679],[87.55752,48.60624],[87.55785,48.60601],[87.55833,48.60615],[87.55858,48.60643],[87.55872,48.6069],[87.55879,48.60733],[87.55876,48.60785],[87.55852,48.60834],[87.55863,48.60865],[87.55887,48.60868],[87.55923,48.60865],[87.5594,48.60848],[87.55946,48.60812],[87.55962,48.60773],[87.55973,48.6073],[87.5597,48.60671],[87.55971,48.60625],[87.55971,48.60606],[87.55956,48.6058],[87.55916,48.60557],[87.55883,48.60536],[87.55818,48.60482],[87.55795,48.60454],[87.55753,48.604],[87.55752,48.60366],[87.5575,48.60318],[87.55762,48.60289],[87.55795,48.60283],[87.55824,48.60295],[87.55864,48.60319],[87.55899,48.60365],[87.55932,48.60407],[87.55995,48.60433],[87.56055,48.60455],[87.56162,48.60473],[87.5624,48.60501],[87.56269,48.60528],[87.56281,48.60567],[87.56279,48.60617],[87.56272,48.60658],[87.56302,48.60697],[87.5636,48.60687]]}},{"type":"Feature","id":"way/1127891929","properties":{"name":"可可托海道","piste:difficulty":"easy","piste:ref":"E2","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55464,48.62961],[87.5542,48.62944],[87.55407,48.6295],[87.55432,48.62992],[87.55483,48.63027],[87.55552,48.63039],[87.55606,48.63],[87.55639,48.62945],[87.55702,48.62892],[87.55785,48.6284],[87.5589,48.62798],[87.5601,48.62776],[87.56136,48.6276],[87.56257,48.6276],[87.56383,48.62732],[87.56475,48.62713],[87.56562,48.62708],[87.56656,48.62714],[87.56724,48.62723],[87.56763,48.62718],[87.56783,48.62702],[87.56754,48.62664],[87.56724,48.62646],[87.56661,48.62613],[87.5661,48.62598],[87.56499,48.62587],[87.56416,48.62604],[87.56369,48.62634],[87.56308,48.62658],[87.56194,48.62648],[87.56129,48.62601],[87.56109,48.6256],[87.56078,48.62526],[87.55995,48.6252],[87.55898,48.62524],[87.55806,48.625],[87.55723,48.6248],[87.55645,48.62437],[87.55602,48.62357]]}},{"type":"Feature","id":"way/1127891930","properties":{"aerialway":"gondola","aerialway:occupancy":"8","name":"1号索道上段"},"geometry":{"type":"LineString","coordinates":[[87.55273,48.60626],[87.55464,48.62961]]}},{"type":"Feature","id":"way/1127891931","properties":{"name":"吉克普林道","piste:difficulty":"advanced","piste:ref":"E1","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55744,48.61934],[87.55815,48.61832],[87.55884,48.61772],[87.55956,48.61725],[87.55992,48.61666],[87.5601,48.61594],[87.55989,48.61496],[87.55965,48.61415],[87.56004,48.61325],[87.56058,48.61262],[87.56097,48.61154],[87.561,48.61069],[87.561,48.60991],[87.56133,48.60928],[87.56171,48.60878],[87.56329,48.60725],[87.5636,48.60687]]}},{"type":"Feature","id":"way/1127891932","properties":{"aerialway":"gondola","aerialway:occupancy":"8","name":"1号索道下段"},"geometry":{"type":"LineString","coordinates":[[87.55789,48.58748],[87.55273,48.60626]]}},{"type":"Feature","id":"way/1127891933","properties":{"piste:difficulty":"advanced","piste:ref":"W17","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.53825,48.59081],[87.53756,48.591],[87.5367,48.59116],[87.53568,48.5911],[87.53472,48.59083],[87.53397,48.59057],[87.53331,48.58993]]}},{"type":"Feature","id":"way/1127891934","properties":{"piste:difficulty":"advanced","piste:ref":"W15","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.53631,48.58867],[87.53511,48.58798],[87.53426,48.58766],[87.53347,48.58704]]}},{"type":"Feature","id":"way/1127891935","properties":{"name":"五彩滩道","piste:difficulty":"advanced","piste:ref":"W16","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.53941,48.59061],[87.53825,48.59081],[87.53771,48.59078],[87.53675,48.59052],[87.53568,48.59015],[87.53474,48.58991],[87.534,48.58972],[87.53355,48.58959],[87.53311,48.58934]]}},{"type":"Feature","id":"way/1127891936","properties":{"piste:difficulty":"advanced","piste:ref":"W13","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.53789,48.58997],[87.53801,48.58938],[87.53831,48.58895],[87.53824,48.58844],[87.53788,48.58821],[87.53707,48.58794],[87.53658,48.58756],[87.53619,48.58709],[87.53609,48.58674],[87.53571,48.58628],[87.53513,48.58584],[87.53418,48.58568]]}},{"type":"Feature","id":"way/1127891937","properties":{"name":"卧龙湾道","piste:difficulty":"advanced","piste:ref":"W14","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.5415,48.59057],[87.54066,48.5905],[87.54001,48.59055],[87.53941,48.59061],[87.53857,48.59043],[87.53789,48.58997],[87.53734,48.58946],[87.53631,48.58867],[87.53571,48.58796],[87.53495,48.58737],[87.53445,48.58659],[87.53444,48.58611],[87.53418,48.58568],[87.53352,48.5854]]}},{"type":"Feature","id":"way/1127891938","properties":{"name":"神仙湾道","piste:difficulty":"advanced","piste:ref":"W12","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.54117,48.59],[87.54028,48.58935],[87.53927,48.58865],[87.5383,48.58777],[87.53719,48.58682],[87.53619,48.58596],[87.5355,48.5854],[87.53426,48.58511]]}},{"type":"Feature","id":"way/1127891939","properties":{"piste:difficulty":"advanced","piste:ref":"W11","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.54112,48.58924],[87.5407,48.5885],[87.54012,48.58774],[87.53936,48.58632],[87.53854,48.58533],[87.53738,48.58451]]}},{"type":"Feature","id":"way/1127891940","properties":{"name":"驼颈湾道","piste:difficulty":"advanced","piste:ref":"W10","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.54121,48.58874],[87.54108,48.58788],[87.54064,48.58721],[87.54036,48.58662],[87.54034,48.58597],[87.53983,48.58549],[87.53852,48.58471],[87.53738,48.58451],[87.53648,48.58454],[87.53522,48.5848],[87.53426,48.58511],[87.53393,48.58524],[87.53352,48.5854]]}},{"type":"Feature","id":"way/1127891941","properties":{"piste:difficulty":"advanced","piste:ref":"W8","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.54237,48.59116],[87.54234,48.59058],[87.54255,48.58967],[87.54285,48.58875],[87.5433,48.58787],[87.54368,48.58705],[87.5441,48.58533]]}},{"type":"Feature","id":"way/1127891942","properties":{"name":"月亮湾道","piste:difficulty":"advanced","piste:ref":"W9","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.54328,48.59167],[87.54237,48.59116],[87.5415,48.59057],[87.54117,48.59],[87.54112,48.58924],[87.54121,48.58874],[87.54145,48.58796],[87.54193,48.58732],[87.5424,48.58681],[87.54333,48.58621],[87.54383,48.58585],[87.5441,48.58533],[87.54402,48.58486],[87.54362,48.5845],[87.54335,48.58409],[87.5436,48.58371],[87.54401,48.58358],[87.54445,48.58382]]}},{"type":"Feature","id":"way/1127891943","properties":{"piste:difficulty":"advanced","piste:grooming":"backcountry","piste:ref":"W21","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.53985,48.59826],[87.53867,48.59727],[87.53753,48.59644],[87.53648,48.59574],[87.53522,48.59529],[87.53389,48.59485],[87.5333,48.59455],[87.53311,48.59407],[87.53302,48.59328],[87.53353,48.59262],[87.53381,48.59199]]}},{"type":"Feature","id":"way/1127891944","properties":{"aerialway":"gondola","aerialway:occupancy":"8","name":"3号索道"},"geometry":{"type":"LineString","coordinates":[[87.53352,48.5854],[87.54165,48.60106]]}},{"type":"Feature","id":"way/1127891945","properties":{"name":"神石城道","piste:difficulty":"intermediate","piste:grooming":"backcountry","piste:ref":"W5","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.54582,48.59736],[87.54573,48.59658],[87.54554,48.59577],[87.54525,48.59518],[87.54528,48.59473],[87.54561,48.59433],[87.54594,48.59407],[87.54625,48.59403],[87.54655,48.59407],[87.54673,48.59402],[87.54677,48.59385],[87.54668,48.59372],[87.54645,48.59339],[87.5467,48.5931],[87.54671,48.59273],[87.5467,48.59239],[87.54652,48.5922],[87.54612,48.59213],[87.54587,48.59191],[87.54582,48.59149],[87.54584,48.59108],[87.5457,48.59065],[87.54558,48.59031],[87.54586,48.59001],[87.5464,48.58971],[87.54652,48.5894],[87.54671,48.58919],[87.54674,48.58906],[87.54666,48.58886],[87.54666,48.58864],[87.54663,48.58842],[87.54642,48.58808],[87.54647,48.58782],[87.54677,48.58739],[87.54715,48.58706],[87.54759,48.58669],[87.54799,48.58633],[87.54834,48.5857]]}},{"type":"Feature","id":"way/1127891946","properties":{"piste:difficulty":"advanced","piste:ref":"W7","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.54693,48.58632],[87.54753,48.58584],[87.54773,48.58532],[87.54776,48.5848],[87.5476,48.58407]]}},{"type":"Feature","id":"way/1127891947","properties":{"name":"禾木道","piste:difficulty":"intermediate","piste:ref":"W4","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.54393,48.59905],[87.54522,48.59786],[87.54582,48.59736],[87.54636,48.59677],[87.5469,48.59606],[87.54722,48.59556],[87.54757,48.59499],[87.54783,48.59413],[87.54773,48.59332],[87.54768,48.59261],[87.54794,48.5918],[87.54804,48.59127],[87.54828,48.5904],[87.5486,48.58947],[87.54864,48.58857],[87.54906,48.58791],[87.54951,48.58721],[87.55006,48.58631],[87.55018,48.58567],[87.54973,48.58515],[87.54851,48.58458]]}},{"type":"Feature","id":"way/1595946570","properties":{"name":"彩虹谷山脊线","piste:difficulty":"expert","piste:grooming":"backcountry","piste:type":"downhill"},"geometry":{"type":"LineString","coordinates":[[87.55992,48.61666],[87.56092,48.61574],[87.56129,48.61521],[87.56177,48.61483],[87.56211,48.6145],[87.5627,48.61354],[87.56338,48.61266],[87.56472,48.61154],[87.56586,48.61057],[87.56643,48.61005],[87.5674,48.60921],[87.56832,48.60722],[87.56885,48.60536],[87.56889,48.60329],[87.5689,48.60132]]}},{"type":"Feature","id":"way/1595946571","properties":{"aerialway":"platter"},"geometry":{"type":"LineString","coordinates":[[87.54484,48.61748],[87.54215,48.61718]]}}]};
-
   const tabOfficial = document.getElementById('tabOfficial');
   const tabOsm = document.getElementById('tabOsm');
   const osmStage = document.getElementById('osmStage');
@@ -1984,63 +2064,40 @@
   const offY = (OSM_H - spanY * projScale) / 2;
 
   function llToOsmXY(lon, lat) {
-    return [
-      offX + (lon - OSM_BBOX.minLon) * COS_LAT * projScale,
-      offY + (OSM_BBOX.maxLat - lat) * projScale
-    ];
+    return [offX + (lon - OSM_BBOX.minLon) * COS_LAT * projScale, offY + (OSM_BBOX.maxLat - lat) * projScale];
   }
 
-  // 9 matched lift/peak control points for calibrated approximate projection onto Official Art Map (1400x1172)
   const CTRL_PTS = [
-    { name: '云霄峰/1索顶',   lon: 87.55464, lat: 48.62961, x: 868, y: 106 },
-    { name: '阿西麦里峰',     lon: 87.56788, lat: 48.63263, x: 1072, y: 98 },
-    { name: '6索下站/净泉谷', lon: 87.54513, lat: 48.62236, x: 680, y: 272 },
-    { name: '4索上站/观云台', lon: 87.54946, lat: 48.61862, x: 742, y: 274 },
-    { name: '1索中站/望云台', lon: 87.55273, lat: 48.60626, x: 716, y: 512 },
-    { name: '2/3索上站/飞云台', lon: 87.54210, lat: 48.60103, x: 515, y: 636 },
-    { name: '1索下站/东区大厅', lon: 87.55789, lat: 48.58748, x: 720, y: 1054 },
-    { name: '2索下站',         lon: 87.54445, lat: 48.58382, x: 382, y: 1068 },
-    { name: '3索下站/西区',     lon: 87.53352, lat: 48.58540, x: 196, y: 966 }
+    { lon: 87.55464, lat: 48.62961, x: 868, y: 106 },
+    { lon: 87.56788, lat: 48.63263, x: 1072, y: 98 },
+    { lon: 87.54513, lat: 48.62236, x: 680, y: 272 },
+    { lon: 87.54946, lat: 48.61862, x: 742, y: 274 },
+    { lon: 87.55273, lat: 48.60626, x: 716, y: 512 },
+    { lon: 87.54210, lat: 48.60103, x: 515, y: 636 },
+    { lon: 87.55789, lat: 48.58748, x: 720, y: 1054 },
+    { lon: 87.54445, lat: 48.58382, x: 382, y: 1068 },
+    { lon: 87.53352, lat: 48.58540, x: 196, y: 966 }
   ];
-
   function solveAffine(pts) {
     let s00=0,s01=0,s02=0,s11=0,s12=0,s22=0, rx0=0,rx1=0,rx2=0, ry0=0,ry1=0,ry2=0;
     const lon0 = 87.55, lat0 = 48.605;
     pts.forEach(p => {
       const u = (p.lon - lon0) * 100, v = (p.lat - lat0) * 100;
       s00 += 1; s01 += u; s02 += v; s11 += u*u; s12 += u*v; s22 += v*v;
-      rx0 += p.x; rx1 += u*p.x; rx2 += v*p.x;
-      ry0 += p.y; ry1 += u*p.y; ry2 += v*p.y;
+      rx0 += p.x; rx1 += u*p.x; rx2 += v*p.x; ry0 += p.y; ry1 += u*p.y; ry2 += v*p.y;
     });
     function solve3(a,b,c,d,e,f,g,h,i, r0,r1,r2) {
       const det = a*(e*i-f*h) - b*(d*i-f*g) + c*(d*h-e*g);
-      return [
-        (r0*(e*i-f*h) - b*(r1*i-f*r2) + c*(r1*h-e*r2)) / det,
-        (a*(r1*i-f*r2) - r0*(d*i-f*g) + c*(d*r2-r1*g)) / det,
-        (a*(e*r2-r1*h) - b*(d*r2-r1*g) + r0*(d*h-e*g)) / det
-      ];
+      return [(r0*(e*i-f*h) - b*(r1*i-f*r2) + c*(r1*h-e*r2))/det, (a*(r1*i-f*r2) - r0*(d*i-f*g) + c*(d*r2-r1*g))/det, (a*(e*r2-r1*h) - b*(d*r2-r1*g) + r0*(d*h-e*g))/det];
     }
     const ax = solve3(s00,s01,s02, s01,s11,s12, s02,s12,s22, rx0,rx1,rx2);
     const ay = solve3(s00,s01,s02, s01,s11,s12, s02,s12,s22, ry0,ry1,ry2);
-    const residuals = pts.map(p => {
-      const u = (p.lon - lon0) * 100, v = (p.lat - lat0) * 100;
-      return {
-        lon: p.lon, lat: p.lat,
-        dx: p.x - (ax[0] + ax[1]*u + ax[2]*v),
-        dy: p.y - (ay[0] + ay[1]*u + ay[2]*v)
-      };
-    });
-    return function(lon, lat) {
-      const u = (lon - lon0) * 100, v = (lat - lat0) * 100;
-      let x = ax[0] + ax[1]*u + ax[2]*v;
-      let y = ay[0] + ay[1]*u + ay[2]*v;
-      let wSum = 0, dxSum = 0, dySum = 0;
-      residuals.forEach(r => {
-        const d2 = Math.pow((lon - r.lon) * COS_LAT, 2) + Math.pow(lat - r.lat, 2);
-        const w = 1 / (d2 + 0.000018);
-        wSum += w; dxSum += w * r.dx; dySum += w * r.dy;
-      });
-      return [x + dxSum / wSum, y + dySum / wSum];
+    const res = pts.map(p => { const u=(p.lon-lon0)*100, v=(p.lat-lat0)*100; return { lon:p.lon, lat:p.lat, dx:p.x-(ax[0]+ax[1]*u+ax[2]*v), dy:p.y-(ay[0]+ay[1]*u+ay[2]*v) }; });
+    return (lon, lat) => {
+      const u=(lon-lon0)*100, v=(lat-lat0)*100;
+      let x=ax[0]+ax[1]*u+ax[2]*v, y=ay[0]+ay[1]*u+ay[2]*v, ws=0, dxs=0, dys=0;
+      res.forEach(r => { const w=1/(Math.pow((lon-r.lon)*COS_LAT,2)+Math.pow(lat-r.lat,2)+0.000018); ws+=w; dxs+=w*r.dx; dys+=w*r.dy; });
+      return [x+dxs/ws, y+dys/ws];
     };
   }
   const llToOfficialXY = solveAffine(CTRL_PTS);
@@ -2055,9 +2112,7 @@
     const rad = Math.PI / 180;
     const y = Math.sin((lon2 - lon1)*rad) * Math.cos(lat2*rad);
     const x = Math.cos(lat1*rad)*Math.sin(lat2*rad) - Math.sin(lat1*rad)*Math.cos(lat2*rad)*Math.cos((lon2 - lon1)*rad);
-    const deg = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
-    const dirs = ['北','东北','东','东南','南','西南','西','西北'];
-    return dirs[Math.round(deg / 45) % 8];
+    return ['北','东北','东','东南','南','西南','西','西北'][Math.round(((Math.atan2(y,x)*180/Math.PI+360)%360)/45)%8];
   }
 
   let boundaryRing = null;
@@ -2071,7 +2126,6 @@
     { name: '4索上站(观云台)',   lon: 87.54946, lat: 48.61862 },
     { name: '6索下站(净泉谷)',   lon: 87.54513, lat: 48.62236 }
   ];
-
   function pointInRing(lon, lat, ring) {
     if (!ring) return true;
     let inside = false;
@@ -2090,32 +2144,24 @@
     const NS = 'http://www.w3.org/2000/svg';
     const diffColors = { easy: '#22c55e', intermediate: '#38bdf8', advanced: '#e2e8f0', expert: '#f59e0b' };
     const diffNames = { easy: '初级绿道', intermediate: '中级蓝道', advanced: '高级黑道', expert: '专家/野雪道' };
-    const labeledNames = new Set();
+    const labeled = new Set();
 
     OSM_DATA.features.forEach(f => {
-      const p = f.properties || {};
-      const g = f.geometry;
+      const p = f.properties || {}, g = f.geometry;
       if (g.type === 'Polygon') {
         boundaryRing = g.coordinates[0];
-        const pts = boundaryRing.map(c => llToOsmXY(c[0], c[1]).map(v => v.toFixed(1)).join(',')).join(' ');
         const poly = document.createElementNS(NS, 'polygon');
-        poly.setAttribute('points', pts);
-        poly.setAttribute('fill', '#1e293b');
-        poly.setAttribute('fill-opacity', '0.45');
-        poly.setAttribute('stroke', '#ef4444');
-        poly.setAttribute('stroke-width', '2');
-        poly.setAttribute('stroke-dasharray', '7 5');
+        poly.setAttribute('points', boundaryRing.map(c => llToOsmXY(c[0], c[1]).map(v => v.toFixed(1)).join(',')).join(' '));
+        poly.setAttribute('fill', '#1e293b'); poly.setAttribute('fill-opacity', '0.45');
+        poly.setAttribute('stroke', '#ef4444'); poly.setAttribute('stroke-width', '2'); poly.setAttribute('stroke-dasharray', '7 5');
         gBound.appendChild(poly);
       } else if (g.type === 'LineString' && p['piste:type']) {
         const diff = p['piste:difficulty'] || 'intermediate';
-        const pts = g.coordinates.map(c => llToOsmXY(c[0], c[1]).map(v => v.toFixed(1)).join(',')).join(' ');
         const pl = document.createElementNS(NS, 'polyline');
-        pl.setAttribute('points', pts);
-        pl.setAttribute('fill', 'none');
-        pl.setAttribute('stroke', diffColors[diff] || '#94a3b8');
+        pl.setAttribute('points', g.coordinates.map(c => llToOsmXY(c[0], c[1]).map(v => v.toFixed(1)).join(',')).join(' '));
+        pl.setAttribute('fill', 'none'); pl.setAttribute('stroke', diffColors[diff] || '#94a3b8');
         pl.setAttribute('stroke-width', diff === 'expert' ? '2.6' : '2.2');
-        pl.setAttribute('stroke-linecap', 'round');
-        pl.setAttribute('stroke-linejoin', 'round');
+        pl.setAttribute('stroke-linecap', 'round'); pl.setAttribute('stroke-linejoin', 'round');
         if (diff === 'expert') pl.setAttribute('stroke-dasharray', '5 3');
         pl.classList.add('osm-piste');
         pl.addEventListener('click', (e) => {
@@ -2123,32 +2169,24 @@
           let lenM = 0;
           for (let i = 1; i < g.coordinates.length; i++) lenM += haversineM(g.coordinates[i-1][0], g.coordinates[i-1][1], g.coordinates[i][0], g.coordinates[i][1]);
           const title = [p['piste:ref'], p.name].filter(Boolean).join(' · ') || '未命名雪道';
-          osmInfoPill.textContent = `🎿 ${title}（${diffNames[diff] || diff} · 约 ${Math.round(lenM)}m）`;
+          osmInfoPill.textContent = `${title}（${diffNames[diff] || diff} · 约 ${Math.round(lenM)}m）`;
         });
         gPiste.appendChild(pl);
-
-        if (p.name && !labeledNames.has(p.name) && g.coordinates.length >= 2) {
-          labeledNames.add(p.name);
+        if (p.name && !labeled.has(p.name) && g.coordinates.length >= 2) {
+          labeled.add(p.name);
           const mid = g.coordinates[Math.floor(g.coordinates.length / 2)];
           const [mx, my] = llToOsmXY(mid[0], mid[1]);
           const t = document.createElementNS(NS, 'text');
-          t.setAttribute('x', mx.toFixed(1));
-          t.setAttribute('y', (my - 3).toFixed(1));
-          t.setAttribute('fill', diffColors[diff] || '#cbd5e1');
-          t.setAttribute('font-size', '9');
-          t.setAttribute('font-weight', '600');
-          t.setAttribute('text-anchor', 'middle');
-          t.setAttribute('opacity', '0.86');
-          t.style.pointerEvents = 'none';
+          t.setAttribute('x', mx.toFixed(1)); t.setAttribute('y', (my - 3).toFixed(1));
+          t.setAttribute('fill', diffColors[diff] || '#cbd5e1'); t.setAttribute('font-size', '9'); t.setAttribute('font-weight', '600');
+          t.setAttribute('text-anchor', 'middle'); t.setAttribute('opacity', '0.88'); t.style.pointerEvents = 'none';
           t.textContent = p.name;
           gLbl.appendChild(t);
         }
       } else if (g.type === 'LineString' && p.aerialway) {
-        const pts = g.coordinates.map(c => llToOsmXY(c[0], c[1]).map(v => v.toFixed(1)).join(',')).join(' ');
         const pl = document.createElementNS(NS, 'polyline');
-        pl.setAttribute('points', pts);
-        pl.setAttribute('fill', 'none');
-        pl.setAttribute('stroke', '#ef4444');
+        pl.setAttribute('points', g.coordinates.map(c => llToOsmXY(c[0], c[1]).map(v => v.toFixed(1)).join(',')).join(' '));
+        pl.setAttribute('fill', 'none'); pl.setAttribute('stroke', '#ef4444');
         pl.setAttribute('stroke-width', p.aerialway === 'magic_carpet' ? '1.8' : '3.2');
         pl.setAttribute('stroke-dasharray', p.aerialway === 'gondola' ? 'none' : '4 3');
         gLift.appendChild(pl);
@@ -2157,42 +2195,25 @@
           const [mx, my] = llToOsmXY(mid[0], mid[1]);
           const bg = document.createElementNS(NS, 'rect');
           const w = p.name.length * 9 + 10;
-          bg.setAttribute('x', (mx - w/2).toFixed(1));
-          bg.setAttribute('y', (my - 8).toFixed(1));
-          bg.setAttribute('width', w);
-          bg.setAttribute('height', 15);
-          bg.setAttribute('rx', 7.5);
-          bg.setAttribute('fill', '#991b1b');
-          bg.setAttribute('stroke', '#fca5a5');
-          bg.setAttribute('stroke-width', '1');
+          bg.setAttribute('x', (mx - w/2).toFixed(1)); bg.setAttribute('y', (my - 8).toFixed(1));
+          bg.setAttribute('width', w); bg.setAttribute('height', 15); bg.setAttribute('rx', 7.5);
+          bg.setAttribute('fill', '#991b1b'); bg.setAttribute('stroke', '#fca5a5'); bg.setAttribute('stroke-width', '1');
           gLbl.appendChild(bg);
           const t = document.createElementNS(NS, 'text');
-          t.setAttribute('x', mx.toFixed(1));
-          t.setAttribute('y', (my + 2.5).toFixed(1));
-          t.setAttribute('fill', '#ffffff');
-          t.setAttribute('font-size', '9.5');
-          t.setAttribute('font-weight', '800');
-          t.setAttribute('text-anchor', 'middle');
+          t.setAttribute('x', mx.toFixed(1)); t.setAttribute('y', (my + 2.5).toFixed(1));
+          t.setAttribute('fill', '#f8fafc'); t.setAttribute('font-size', '9.5'); t.setAttribute('font-weight', '800'); t.setAttribute('text-anchor', 'middle');
           t.textContent = p.name;
           gLbl.appendChild(t);
         }
       } else if (g.type === 'Point' && (p.natural === 'peak' || p.tourism === 'attraction') && p.name) {
         const [px, py] = llToOsmXY(g.coordinates[0], g.coordinates[1]);
         const c = document.createElementNS(NS, 'circle');
-        c.setAttribute('cx', px.toFixed(1));
-        c.setAttribute('cy', py.toFixed(1));
-        c.setAttribute('r', '4.5');
-        c.setAttribute('fill', p.natural === 'peak' ? '#fbbf24' : '#38bdf8');
-        c.setAttribute('stroke', '#0f172a');
-        c.setAttribute('stroke-width', '1.5');
+        c.setAttribute('cx', px.toFixed(1)); c.setAttribute('cy', py.toFixed(1)); c.setAttribute('r', '4.5');
+        c.setAttribute('fill', p.natural === 'peak' ? '#fbbf24' : '#38bdf8'); c.setAttribute('stroke', '#0f172a'); c.setAttribute('stroke-width', '1.5');
         gLbl.appendChild(c);
         const t = document.createElementNS(NS, 'text');
-        t.setAttribute('x', px.toFixed(1));
-        t.setAttribute('y', (py - 7).toFixed(1));
-        t.setAttribute('fill', p.natural === 'peak' ? '#fde68a' : '#bae6fd');
-        t.setAttribute('font-size', '10.5');
-        t.setAttribute('font-weight', '800');
-        t.setAttribute('text-anchor', 'middle');
+        t.setAttribute('x', px.toFixed(1)); t.setAttribute('y', (py - 7).toFixed(1));
+        t.setAttribute('fill', p.natural === 'peak' ? '#fde68a' : '#bae6fd'); t.setAttribute('font-size', '10.5'); t.setAttribute('font-weight', '800'); t.setAttribute('text-anchor', 'middle');
         t.textContent = p.ele ? `${p.name} ${p.ele}m` : p.name.replace('禾木吉克普林滑雪场', '');
         gLbl.appendChild(t);
       }
@@ -2202,47 +2223,24 @@
   const OSM_FULL = { x: 0, y: 0, w: 1000, h: 780 };
   let osmVB = { ...OSM_FULL };
   function applyOsmVB(vb) {
-    const w = Math.max(180, Math.min(OSM_FULL.w, vb.w));
-    const h = w * (OSM_FULL.h / OSM_FULL.w);
-    const x = Math.max(0, Math.min(OSM_FULL.w - w, vb.x));
-    const y = Math.max(0, Math.min(OSM_FULL.h - h, vb.y));
+    const w = Math.max(180, Math.min(OSM_FULL.w, vb.w)), h = w * (OSM_FULL.h / OSM_FULL.w);
+    const x = Math.max(0, Math.min(OSM_FULL.w - w, vb.x)), y = Math.max(0, Math.min(OSM_FULL.h - h, vb.y));
     osmVB = { x, y, w, h };
     osmSvg.setAttribute('viewBox', `${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
   }
-  document.getElementById('btnOsmIn').addEventListener('click', () => {
-    const cx = osmVB.x + osmVB.w/2, cy = osmVB.y + osmVB.h/2, nw = osmVB.w * 0.72, nh = nw * (OSM_FULL.h / OSM_FULL.w);
-    applyOsmVB({ x: cx - nw/2, y: cy - nh/2, w: nw, h: nh });
-  });
-  document.getElementById('btnOsmOut').addEventListener('click', () => {
-    const cx = osmVB.x + osmVB.w/2, cy = osmVB.y + osmVB.h/2, nw = osmVB.w * 1.38, nh = nw * (OSM_FULL.h / OSM_FULL.w);
-    applyOsmVB({ x: cx - nw/2, y: cy - nh/2, w: nw, h: nh });
-  });
+  document.getElementById('btnOsmIn').addEventListener('click', () => { const cx=osmVB.x+osmVB.w/2, cy=osmVB.y+osmVB.h/2, nw=osmVB.w*0.72, nh=nw*(OSM_FULL.h/OSM_FULL.w); applyOsmVB({x:cx-nw/2,y:cy-nh/2,w:nw,h:nh}); });
+  document.getElementById('btnOsmOut').addEventListener('click', () => { const cx=osmVB.x+osmVB.w/2, cy=osmVB.y+osmVB.h/2, nw=osmVB.w*1.38, nh=nw*(OSM_FULL.h/OSM_FULL.w); applyOsmVB({x:cx-nw/2,y:cy-nh/2,w:nw,h:nh}); });
   document.getElementById('btnOsmReset').addEventListener('click', () => applyOsmVB(OSM_FULL));
   document.getElementById('btnOsmCenter').addEventListener('click', () => {
-    if (!lastPos) { osmInfoPill.textContent = '尚未获取到位置，请先点击「📍 离线定位」或「▶ 模拟滑行」'; return; }
+    if (!lastPos) { osmInfoPill.textContent = '请先开启「离线定位」或点击「模拟滑行」'; return; }
     const [gx, gy] = llToOsmXY(lastPos.lon, lastPos.lat);
     applyOsmVB({ x: gx - 210, y: gy - 164, w: 420, h: 328 });
   });
 
   let osmDown = false, osmStart = null, osmStartVB = null;
-  osmSvg.addEventListener('pointerdown', e => {
-    osmDown = true; osmStart = { x: e.clientX, y: e.clientY }; osmStartVB = { ...osmVB };
-    osmSvg.classList.add('dragging'); osmSvg.setPointerCapture(e.pointerId);
-  });
-  osmSvg.addEventListener('pointermove', e => {
-    if (!osmDown) return;
-    const r = osmSvg.getBoundingClientRect();
-    applyOsmVB({
-      x: osmStartVB.x - (e.clientX - osmStart.x) * (osmStartVB.w / r.width),
-      y: osmStartVB.y - (e.clientY - osmStart.y) * (osmStartVB.h / r.height),
-      w: osmStartVB.w, h: osmStartVB.h
-    });
-  });
-  function endOsmDrag(e) {
-    if (!osmDown) return;
-    osmDown = false; osmSvg.classList.remove('dragging');
-    try { osmSvg.releasePointerCapture(e.pointerId); } catch(_) {}
-  }
+  osmSvg.addEventListener('pointerdown', e => { osmDown = true; osmStart = { x: e.clientX, y: e.clientY }; osmStartVB = { ...osmVB }; osmSvg.classList.add('dragging'); osmSvg.setPointerCapture(e.pointerId); });
+  osmSvg.addEventListener('pointermove', e => { if (!osmDown) return; const r = osmSvg.getBoundingClientRect(); applyOsmVB({ x: osmStartVB.x - (e.clientX - osmStart.x)*(osmStartVB.w/r.width), y: osmStartVB.y - (e.clientY - osmStart.y)*(osmStartVB.h/r.height), w: osmStartVB.w, h: osmStartVB.h }); });
+  function endOsmDrag(e) { if (!osmDown) return; osmDown = false; osmSvg.classList.remove('dragging'); try { osmSvg.releasePointerCapture(e.pointerId); } catch(_) {} }
   osmSvg.addEventListener('pointerup', endOsmDrag);
   osmSvg.addEventListener('pointercancel', endOsmDrag);
 
@@ -2250,7 +2248,9 @@
   function setMode(m) {
     currentMode = m;
     tabOfficial.classList.toggle('active', m === 'official');
+    tabOfficial.setAttribute('aria-selected', String(m === 'official'));
     tabOsm.classList.toggle('active', m === 'osm');
+    tabOsm.setAttribute('aria-selected', String(m === 'osm'));
     stage.classList.toggle('hidden-view', m !== 'official');
     osmStage.classList.toggle('active', m === 'osm');
   }
@@ -2261,19 +2261,14 @@
   const TRACK_KEY = 'jikepulin_offline_track_v1';
   let trackPts = [];
   try { trackPts = JSON.parse(localStorage.getItem(TRACK_KEY) || '[]'); } catch(_) { trackPts = []; }
-
   function drawTrack() {
     const gT = document.getElementById('osmLayerTrack');
     gT.innerHTML = '';
     if (trackPts.length < 2) return;
-    const pts = trackPts.map(p => llToOsmXY(p.lon, p.lat).map(v => v.toFixed(1)).join(',')).join(' ');
     const pl = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-    pl.setAttribute('points', pts);
-    pl.setAttribute('fill', 'none');
-    pl.setAttribute('stroke', '#facc15');
-    pl.setAttribute('stroke-width', '3.2');
-    pl.setAttribute('stroke-linecap', 'round');
-    pl.setAttribute('stroke-linejoin', 'round');
+    pl.setAttribute('points', trackPts.map(p => llToOsmXY(p.lon, p.lat).map(v => v.toFixed(1)).join(',')).join(' '));
+    pl.setAttribute('fill', 'none'); pl.setAttribute('stroke', '#facc15'); pl.setAttribute('stroke-width', '3.2');
+    pl.setAttribute('stroke-linecap', 'round'); pl.setAttribute('stroke-linejoin', 'round');
     gT.appendChild(pl);
     btnGpx.style.display = 'inline-flex';
   }
@@ -2284,48 +2279,35 @@
     teleBar.classList.add('active');
     teleStatus.textContent = sourceLabel;
     teleCoord.textContent = `${lat.toFixed(5)}°N, ${lon.toFixed(5)}°E`;
-    teleAlt.textContent = (alt != null && !isNaN(alt)) ? `${Math.round(alt)} m` : '待卫星锁定';
+    teleAlt.textContent = (alt != null && !isNaN(alt)) ? `${Math.round(alt)} m` : '待锁定';
     teleSpd.textContent = (speedMs != null && !isNaN(speedMs)) ? `${(speedMs * 3.6).toFixed(1)} km/h` : '0.0 km/h';
 
     let best = null, bestD = Infinity;
-    NAV_STATIONS.forEach(s => {
-      const d = haversineM(lon, lat, s.lon, s.lat);
-      if (d < bestD) { bestD = d; best = s; }
-    });
+    NAV_STATIONS.forEach(s => { const d = haversineM(lon, lat, s.lon, s.lat); if (d < bestD) { bestD = d; best = s; } });
     if (best) {
-      const dir = bearingCN(lon, lat, best.lon, best.lat);
       const distStr = bestD >= 1000 ? `${(bestD/1000).toFixed(2)}km` : `${Math.round(bestD)}m`;
-      teleNear.textContent = `${dir} ${distStr} → ${best.name}`;
+      teleNear.textContent = `${bearingCN(lon, lat, best.lon, best.lat)} ${distStr} → ${best.name}`;
     }
-
     const inside = pointInRing(lon, lat, boundaryRing);
-    teleBound.textContent = inside ? '✓ 雪场界内' : '⚠ 已越出OSM边界';
-    teleBound.className = 'tele-val ' + (inside ? 'tele-ok' : 'tele-warn');
+    teleBound.textContent = inside ? '雪场界内' : '已越出OSM边界';
+    teleBound.className = 'tele-v ' + (inside ? 'ok' : 'warn');
 
     const [ox, oy] = llToOsmXY(lon, lat);
     document.getElementById('osmLayerGps').style.display = 'block';
-    document.getElementById('osmGpsDot').setAttribute('cx', ox.toFixed(1));
-    document.getElementById('osmGpsDot').setAttribute('cy', oy.toFixed(1));
-    document.getElementById('osmGpsPulse').setAttribute('cx', ox.toFixed(1));
-    document.getElementById('osmGpsPulse').setAttribute('cy', oy.toFixed(1));
-    document.getElementById('osmGpsAcc').setAttribute('cx', ox.toFixed(1));
-    document.getElementById('osmGpsAcc').setAttribute('cy', oy.toFixed(1));
-    const accPx = Math.max(8, Math.min(45, (accM || 15) / 111000 * projScale));
-    document.getElementById('osmGpsAcc').setAttribute('r', accPx.toFixed(1));
+    document.getElementById('osmGpsDot').setAttribute('cx', ox.toFixed(1)); document.getElementById('osmGpsDot').setAttribute('cy', oy.toFixed(1));
+    document.getElementById('osmGpsPulse').setAttribute('cx', ox.toFixed(1)); document.getElementById('osmGpsPulse').setAttribute('cy', oy.toFixed(1));
+    document.getElementById('osmGpsAcc').setAttribute('cx', ox.toFixed(1)); document.getElementById('osmGpsAcc').setAttribute('cy', oy.toFixed(1));
+    document.getElementById('osmGpsAcc').setAttribute('r', Math.max(8, Math.min(45, (accM || 15) / 111000 * projScale)).toFixed(1));
 
     const [fx, fy] = llToOfficialXY(lon, lat);
-    const inOfficial = fx >= 0 && fx <= 1400 && fy >= 0 && fy <= 1172;
+    const inOff = fx >= 0 && fx <= 1400 && fy >= 0 && fy <= 1172;
     const offG = document.getElementById('officialGpsGroup');
-    offG.style.display = inOfficial ? 'block' : 'none';
-    if (inOfficial) {
-      document.getElementById('offGpsDot').setAttribute('cx', fx.toFixed(1));
-      document.getElementById('offGpsDot').setAttribute('cy', fy.toFixed(1));
-      document.getElementById('offGpsPulse').setAttribute('cx', fx.toFixed(1));
-      document.getElementById('offGpsPulse').setAttribute('cy', fy.toFixed(1));
-      document.getElementById('offGpsTagBg').setAttribute('x', (fx - 48).toFixed(1));
-      document.getElementById('offGpsTagBg').setAttribute('y', (fy - 28).toFixed(1));
-      document.getElementById('offGpsTagTxt').setAttribute('x', fx.toFixed(1));
-      document.getElementById('offGpsTagTxt').setAttribute('y', (fy - 16).toFixed(1));
+    offG.style.display = inOff ? 'block' : 'none';
+    if (inOff) {
+      document.getElementById('offGpsDot').setAttribute('cx', fx.toFixed(1)); document.getElementById('offGpsDot').setAttribute('cy', fy.toFixed(1));
+      document.getElementById('offGpsPulse').setAttribute('cx', fx.toFixed(1)); document.getElementById('offGpsPulse').setAttribute('cy', fy.toFixed(1));
+      document.getElementById('offGpsTagBg').setAttribute('x', (fx - 48).toFixed(1)); document.getElementById('offGpsTagBg').setAttribute('y', (fy - 28).toFixed(1));
+      document.getElementById('offGpsTagTxt').setAttribute('x', fx.toFixed(1)); document.getElementById('offGpsTagTxt').setAttribute('y', (fy - 16).toFixed(1));
     }
 
     if (isRecording) {
@@ -2337,224 +2319,134 @@
 
   btnGps.addEventListener('click', () => {
     if (watchId != null) {
-      navigator.geolocation.clearWatch(watchId);
-      watchId = null;
-      btnGps.classList.remove('on');
-      btnGps.textContent = '📍 离线定位';
-      teleStatus.textContent = '已停止定位';
-      return;
+      navigator.geolocation.clearWatch(watchId); watchId = null;
+      btnGps.classList.remove('is-active'); btnGps.querySelector('span').textContent = '离线定位';
+      teleStatus.textContent = '已停止定位'; return;
     }
     if (simTimer) stopSim();
-    if (!navigator.geolocation) {
-      teleBar.classList.add('active');
-      teleStatus.textContent = '当前浏览器不支持地理定位';
-      return;
-    }
-    btnGps.classList.add('on');
-    btnGps.textContent = '📍 定位中…';
-    teleBar.classList.add('active');
-    teleStatus.textContent = '正在搜索GPS/北斗卫星…';
+    if (!navigator.geolocation) { teleBar.classList.add('active'); teleStatus.textContent = '浏览器不支持地理定位'; return; }
+    btnGps.classList.add('is-active'); btnGps.querySelector('span').textContent = '定位中…';
+    teleBar.classList.add('active'); teleStatus.textContent = '正在搜索卫星信号…';
     watchId = navigator.geolocation.watchPosition(
       pos => {
         const c = pos.coords;
-        btnGps.textContent = '📍 定位已开启';
+        btnGps.querySelector('span').textContent = '定位开启';
         updatePosition(c.longitude, c.latitude, c.altitude, c.speed, c.accuracy, `GPS/北斗 (±${Math.round(c.accuracy)}m)`);
       },
       err => {
-        teleStatus.textContent = `定位受限(${err.code}): 手机端请授权位置权限，当前可点「模拟滑行」预览`;
-        btnGps.classList.remove('on');
-        btnGps.textContent = '📍 离线定位';
-        watchId = null;
+        teleStatus.textContent = `定位受限(${err.code})：请确认HTTPS访问并授予位置权限`;
+        btnGps.classList.remove('is-active'); btnGps.querySelector('span').textContent = '离线定位'; watchId = null;
       },
       { enableHighAccuracy: true, maximumAge: 3000, timeout: 15000 }
     );
   });
 
   const SIM_ROUTE = [
-    [87.5542, 48.6294, 2775, 4.2], [87.5528, 48.6284, 2710, 8.5],
-    [87.5512, 48.6272, 2635, 11.2], [87.5496, 48.6261, 2560, 12.6],
-    [87.5482, 48.6250, 2480, 11.8], [87.5470, 48.6239, 2405, 10.4],
-    [87.5460, 48.6230, 2340, 8.1],  [87.5452, 48.6224, 2292, 3.2]
+    [87.5542,48.6294,2775,4.2],[87.5528,48.6284,2710,8.5],[87.5512,48.6272,2635,11.2],
+    [87.5496,48.6261,2560,12.6],[87.5482,48.6250,2480,11.8],[87.5470,48.6239,2405,10.4],
+    [87.5460,48.6230,2340,8.1],[87.5452,48.6224,2292,3.2]
   ];
   let simIdx = 0;
-  function stopSim() {
-    if (simTimer) clearInterval(simTimer);
-    simTimer = null;
-    btnSim.classList.remove('sim-on');
-    btnSim.textContent = '▶ 模拟滑行';
-  }
+  function stopSim() { if (simTimer) clearInterval(simTimer); simTimer = null; btnSim.classList.remove('is-active'); btnSim.querySelector('span').textContent = '模拟滑行'; }
   btnSim.addEventListener('click', () => {
     if (simTimer) { stopSim(); return; }
-    if (watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; btnGps.classList.remove('on'); btnGps.textContent = '📍 离线定位'; }
-    setMode('osm');
-    btnSim.classList.add('sim-on');
-    btnSim.textContent = '■ 停止模拟';
-    simIdx = 0;
-    const tick = () => {
-      const pt = SIM_ROUTE[simIdx % SIM_ROUTE.length];
-      updatePosition(pt[0], pt[1], pt[2], pt[3], 8, '模拟滑行(净泉谷→6索)');
-      simIdx++;
-    };
-    tick();
-    simTimer = setInterval(tick, 900);
+    if (watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; btnGps.classList.remove('is-active'); btnGps.querySelector('span').textContent = '离线定位'; }
+    setMode('osm'); btnSim.classList.add('is-active'); btnSim.querySelector('span').textContent = '停止模拟'; simIdx = 0;
+    const tick = () => { const pt = SIM_ROUTE[simIdx % SIM_ROUTE.length]; updatePosition(pt[0], pt[1], pt[2], pt[3], 8, '模拟滑行(净泉谷→6索)'); simIdx++; };
+    tick(); simTimer = setInterval(tick, 900);
   });
 
   btnRec.addEventListener('click', () => {
     isRecording = !isRecording;
-    btnRec.classList.toggle('rec-on', isRecording);
-    btnRec.textContent = isRecording ? '■ 停止记录' : '● 录轨迹';
-    if (isRecording) {
-      trackPts = lastPos ? [{ lon: lastPos.lon, lat: lastPos.lat, alt: lastPos.alt || 0, t: new Date().toISOString() }] : [];
-      drawTrack();
-    }
+    btnRec.classList.toggle('is-rec', isRecording);
+    btnRec.querySelector('span').textContent = isRecording ? '停止记录' : '录轨迹';
+    if (isRecording) { trackPts = lastPos ? [{ lon: lastPos.lon, lat: lastPos.lat, alt: lastPos.alt || 0, t: new Date().toISOString() }] : []; drawTrack(); }
   });
 
   btnGpx.addEventListener('click', () => {
     if (!trackPts.length) return;
     const ptsXml = trackPts.map(p => `      <trkpt lat="${p.lat.toFixed(6)}" lon="${p.lon.toFixed(6)}"><ele>${Math.round(p.alt||0)}</ele><time>${p.t}</time></trkpt>`).join('\n');
     const gpx = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Hemu Jikepulin Offline Map"><trk><name>禾木吉克普林离线滑行轨迹</name><trkseg>\n${ptsXml}\n</trkseg></trk></gpx>`;
-    const blob = new Blob([gpx], { type: 'application/gpx+xml' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `jikepulin-track-${new Date().toISOString().slice(0,10)}.gpx`;
-    a.click();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([gpx], { type: 'application/gpx+xml' }));
+    a.download = `jikepulin-track-${new Date().toISOString().slice(0,10)}.gpx`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
   });
 
-
-  // ==================== PWA SERVICE WORKER + PINCH ZOOM + WAKE LOCK ====================
+  // PWA Service Worker + Wake Lock + Install + Pinch Zoom
   const pwaChip = document.getElementById('pwaCacheChip');
+  const pwaDot = document.getElementById('pwaStatusDot');
   const installModal = document.getElementById('installModal');
   const btnInstallHelp = document.getElementById('btnInstallHelp');
   const btnTriggerInstall = document.getElementById('btnTriggerInstall');
   const btnWakeLock = document.getElementById('btnWakeLock');
-  let deferredInstallPrompt = null;
-  let wakeLock = null;
+  let deferredInstallPrompt = null, wakeLock = null;
 
   function updateNetBadge() {
-    if (!navigator.onLine) {
-      pwaChip.className = 'pwa-chip offline';
-      pwaChip.textContent = '✈ 离线模式运行中';
-    }
+    if (!navigator.onLine) { pwaDot.className = 'status-dot offline'; pwaChip.textContent = '离线模式运行中 · 卫星定位可用'; }
   }
   window.addEventListener('offline', updateNetBadge);
-  window.addEventListener('online', () => {
-    if (pwaChip.textContent.includes('离线模式')) {
-      pwaChip.className = 'pwa-chip ready';
-      pwaChip.textContent = '✅ 已联网 · 离线包就绪';
-    }
-  });
-
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-    navigator.serviceWorker.register('./sw.js').then((reg) => {
-      if (reg.active && !reg.installing) {
-        pwaChip.className = 'pwa-chip ready';
-        pwaChip.textContent = '✅ 全离线就绪 · 可飞行模式';
-      } else {
-        pwaChip.textContent = '⏳ 正在缓存离线包…';
-      }
-      updateNetBadge();
-    }).catch(() => {
-      pwaChip.textContent = 'ℹ 需HTTPS部署以激活离线缓存';
-    });
-
-    navigator.serviceWorker.addEventListener('message', (ev) => {
-      const d = ev.data || {};
-      if (d.type === 'CACHE_PROGRESS') {
-        pwaChip.className = 'pwa-chip';
-        pwaChip.textContent = `⏳ 缓存离线包 (${d.done}/${d.total})…`;
-      } else if (d.type === 'CACHE_READY') {
-        pwaChip.className = 'pwa-chip ready';
-        pwaChip.textContent = `✅ 全离线就绪 (${d.done}/${d.total}) · 可飞行模式`;
-      }
-    });
-  } else {
-    pwaChip.textContent = location.protocol === 'file:' ? 'ℹ 本地预览 · 需HTTPS激活手机PWA' : 'ℹ 就绪';
+  function verifyOfflinePack(worker) {
+    if (!navigator.onLine) return updateNetBadge();
+    if (!worker) return;
+    pwaDot.className = 'status-dot';
+    pwaChip.textContent = '正在核对离线包…';
+    worker.postMessage({ type: 'RECACHE' });
   }
 
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredInstallPrompt = e;
-    btnTriggerInstall.style.display = 'inline-flex';
-  });
-  btnTriggerInstall.addEventListener('click', async () => {
-    if (!deferredInstallPrompt) return;
-    deferredInstallPrompt.prompt();
-    await deferredInstallPrompt.userChoice;
-    deferredInstallPrompt = null;
-    btnTriggerInstall.style.display = 'none';
-    installModal.classList.remove('open');
-  });
+  if (true && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('online', () => verifyOfflinePack(navigator.serviceWorker.controller));
+    navigator.serviceWorker.register('./sw.js').then((reg) => {
+      if (reg.active && !reg.installing) verifyOfflinePack(reg.active);
+      else { pwaDot.className = 'status-dot'; pwaChip.textContent = '正在缓存离线包…'; }
+      updateNetBadge();
+    }).catch(() => { pwaChip.textContent = '离线缓存需 HTTPS 环境'; });
+    navigator.serviceWorker.addEventListener('message', (ev) => {
+      const d = ev.data || {};
+      if (d.type === 'CACHE_PROGRESS') { pwaDot.className = 'status-dot'; pwaChip.textContent = `正在缓存离线包 (${d.done}/${d.total})…`; }
+      else if (d.type === 'CACHE_ERROR') { pwaDot.className = 'status-dot offline'; pwaChip.textContent = '离线包不完整，请联网后重试'; }
+      else if (d.type === 'CACHE_READY' && d.done === d.total) { pwaDot.className = 'status-dot ready'; pwaChip.textContent = `全离线就绪 (${d.done}/${d.total}) · 可飞行模式`; }
+    });
+  }
 
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; btnTriggerInstall.style.display = 'inline-flex'; });
+  btnTriggerInstall.addEventListener('click', async () => { if (!deferredInstallPrompt) return; deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; btnTriggerInstall.style.display = 'none'; installModal.classList.remove('open'); });
   btnInstallHelp.addEventListener('click', () => installModal.classList.add('open'));
   document.getElementById('btnCloseInstall').addEventListener('click', () => installModal.classList.remove('open'));
   installModal.addEventListener('click', (e) => { if (e.target === installModal) installModal.classList.remove('open'); });
   document.getElementById('btnRecache').addEventListener('click', () => {
     if (navigator.serviceWorker && navigator.serviceWorker.controller) {
       navigator.serviceWorker.controller.postMessage({ type: 'RECACHE' });
-      pwaChip.className = 'pwa-chip';
-      pwaChip.textContent = '⏳ 重新校验缓存…';
+      pwaDot.className = 'status-dot'; pwaChip.textContent = '重新校验缓存…';
     }
     installModal.classList.remove('open');
   });
 
-  // Screen Wake Lock
   btnWakeLock.addEventListener('click', async () => {
-    if (wakeLock) {
-      await wakeLock.release();
-      wakeLock = null;
-      btnWakeLock.classList.remove('on');
-      btnWakeLock.textContent = '🔆 防息屏';
-      return;
-    }
-    if (!('wakeLock' in navigator)) {
-      btnWakeLock.textContent = '🔆 系统不支持';
-      return;
-    }
+    if (wakeLock) { await wakeLock.release(); wakeLock = null; btnWakeLock.classList.remove('is-active'); btnWakeLock.querySelector('span').textContent = '防息屏'; return; }
+    if (!('wakeLock' in navigator)) { btnWakeLock.querySelector('span').textContent = '不支持'; return; }
     try {
       wakeLock = await navigator.wakeLock.request('screen');
-      btnWakeLock.classList.add('on');
-      btnWakeLock.textContent = '🔆 常亮中';
-      wakeLock.addEventListener('release', () => {
-        wakeLock = null;
-        btnWakeLock.classList.remove('on');
-        btnWakeLock.textContent = '🔆 防息屏';
-      });
+      btnWakeLock.classList.add('is-active'); btnWakeLock.querySelector('span').textContent = '常亮中';
+      wakeLock.addEventListener('release', () => { wakeLock = null; btnWakeLock.classList.remove('is-active'); btnWakeLock.querySelector('span').textContent = '防息屏'; });
     } catch (_) {}
   });
 
-  // Two-finger pinch zoom for both Official Map and OSM Vector Map
   function attachPinch(el, getVB, setVB, fullVB) {
-    let pinchDist0 = 0, pinchVB0 = null;
-    el.addEventListener('touchstart', (e) => {
-      if (e.touches.length === 2) {
-        const dx = e.touches[0].clientX - e.touches[1].clientX;
-        const dy = e.touches[0].clientY - e.touches[1].clientY;
-        pinchDist0 = Math.hypot(dx, dy);
-        pinchVB0 = { ...getVB() };
-      }
-    }, { passive: true });
+    let d0 = 0, vb0 = null;
+    el.addEventListener('touchstart', (e) => { if (e.touches.length === 2) { d0 = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); vb0 = { ...getVB() }; } }, { passive: true });
     el.addEventListener('touchmove', (e) => {
-      if (e.touches.length === 2 && pinchDist0 > 10 && pinchVB0) {
+      if (e.touches.length === 2 && d0 > 10 && vb0) {
         e.preventDefault();
-        const dx = e.touches[0].clientX - e.touches[1].clientX;
-        const dy = e.touches[0].clientY - e.touches[1].clientY;
-        const dist = Math.hypot(dx, dy);
-        const factor = pinchDist0 / Math.max(10, dist);
-        const cx = pinchVB0.x + pinchVB0.w / 2;
-        const cy = pinchVB0.y + pinchVB0.h / 2;
-        const nw = pinchVB0.w * factor;
-        const nh = nw * (fullVB.h / fullVB.w);
+        const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        const factor = d0 / Math.max(10, dist), cx = vb0.x + vb0.w / 2, cy = vb0.y + vb0.h / 2;
+        const nw = vb0.w * factor, nh = nw * (fullVB.h / fullVB.w);
         setVB({ x: cx - nw / 2, y: cy - nh / 2, w: nw, h: nh });
       }
     }, { passive: false });
-    el.addEventListener('touchend', (e) => {
-      if (e.touches.length < 2) { pinchDist0 = 0; pinchVB0 = null; }
-    });
+    el.addEventListener('touchend', (e) => { if (e.touches.length < 2) { d0 = 0; vb0 = null; } });
   }
   attachPinch(stage, () => curVB, applyVB, FULL_VB);
   attachPinch(osmSvg, () => osmVB, applyOsmVB, OSM_FULL);
-
 </script>
 </body>
 </html>
