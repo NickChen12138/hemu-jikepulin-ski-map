@@ -94,32 +94,76 @@
     line-height: 1.5;
     color: var(--ink);
     background: var(--bg);
-    overflow-x: clip;
+    overflow: hidden;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
   }
 
+  [hidden] { display: none !important; }
   .app-shell {
-    width: 100%;
-    max-width: 960px;
-    margin: 0 auto;
-    padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+    height: 100vh;
+    height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "header" "regions" "tele" "content" "detail" "dock";
+    background: var(--surface);
   }
+  button, select { font-family: inherit; cursor: pointer; }
+  .regions, .dock { display: flex; justify-content: center; }
+  .regions { grid-area: regions; border-bottom: 1px solid var(--border); }
+  .regions button, .dock button {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 44px; background: none; border: 0; border-radius: 0;
+    font-size: 15px; font-weight: 600; color: var(--ink-2);
+    flex: 1; max-width: 160px; white-space: nowrap; padding: 0 3px;
+  }
+  .regions button:last-child { color: var(--ban-fg); flex: 1.4; }
+  .regions button[aria-pressed=true] { color: var(--accent); box-shadow: inset 0 -3px currentColor; }
+  .regions button:last-child[aria-pressed=true] { color: var(--ban-fg); }
+  .dock { grid-area: dock; border-top: 1px solid var(--border); padding: 4px 0; }
+  .dock button { min-height: 48px; font-size: 14px; }
+  .dock .ui-ico { width: 21px; height: 21px; }
+  .dock button:is([aria-pressed=true],[aria-expanded=true],.is-active) { color: var(--accent); background: var(--accent-soft); border-radius: var(--radius-md); }
+  .app-shell:has(.is-rec) #tools { color: var(--ban-fg); }
+  .app-shell:has(.is-rec) #tools::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .header-controls .ui-btn, .map-btn, .toolbar-left .ui-btn { min-height: 44px; min-width: 44px; }
+  #pwaCacheChip, .brand-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #mapView { grid-area: content; display: flex; flex-direction: column; min-height: 0; position: relative; }
+  .canvas { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--surface-2); }
+  .canvas .seg-group { position: absolute; left: 10px; top: 10px; z-index: 7; box-shadow: var(--shadow-sm); }
+  .canvas .seg-btn { min-height: 40px; }
+  .map-note { font-size: 12px; text-align: center; padding: 5px; color: var(--ink-2); }
+  .app-shell[data-layer=osm] :is(.legend-inline,.map-note,#focusHud) { display: none; }
+  .app-shell[data-layer=osm][data-view=map] .regions button[aria-pressed=true] { box-shadow: none; color: var(--ink-2); }
+  #mapKey { display: none; }
+  #mapKey button {
+    display: flex; align-items: center; gap: 6px; min-height: 44px; background: none;
+    border: none; color: var(--ink); font-size: 14px; font-weight: 600; padding: 0 6px;
+  }
+  #mapKey button:hover { background: var(--accent-soft); }
+  #mapKey button:nth-last-child(-n+3) { color: var(--ban-fg); }
+  #mapView.tall:has(#mapStage.overview:not(.hidden-view)) #mapKey {
+    display: grid; grid-template-columns: repeat(3,1fr); padding: 0 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  #mapView.wide:has(#mapStage.overview:not(.hidden-view)) #mapKey {
+    position: absolute; top: 74px; left: 12px; display: grid; grid-template-columns: repeat(2,1fr);
+    background: var(--surface); border-radius: var(--radius-md); padding: 6px;
+  }
+  .zone-row { scroll-margin-top: 68px; }
+  .app-shell[data-view=list] #focusHud { display: none; }
 
   /* Unified Single-Row Alpine App Bar (Distilled from 4 cluttered bars down to 1) */
   .app-header {
     display: flex;
-    flex-wrap: wrap;
+    grid-area: header;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 9px 11px;
+    padding: 8px clamp(10px, 2vw, 28px);
     background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
   }
   .brand-cluster {
     display: flex;
@@ -168,7 +212,7 @@
 
   .header-controls {
     display: flex;
-    flex-wrap: wrap;
+    flex-shrink: 0;
     align-items: center;
     gap: 6px;
   }
@@ -258,16 +302,13 @@
 
   /* GPS Action Dock + Live Telemetry (Integrated cleanly below header, above or docked to map) */
   .field-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 8px 12px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
+    position: fixed; z-index: 12; bottom: calc(62px + env(safe-area-inset-bottom));
+    right: max(10px, calc(50% - 320px), env(safe-area-inset-right));
+    background: var(--surface); padding: 10px; border: 1px solid var(--border);
+    border-radius: var(--radius-lg); box-shadow: var(--shadow-md);
+    max-height: 65dvh; overflow-y: auto;
   }
+  .field-toolbar .toolbar-left { display: grid; grid-template-columns: 1fr 1fr; }
   .toolbar-left, .toolbar-right {
     display: flex;
     flex-wrap: wrap;
@@ -275,10 +316,8 @@
     gap: 6px;
   }
   .legend-inline {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
+    display: flex; justify-content: center;
+    gap: clamp(6px, 3vw, 24px); padding: 8px 2px 2px;
     font-size: 13px;
     font-weight: 500;
     color: var(--ink-2);
@@ -299,13 +338,8 @@
   /* Live Telemetry Strip (No side-tab bar! Clean full tinted border) */
   .telemetry-strip {
     display: none;
-    flex-wrap: wrap;
-    gap: 10px 18px;
-    align-items: center;
-    padding: 10px 14px;
-    background: var(--accent-soft);
-    border: 1px solid var(--niche-bd);
-    border-radius: var(--radius-md);
+    grid-area: tele; overflow-x: auto; white-space: nowrap;
+    gap: 16px; align-items: center; padding: 6px 12px; background: var(--accent-soft);
     font-size: 13.5px;
     font-variant-numeric: tabular-nums;
   }
@@ -331,17 +365,21 @@
 
   /* Primary Map Canvas (Hero Surface) */
   .map-stage, .osm-stage {
-    position: relative;
-    width: 100%;
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    border: 1px solid var(--border);
+    position: relative; height: 100%; width: 100%; overflow: hidden;
     background: oklch(0.16 0.018 252);
     color: oklch(0.96 0.008 240);
     user-select: none;
     touch-action: none;
   }
+  .map-stage { background: var(--surface-2); }
+  .map-stage::before {
+    content: ""; position: absolute; inset: -36px; pointer-events: none;
+    background: url(./official-map.jpg) center / cover; filter: blur(26px); opacity: .42;
+  }
   .map-stage.hidden-view { display: none; }
+  .ov-badge .pin { display: none; }
+  .compact .ov-badge > :not(.pin), .compact #orientBanners { display: none; }
+  .compact .ov-badge .pin { display: block; }
   .osm-stage { display: none; }
   .osm-stage.active { display: block; }
   .map-stage.zoomed { cursor: grab; }
@@ -349,7 +387,7 @@
 
   svg.official-overlay, svg.osm-svg {
     width: 100%;
-    height: auto;
+    height: 100%; position: relative;
     display: block;
   }
   svg.osm-svg { cursor: grab; }
@@ -378,8 +416,8 @@
     align-items: center;
     justify-content: center;
     gap: 5px;
-    min-height: 40px;
-    min-width: 40px;
+    min-height: 44px;
+    min-width: 44px;
     padding: 0 12px;
     border-radius: var(--radius-md);
     border: 1px solid oklch(0.95 0.01 240 / 0.24);
@@ -417,7 +455,7 @@
   .osm-info-pill {
     position: absolute;
     left: 10px;
-    top: 10px;
+    top: 68px;
     background: oklch(0.16 0.02 252 / 0.90);
     color: oklch(0.96 0.006 240);
     padding: 7px 12px;
@@ -450,7 +488,7 @@
   .osm-attr {
     position: absolute;
     left: 10px;
-    bottom: 10px;
+    bottom: 62px;
     background: oklch(0.16 0.02 252 / 0.84);
     color: oklch(0.84 0.01 240);
     padding: 5px 10px;
@@ -481,14 +519,27 @@
 
   /* Progressive-Disclosure Focus Inspector (Full hairline border, zero side-tab bar) */
   .inspector-panel {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+    grid-area: detail; background: var(--surface);
+    border-top: 1px solid var(--border);
+    overflow: auto; overscroll-behavior: contain;
+    max-height: 36dvh; padding: 0 14px 16px;
   }
+  @media (max-width: 879px) and (min-height: 551px), (orientation: portrait) and (max-width: 879px) {
+    .inspector-panel.expanded { grid-area: content; max-height: none; z-index: 8; }
+    .app-shell[data-view=map][data-layer=official]:has(.expanded) #mapView { visibility: hidden; }
+    .app-shell:has(#focusHud:not([hidden]))[data-layer=official] .seg-group { display: none; }
+    .map-stage:has(#btnDenoise:not(.hidden)) .map-controls { position: relative; bottom: auto; right: auto; background: var(--surface); justify-content: center; padding: 4px 0; }
+    .map-stage:has(#btnDenoise:not(.hidden)) #mapSvg { height: calc(100% - 52px); }
+    .map-stage:has(#btnDenoise:not(.hidden)) .map-caption-pill { display: none; }
+  }
+  .inspector-head { position: sticky; top: 0; z-index: 2; background: var(--surface); padding: 10px 0; }
+  .inspector-nav { width: 100%; }
+  .inspector-nav button { flex: 1; min-height: 44px; }
+  #btnExpand { color: var(--accent); }
+  .inspector-panel .inspector-grid.with-gif { grid-template-columns: minmax(0,1fr); }
+  .inspector-warn { order: -1; }
+  .inspector-title .zr-tag { display: inline-block; }
+  .app-shell:has(#focusHud:not([hidden]))[data-layer=official] .legend-inline { display: none; }
   .inspector-head {
     display: flex;
     flex-wrap: wrap;
@@ -650,39 +701,21 @@
     font-weight: 700;
     color: var(--ink);
   }
-  .filter-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+  #listView { grid-area: content; overflow: auto; overscroll-behavior: contain; background: var(--bg); }
+  #listView > * { width: min(100%, 880px); margin: 0 auto; padding-inline: clamp(12px, 3vw, 24px); }
+  #listView .dir-head {
+    position: sticky; top: 0; z-index: 2; background: var(--bg); padding-block: 10px;
+    flex-wrap: nowrap;
   }
-  .chip-btn {
-    min-height: 36px;
-    padding: 6px 13px;
-    border-radius: var(--radius-pill);
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--ink-2);
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease);
-  }
-  .chip-btn:hover { background: var(--surface-2); color: var(--ink); }
-  .chip-btn.active {
-    background: var(--accent);
-    color: var(--accent-ink);
-    border-color: var(--accent);
-  }
-
-  .zone-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-  @media (max-width: 640px) {
-    .zone-list { grid-template-columns: 1fr; }
-  }
+  #category { min-height: 44px; font-size: 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 0 8px; }
+  #cards { padding-bottom: 24px; }
+  #cards h3 { padding: 14px 0 8px; font-size: 16px; }
+  #cards h3:first-child { padding-top: 2px; }
+  #cards h3 small { margin-left: 10px; font-size: 13px; font-weight: 500; color: var(--ink-2); }
+  #cards .zone-row { width: 100%; border-width: 0 0 1px; border-radius: 0; }
+  #cards .zone-row.selected { box-shadow: none; background: var(--accent-soft); }
+  #cards .zone-row[data-cat=ban] .zr-name { color: var(--ban-fg); }
+  .zr-summary { padding-left: 32px; }
   .zone-row {
     display: flex;
     flex-direction: column;
@@ -803,26 +836,67 @@
     color: var(--ink);
   }
 
-  @media (max-width: 520px) {
-    .header-controls { width: 100%; }
-    .seg-group { flex: 1; }
-    .seg-btn { flex: 1; justify-content: center; padding: 6px 6px; font-size: 12.5px; }
-    .toolbar-left {
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
+  @media (min-width: 880px), (orientation: landscape) and (max-height: 550px) {
+    .app-shell {
+      grid-template-columns: minmax(0,1fr) auto;
+      grid-template-rows: auto auto auto minmax(0,1fr) auto;
+      grid-template-areas: "header header" "regions regions" "tele tele" "content detail" "dock dock";
     }
-    .toolbar-left .ui-btn { width: 100%; }
-    .map-caption-pill {
-      max-width: 66%;
-      padding: 5px 9px;
-      font-size: 12px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    #focusHud { width: clamp(310px, 32vw, 440px); border: 0; border-left: 1px solid var(--border); max-height: none; }
+    #btnExpand { display: none; }
+    #listView { grid-column: 1/-1; }
   }
+  @media (max-width: 600px) {
+    .dock button { flex-direction: column; gap: 2px; font-size: 12px; }
+    .dock { padding-inline: 6px; }
+    .brand-title { font-size: 14px; }
+    .status-line, .legend-inline { font-size: 11.5px; }
+    .leg-item { gap: 4px; }
+    .leg-swatch { width: 8px; height: 8px; }
+    .map-caption-pill { display: none; }
+    .osm-info-pill { max-width: calc(100% - 118px); font-size: 12px; }
+    .osm-legend { font-size: 11px; gap: 1px; padding: 6px; }
+    .osm-attr { font-size: 10px; }
+    .inspector-head { gap: 6px; }
+    .inspector-title { font-size: 15px; }
+    .zone-row { padding: 12px 8px; }
+    .zr-tag { font-size: 11.5px; padding-inline: 5px; }
+    .zr-summary { font-size: 13px; }
+    #btnInstallHelp span { display: none; }
+    .seg-btn { padding-inline: 8px; }
+  }
+  @media (max-width: 360px) {
+    .regions button { font-size: 13px; }
+    .brand-icon, .inspector-title .zr-tag { display: none; }
+    .map-controls { gap: 4px; right: 5px; }
+    .map-btn { padding-inline: 7px; }
+    .legend-inline { gap: 5px; font-size: 11px; }
+  }
+  @media (orientation: landscape) and (max-height: 550px) {
+    .app-header { grid-area: regions; justify-self: end; padding: 0; z-index: 2; }
+    .brand-cluster, #btnInstallHelp span { display: none; }
+    .regions { padding-right: 100px; }
+    .app-shell { grid-template-rows: 0 auto auto minmax(0,1fr) auto; }
+    .dock button { min-height: 44px; flex-direction: row; }
+    .dock { padding-block: 0; }
+    .map-caption-pill, .legend-inline { display: none; }
+    .canvas .seg-group { top: 4px; left: 4px; }
+    .seg-btn { padding-inline: 6px; }
+    .osm-info-pill { top: 55px; max-width: 40%; }
+    .osm-legend { font-size: 10px; gap: 0; }
+    .inspector-head { position: static; }
+  }
+  @media (max-height: 550px) and (orientation: portrait) {
+    .app-header, .legend-inline, .map-note { display: none; }
+    .inspector-panel:not(.expanded) { max-height: 33dvh; }
+  }
+  @media (max-width: 700px) and (orientation: landscape) and (max-height: 550px) {
+    .app-shell:has(#focusHud:not([hidden]))[data-layer=official] .seg-group { display:none; }
+    .regions button, .dock button { font-size: 12px; }
+    .map-controls { gap: 2px; right: 1px; flex-wrap: wrap; }
+    .map-btn { padding-inline: 5px; }
+  }
+  .install-card { max-height: 90dvh; overflow: auto; }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
@@ -830,7 +904,7 @@
 </style>
 </head>
 <body>
-<div class="app-shell">
+<div class="app-shell" data-view="map" data-layer="official">
   <!-- Single Unified Alpine Header -->
   <header class="app-header">
     <div class="brand-cluster">
@@ -842,16 +916,6 @@
     </div>
 
     <div class="header-controls">
-      <div class="seg-group" role="tablist" aria-label="地图视图切换">
-        <button class="seg-btn active" id="tabOfficial" role="tab" aria-selected="true">
-          <svg class="ui-ico" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21 3 6"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
-          <span>官方雪道图</span>
-        </button>
-        <button class="seg-btn" id="tabOsm" role="tab" aria-selected="false">
-          <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-          <span>离线GPS矢量</span>
-        </button>
-      </div>
       <button class="ui-btn icon-only" id="btnTheme" title="切换雪地日光 / 高山夜览主题" aria-label="切换日夜主题">
         <svg class="ui-ico" id="icoTheme" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </button>
@@ -862,13 +926,15 @@
     </div>
   </header>
 
-  <!-- Compact Field Action Bar (GPS + Simulator + Track + Legend) -->
-  <div class="field-toolbar">
+  <nav class="regions" aria-label="雪场分区">
+    <button data-region="all" aria-pressed="true">全山</button>
+    <button data-region="west" aria-pressed="false">西区</button>
+    <button data-region="east" aria-pressed="false">东区</button>
+    <button data-region="valley" aria-pressed="false">凌云谷</button>
+    <button data-region="risk" aria-pressed="false">雪崩禁区</button>
+  </nav>
+  <div class="field-toolbar" id="toolPanel" hidden>
     <div class="toolbar-left">
-      <button class="ui-btn" id="btnGps" title="调用手机GPS/北斗卫星离线定位（无需蜂窝网络）">
-        <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/></svg>
-        <span>离线定位</span>
-      </button>
       <button class="ui-btn" id="btnSim" title="模拟从云霄峰经净泉谷滑回6索下站">
         <svg class="ui-ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
         <span>模拟滑行</span>
@@ -886,12 +952,6 @@
         <span>防息屏</span>
       </button>
     </div>
-    <div class="toolbar-right legend-inline">
-      <span class="leg-item"><span class="leg-swatch" style="background:#10b981;"></span>单板首选</span>
-      <span class="leg-item"><span class="leg-swatch" style="background:#3b82f6;"></span>西区小众</span>
-      <span class="leg-item"><span class="leg-swatch" style="background:#f59e0b;"></span>强控三件套</span>
-      <span class="leg-item"><span class="leg-swatch" style="background:#ef4444;"></span>雪崩禁区</span>
-    </div>
   </div>
 
   <!-- Live Telemetry Strip -->
@@ -904,6 +964,18 @@
     <span class="tele-cell"><span class="tele-k">边界</span><span class="tele-v" id="teleBound">--</span></span>
   </div>
 
+  <main id="mapView" aria-label="地图">
+    <div class="canvas">
+      <div class="seg-group" role="tablist" aria-label="地图视图切换">
+        <button class="seg-btn active" id="tabOfficial" role="tab" aria-selected="true">
+          <svg class="ui-ico" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21 3 6"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+          <span>官方雪道图</span>
+        </button>
+        <button class="seg-btn" id="tabOsm" role="tab" aria-selected="false">
+          <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          <span>GPS 矢量图</span>
+        </button>
+      </div>
   <!-- View 1: Official Trail Map + Spotlight Denoise + Animated Routes -->
   <div class="map-stage" id="mapStage">
     <svg class="official-overlay" id="mapSvg" viewBox="0 0 1400 1172" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="禾木吉克普林官方雪道图精确标注版">
@@ -1318,12 +1390,11 @@
     <div class="map-caption-pill" id="zoomHint">点选彩色区域放大看线路与动图</div>
     <div class="map-controls">
       <button class="map-btn hidden primary" id="btnDenoise" title="切换周边无关文字与图标降噪">降噪：开</button>
-      <button class="map-btn hidden" id="btnReset" title="返回全景 (Esc)">返回全景</button>
+      <button class="map-btn hidden" id="btnReset" title="返回全景 (Esc)">全景</button>
       <button class="map-btn" id="btnZoomIn" aria-label="放大地图">+</button>
       <button class="map-btn" id="btnZoomOut" aria-label="缩小地图">−</button>
     </div>
   </div>
-
   <!-- View 2: Pure Offline OpenStreetMap Vector GPS Map -->
   <div class="osm-stage" id="osmStage">
     <svg class="osm-svg" id="osmSvg" viewBox="0 0 1000 780" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OpenStreetMap 离线GPS矢量雪道图">
@@ -1362,17 +1433,27 @@
       <button class="map-btn" id="btnOsmOut" aria-label="缩小矢量图">−</button>
     </div>
   </div>
-
+    </div>
+    <div id="mapKey" role="group" aria-label="按编号查看点位"></div>
+    <div class="toolbar-right legend-inline">
+      <span class="leg-item"><span class="leg-swatch" style="background:#10b981;"></span>单板首选</span>
+      <span class="leg-item"><span class="leg-swatch" style="background:#3b82f6;"></span>西区小众</span>
+      <span class="leg-item"><span class="leg-swatch" style="background:#f59e0b;"></span>强控三件套</span>
+      <span class="leg-item"><span class="leg-swatch" style="background:#ef4444;"></span>雪崩禁区</span>
+    </div>
+    <span class="map-note">2022–23 导视图 · 开放范围以现场公告为准</span>
+  </main>
   <!-- Progressive-Disclosure Focus Inspector -->
-  <section class="inspector-panel" id="focusHud" aria-label="区域详情">
+  <section hidden class="inspector-panel" id="focusHud" aria-label="区域详情">
     <div class="inspector-head">
       <div class="inspector-title-wrap">
         <h2 class="inspector-title" id="hudTitle">选择雪道图区域以查看路线、避坑与实景动图</h2>
       </div>
       <div class="inspector-nav">
-        <button class="ui-btn" id="btnPrev">上一区</button>
-        <button class="ui-btn" id="btnNext">下一区</button>
-        <button class="ui-btn" id="btnHudReset" style="display:none;">返回全景</button>
+        <button class="ui-btn" id="btnPrev">上一个</button>
+        <button class="ui-btn" id="btnNext">下一个</button>
+        <button class="ui-btn" id="btnExpand" aria-expanded="false" aria-controls="hudMainGrid">展开</button>
+        <button class="ui-btn" id="btnHudReset">关闭</button>
       </div>
     </div>
 
@@ -1410,18 +1491,18 @@
   </section>
 
   <!-- Scannable Route Directory -->
-  <div class="dir-head">
-    <h2 class="dir-title">全山粉雪区与雪崩红线索引</h2>
-    <div class="filter-pills" id="filters" role="group" aria-label="区域分类筛选">
-      <button class="chip-btn active" data-filter="all">全部 (12)</button>
-      <button class="chip-btn" data-filter="top">单板首选</button>
-      <button class="chip-btn" data-filter="niche">西区小众</button>
-      <button class="chip-btn" data-filter="ctrl">强控三件套</button>
-      <button class="chip-btn" data-filter="ban">雪崩禁区</button>
+  <section id="listView" aria-label="分区列表" hidden>
+    <div class="dir-head">
+      <h2 class="dir-title" id="listTitle"></h2>
+      <select id="category" aria-label="按类型筛选">
+        <option value="all">全部类型</option>
+        <option value="top">单板首选</option>
+        <option value="niche">西区小众</option>
+        <option value="ctrl">强控三件套</option>
+        <option value="ban">雪崩禁区</option>
+      </select>
     </div>
-  </div>
-
-  <div class="zone-list" id="cards">
+    <div id="cards">
     <button class="zone-row" data-zone="z1" data-cat="top">
       <div class="zr-top">
         <span class="zr-name"><span class="zone-badge badge-top">1</span>净泉谷大白坡 &amp; 滴水泉道</span>
@@ -1517,7 +1598,26 @@
       </div>
       <span class="zr-summary">高海拔风吹雪板雪崩暴露区，未开放期间严禁切入。</span>
     </button>
-  </div>
+    </div>
+  </section>
+  <nav class="dock" aria-label="主功能">
+    <button id="showMap" aria-pressed="true" aria-controls="mapView">
+          <svg class="ui-ico" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21 3 6"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+      地图
+    </button>
+    <button id="showList" aria-pressed="false" aria-controls="listView">
+      <svg class="ui-ico" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg>
+      列表
+    </button>
+      <button class="ui-btn" id="btnGps" title="调用手机GPS/北斗卫星离线定位（无需蜂窝网络）">
+        <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/></svg>
+        <span>离线定位</span>
+      </button>
+    <button id="tools" aria-controls="toolPanel" aria-expanded="false">
+      <svg class="ui-ico" viewBox="0 0 24 24"><path d="M4 7h5m4 0h7M4 17h10m4 0h2"/><circle cx="11" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg>
+      工具
+    </button>
+  </nav>
 </div>
 
 <!-- Lightbox (No empty img src in initial DOM) -->
@@ -1726,7 +1826,12 @@
     }
   };
 
-  const ORDER = ['z1','z2','z3','z4','z5','z6','z7','z8','z9','zA','zB','zC'];
+  // Browsing groups only. They don't define patrol boundaries or indicate opening status.
+  const regions = {
+    west: { title: '西区', ids: ['z3','z4','z5','z6','zC'], vb: {x: 48, y: 304, w: 1036} },
+    east: { title: '东区', ids: ['z1','z2','z7','zB'], vb: {x: 285, y: 32, w: 1060} },
+    valley: { title: '凌云谷', ids: ['z9','z8','zA'], vb: {x: 620, y: 232, w: 780} }
+  };
   const svg = document.getElementById('mapSvg');
   const stage = document.getElementById('mapStage');
   const orient = document.getElementById('orientBanners');
@@ -1755,14 +1860,84 @@
 
   const items = document.querySelectorAll('.ov-item');
   const badges = document.querySelectorAll('.ov-badge');
+  // Keep the existing route numbers legible when the full guide is scaled down.
+  const pinAnchors = {
+    z1:[710,184], z2:[844,732], z3:[650,852], z4:[455,723], z5:[252,786],
+    z6:[395,1000], z7:[925,123], z8:[989,548], z9:[1194,456],
+    zA:[1014,340], zB:[703,479], zC:[474,415]
+  };
+  const pinColors = {top:'#03654d', niche:'#174fb0', ctrl:'#934400', ban:'#af1826'};
+  badges.forEach(b => {
+    const z = ZONES[b.dataset.zone];
+    const [x,y] = pinAnchors[b.dataset.zone];
+    b.insertAdjacentHTML('beforeend', `<g class="pin" transform="translate(${x} ${y})">
+      <circle r="54" fill="transparent"/><circle r="42" fill="${pinColors[z.cat]}" stroke="white" stroke-width="6"/>
+      <text fill="white" y="17" text-anchor="middle" font-size="50" font-weight="800">${z.num}</text></g>`);
+  });
   const routes = document.querySelectorAll('.route-layer');
   const cards = document.querySelectorAll('.zone-row');
-  const fbtns = document.querySelectorAll('.chip-btn');
+  const shell = document.querySelector('.app-shell');
+  const regionButtons = document.querySelectorAll('[data-region]');
+  const listView = document.getElementById('listView');
+  const mapView = document.getElementById('mapView');
+  const showMap = document.getElementById('showMap');
+  const showList = document.getElementById('showList');
+  const category = document.getElementById('category');
+  const panel = document.getElementById('toolPanel');
+  const tools = document.getElementById('tools');
+  const expand = document.getElementById('btnExpand');
+  let region = 'all';
+  const directory = document.getElementById('cards');
+  for (const group of Object.values(regions)) {
+    group.heading = document.createElement('h3');
+    directory.append(group.heading);
+    for (const id of group.ids) directory.append(directory.querySelector('[data-zone="' + id + '"]'));
+  }
+  const keyNames = ['净泉谷','将军山道','野卡峡','玫瑰谷','柳兰谷','金莲花谷','云霄峰','彩虹谷','凌云谷','白杨崩沟','可可左坡','青格里'];
+  Object.entries(ZONES).forEach(([id, z], i) => {
+    const button = document.createElement('button');
+    button.innerHTML = '<span class="zone-badge ' + z.badgeCls + '">' + z.num + '</span>' + keyNames[i];
+    button.onclick = () => focusZone(id);
+    document.getElementById('mapKey').append(button);
+  });
+  new ResizeObserver(([entry]) => {
+    const {width, height} = entry.contentRect;
+    mapView.classList.toggle('tall', height - width / ASPECT > 260 && width >= 340);
+    mapView.classList.toggle('wide', width - height * ASPECT > 520 && height > 415);
+  }).observe(mapView);
+  function setView(view) {
+    const isMap = view === 'map';
+    shell.dataset.view = view;
+    mapView.hidden = !isMap;
+    listView.hidden = isMap;
+    showMap.setAttribute('aria-pressed', isMap);
+    showList.setAttribute('aria-pressed', !isMap);
+    if (!isMap && activeZone) {
+      directory.querySelector('.selected')?.scrollIntoView({block:'nearest'});
+    }
+  }
+  function setTools(open) {
+    panel.hidden = !open;
+    tools.setAttribute('aria-expanded', open);
+  }
+  function setExpanded(on) {
+    hud.classList.toggle('expanded', on);
+    expand.setAttribute('aria-expanded', on);
+    expand.textContent = on ? '收起' : '展开';
+    hud.scrollTop = 0;
+  }
+  showMap.onclick = () => { setView('map'); if (hud.classList.contains('expanded')) setExpanded(false); };
+  showList.onclick = () => setView('list');
+  expand.onclick = () => setExpanded(!hud.classList.contains('expanded'));
+  tools.onclick = () => setTools(panel.hidden);
+  document.addEventListener('click', e => {
+    if (!tools.contains(e.target)) setTools(false);
+  });
 
   let curVB = { ...FULL_VB };
   let animFrame = null;
   let activeZone = null;
-  let activeFilter = 'all';
+  let filteredIds = [];
   let denoiseOn = true;
 
   function updateSpotlight(zid) {
@@ -1800,17 +1975,26 @@
     svg.setAttribute('viewBox', `${curVB.x.toFixed(1)} ${curVB.y.toFixed(1)} ${curVB.w.toFixed(1)} ${curVB.h.toFixed(1)}`);
     const isZoomed = curVB.w < FULL_VB.w - 20;
     stage.classList.toggle('zoomed', isZoomed);
-    btnReset.classList.toggle('hidden', !isZoomed);
+    btnReset.classList.toggle('hidden', !isZoomed && !activeZone && region === 'all' && category.value === 'all');
+    stage.classList.toggle('overview', btnReset.classList.contains('hidden'));
     btnDenoise.classList.toggle('hidden', !activeZone);
     orient.style.opacity = (isZoomed || activeZone) ? '0' : '1';
     const scaleStr = (FULL_VB.w / curVB.w).toFixed(1) + '×';
-    zoomHint.textContent = isZoomed
-      ? `放大 ${scaleStr} · 拖拽平移 · 点空白/Esc返回`
-      : '点选任意区域放大查看推荐线路与实景动图';
+    zoomHint.textContent = isZoomed ? scaleStr + ' · 拖动平移' : '点选区域查看线路与实景';
+    const scale = Math.min(svg.clientWidth / curVB.w, svg.clientHeight / curVB.h);
+    svg.classList.toggle('compact', scale < 0.65);
+    if (scale && scale < 0.65 && !activeZone) {
+      const k = Math.min(1.55, .32 / scale);
+      badges.forEach(b => {
+        const [x,y] = pinAnchors[b.dataset.zone];
+        b.querySelector('.pin').setAttribute('transform', 'translate(' + x + ' ' + y + ') scale(' + k + ')');
+      });
+    }
   }
 
   function animateVB(target, duration = 320) {
     if (animFrame) cancelAnimationFrame(animFrame);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || mapView.hidden) return applyVB(target);
     const start = { ...curVB };
     const end = clampVB(target);
     const t0 = performance.now();
@@ -1830,24 +2014,18 @@
   }
 
   function renderHud(zid) {
+    hud.hidden = !zid;
     hud.className = 'inspector-panel';
+    setExpanded(false);
     if (!zid) {
-      hudTitle.textContent = '选择雪道图区域以查看路线、避坑与实景动图';
-      hudMeta.textContent = '底图基于 2022–2023 官方导视图（左西右东）精确沿雪道描边 · 放大后自动开启周边降噪';
-      hudBody.textContent = '点击上方地图中的任意彩色区域，或从下方列表选定片区，即可平滑聚焦、展示该区实景动图与滑行要点；放大后支持双指捏合与单指拖拽。';
-      hudWarn.style.display = 'none';
-      hudLinks.style.display = 'none';
-      hudRouteLeg.style.display = 'none';
-      btnHudReset.style.display = 'none';
-      hudMainGrid.classList.remove('with-gif');
-      hudGifBox.classList.remove('visible');
       hudGifs.forEach(g => g.classList.remove('active'));
       return;
     }
+    document.getElementById('btnPrev').hidden = document.getElementById('btnNext').hidden = filteredIds.length < 2;
     const z = ZONES[zid];
     hud.classList.add('cat-' + z.cat);
     hudTitle.innerHTML = `<span class="zone-badge ${z.badgeCls}">${z.num}</span> ${z.title} <span class="zr-tag ${z.badgeCls}">${z.tag}</span>`;
-    hudRouteLeg.style.display = 'flex';
+    hudRouteLeg.style.display = z.cat === 'ban' ? 'none' : 'flex';
     hudMeta.textContent = z.meta;
     hudBody.textContent = z.body;
     hudWarn.textContent = z.warn;
@@ -1861,14 +2039,16 @@
     hudGifMeta.textContent = z.gifCap;
   }
 
-  function focusZone(zid, scrollMap = false) {
-    activeZone = zid;
+  function focusZone(zid) {
     const z = ZONES[zid];
     if (!z) return resetView();
-    if (currentMode !== 'official') setMode('official');
+    if (!filteredIds.includes(zid)) filterZones('all');
+    activeZone = zid;
+    setView('map');
+    setMode('official');
     items.forEach(el => {
       const match = el.dataset.zone === zid;
-      el.style.opacity = match ? '1' : '0';
+      el.style.opacity = match || el.dataset.cat === 'ban' ? '1' : '0';
       el.style.pointerEvents = match ? 'auto' : 'none';
       el.classList.toggle('focused', match);
     });
@@ -1876,13 +2056,11 @@
     routes.forEach(r => r.classList.toggle('visible', r.dataset.route === zid));
     cards.forEach(c => {
       c.classList.toggle('selected', c.dataset.zone === zid);
-      if (activeFilter !== 'all' && c.dataset.cat !== activeFilter && c.dataset.zone === zid) applyFilter('all', false);
     });
     updateSpotlight(zid);
     btnDenoise.classList.remove('hidden');
     renderHud(zid);
     animateVB(z.vb);
-    if (scrollMap) stage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
   function resetView() {
@@ -1891,44 +2069,47 @@
     btnDenoise.classList.add('hidden');
     items.forEach(el => {
       el.classList.remove('focused');
-      const vis = (activeFilter === 'all' || el.dataset.cat === activeFilter);
-      el.style.opacity = vis ? '1' : '0.12';
-      el.style.pointerEvents = 'auto';
+      const vis = filteredIds.includes(el.dataset.zone) || el.dataset.cat === 'ban';
+      el.style.opacity = vis ? '1' : '0.08';
+      el.style.pointerEvents = vis ? 'auto' : 'none';
     });
     badges.forEach(b => {
-      const vis = (activeFilter === 'all' || b.dataset.cat === activeFilter);
-      b.style.opacity = vis ? '1' : '0.12';
+      const vis = filteredIds.includes(b.dataset.zone) || b.dataset.cat === 'ban';
+      b.style.opacity = vis ? '1' : '0';
       b.style.pointerEvents = vis ? 'auto' : 'none';
     });
     routes.forEach(r => r.classList.remove('visible'));
     cards.forEach(c => c.classList.remove('selected'));
     renderHud(null);
-    animateVB(FULL_VB);
+    animateVB(regions[region]?.vb || FULL_VB);
   }
 
-  function applyFilter(f, doReset = true) {
-    activeFilter = f;
-    fbtns.forEach(b => b.classList.toggle('active', b.dataset.filter === f));
-    cards.forEach(c => c.classList.toggle('hidden', f !== 'all' && c.dataset.cat !== f));
-    if (doReset) {
-      activeZone = null;
-      updateSpotlight(null);
-      btnDenoise.classList.add('hidden');
-      cards.forEach(c => c.classList.remove('selected'));
-      routes.forEach(r => r.classList.remove('visible'));
-      renderHud(null);
-      animateVB(FULL_VB);
+  function filterZones(key, type = 'all') {
+    region = key;
+    regionButtons.forEach(b => b.setAttribute('aria-pressed', b.dataset.region === key));
+    const groups = Object.values(regions);
+    const scope = regions[key]?.ids || groups.flatMap(g => g.ids).filter(id => key !== 'risk' || ZONES[id].cat === 'ban');
+    for (const opt of category.options) {
+      opt.disabled = opt.value !== 'all' && !scope.some(id => ZONES[id].cat === opt.value);
     }
-    items.forEach(el => {
-      el.classList.remove('focused');
-      el.style.opacity = (f === 'all' || el.dataset.cat === f) ? '1' : '0.12';
-      el.style.pointerEvents = 'auto';
-    });
-    badges.forEach(b => {
-      const vis = !activeZone && (f === 'all' || b.dataset.cat === f);
-      b.style.opacity = activeZone ? '0' : (vis ? '1' : '0.12');
-      b.style.pointerEvents = vis ? 'auto' : 'none';
-    });
+    category.value = type;
+    category.hidden = key === 'risk';
+    filteredIds = scope.filter(id => type === 'all' || ZONES[id].cat === type);
+    for (const group of groups) {
+      const ids = group.ids.filter(id => filteredIds.includes(id));
+      group.heading.hidden = !ids.length;
+      const risks = ids.filter(id => ZONES[id].cat === 'ban').length;
+      const counts = [ids.length > risks && (ids.length - risks) + ' 个点位', risks && risks + ' 处禁区'].filter(Boolean);
+      group.heading.innerHTML = group.title + '<small>' + counts.join(' · ') + '</small>';
+    }
+    document.getElementById('listTitle').textContent = (key === 'risk' ? '雪崩禁区' : '分区索引') + ' · ' + filteredIds.length;
+    cards.forEach(c => c.hidden = !filteredIds.includes(c.dataset.zone));
+    listView.scrollTop = 0;
+    resetView();
+  }
+  function stepZone(delta) {
+    const index = filteredIds.indexOf(activeZone);
+    focusZone(filteredIds[(index + delta + filteredIds.length) % filteredIds.length]);
   }
 
   function zoomBy(factor) {
@@ -1943,19 +2124,22 @@
       e.stopPropagation();
       const zid = el.dataset.zone;
       if (activeZone === zid) resetView();
-      else focusZone(zid, false);
+      else focusZone(zid);
     });
   });
-  cards.forEach(c => c.addEventListener('click', () => {
-    const zid = c.dataset.zone;
-    if (activeZone === zid) resetView();
-    else focusZone(zid, true);
-  }));
+  cards.forEach(c => c.addEventListener('click', () => focusZone(c.dataset.zone)));
   document.getElementById('mapBg').addEventListener('click', () => {
     if (wasDragging) return;
     if (activeZone || curVB.w < FULL_VB.w - 20) resetView();
   });
-  fbtns.forEach(b => b.addEventListener('click', () => applyFilter(b.dataset.filter, true)));
+  regionButtons.forEach(b => b.onclick = () => {
+    setMode('official');
+    filterZones(b.dataset.region);
+  });
+  category.onchange = () => {
+    setMode('official');
+    filterZones(region, category.value);
+  };
 
   btnDenoise.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -1964,18 +2148,12 @@
     btnDenoise.classList.toggle('primary', denoiseOn);
     updateSpotlight(activeZone);
   });
-  btnReset.addEventListener('click', (e) => { e.stopPropagation(); resetView(); });
+  btnReset.addEventListener('click', () => filterZones('all'));
   btnHudReset.addEventListener('click', resetView);
   document.getElementById('btnZoomIn').addEventListener('click', (e) => { e.stopPropagation(); zoomBy(0.72); });
   document.getElementById('btnZoomOut').addEventListener('click', (e) => { e.stopPropagation(); zoomBy(1.38); });
-  document.getElementById('btnPrev').addEventListener('click', () => {
-    const idx = activeZone ? ORDER.indexOf(activeZone) : 0;
-    focusZone(ORDER[(idx - 1 + ORDER.length) % ORDER.length], false);
-  });
-  document.getElementById('btnNext').addEventListener('click', () => {
-    const idx = activeZone ? ORDER.indexOf(activeZone) : -1;
-    focusZone(ORDER[(idx + 1) % ORDER.length], false);
-  });
+  document.getElementById('btnPrev').onclick = () => stepZone(-1);
+  document.getElementById('btnNext').onclick = () => stepZone(1);
 
   function openLightbox() {
     const activeImg = document.querySelector('.hud-gif.active');
@@ -2001,11 +2179,13 @@
     if (e.key === 'Escape') {
       if (gifLightbox.classList.contains('open')) closeLightbox();
       else if (installModal.classList.contains('open')) installModal.classList.remove('open');
-      else resetView();
-    } else if (e.key === 'ArrowRight' && activeZone) {
-      focusZone(ORDER[(ORDER.indexOf(activeZone) + 1) % ORDER.length], false);
-    } else if (e.key === 'ArrowLeft' && activeZone) {
-      focusZone(ORDER[(ORDER.indexOf(activeZone) - 1 + ORDER.length) % ORDER.length], false);
+      else if (!panel.hidden) setTools(false);
+      else if (!listView.hidden) setView('map');
+      else if (activeZone) resetView();
+      else filterZones('all');
+    } else if (activeZone && !mapView.hidden && currentMode === 'official' && !document.querySelector('.overlay-modal.open')) {
+      if (e.key === 'ArrowRight') stepZone(1);
+      if (e.key === 'ArrowLeft') stepZone(-1);
     }
   });
 
@@ -2016,15 +2196,17 @@
     if (curVB.w >= FULL_VB.w - 15) return;
     isDown = true; wasDragging = false;
     startPt = { x: e.clientX, y: e.clientY }; startVB = { ...curVB };
-    stage.setPointerCapture(e.pointerId);
   });
   stage.addEventListener('pointermove', (e) => {
     if (!isDown) return;
     const dx = e.clientX - startPt.x, dy = e.clientY - startPt.y;
-    if (Math.hypot(dx, dy) > 4) { wasDragging = true; stage.classList.add('dragging'); }
+    if (!wasDragging && Math.hypot(dx, dy) > 4) {
+      wasDragging = true; stage.classList.add('dragging'); stage.setPointerCapture(e.pointerId);
+    }
     if (!wasDragging) return;
     const rect = svg.getBoundingClientRect();
-    applyVB({ x: startVB.x - dx * (startVB.w / rect.width), y: startVB.y - dy * (startVB.h / rect.height), w: startVB.w, h: startVB.h });
+    const units = Math.max(startVB.w / rect.width, startVB.h / rect.height);
+    applyVB({ ...startVB, x: startVB.x - dx * units, y: startVB.y - dy * units });
   });
   function endDrag(e) {
     if (!isDown) return;
@@ -2238,8 +2420,18 @@
   });
 
   let osmDown = false, osmStart = null, osmStartVB = null;
-  osmSvg.addEventListener('pointerdown', e => { osmDown = true; osmStart = { x: e.clientX, y: e.clientY }; osmStartVB = { ...osmVB }; osmSvg.classList.add('dragging'); osmSvg.setPointerCapture(e.pointerId); });
-  osmSvg.addEventListener('pointermove', e => { if (!osmDown) return; const r = osmSvg.getBoundingClientRect(); applyOsmVB({ x: osmStartVB.x - (e.clientX - osmStart.x)*(osmStartVB.w/r.width), y: osmStartVB.y - (e.clientY - osmStart.y)*(osmStartVB.h/r.height), w: osmStartVB.w, h: osmStartVB.h }); });
+  osmSvg.addEventListener('pointerdown', e => {
+    osmDown = true; osmStart = { x: e.clientX, y: e.clientY }; osmStartVB = { ...osmVB };
+  });
+  osmSvg.addEventListener('pointermove', e => {
+    if (!osmDown) return;
+    const dx = e.clientX - osmStart.x, dy = e.clientY - osmStart.y;
+    if (Math.hypot(dx, dy) < 4) return;
+    osmSvg.classList.add('dragging');
+    osmSvg.setPointerCapture(e.pointerId);
+    const units = Math.max(osmStartVB.w / osmSvg.clientWidth, osmStartVB.h / osmSvg.clientHeight);
+    applyOsmVB({ ...osmStartVB, x: osmStartVB.x - dx * units, y: osmStartVB.y - dy * units });
+  });
   function endOsmDrag(e) { if (!osmDown) return; osmDown = false; osmSvg.classList.remove('dragging'); try { osmSvg.releasePointerCapture(e.pointerId); } catch(_) {} }
   osmSvg.addEventListener('pointerup', endOsmDrag);
   osmSvg.addEventListener('pointercancel', endOsmDrag);
@@ -2247,6 +2439,7 @@
   let currentMode = 'official';
   function setMode(m) {
     currentMode = m;
+    shell.dataset.layer = m;
     tabOfficial.classList.toggle('active', m === 'official');
     tabOfficial.setAttribute('aria-selected', String(m === 'official'));
     tabOsm.classList.toggle('active', m === 'osm');
@@ -2256,6 +2449,8 @@
   }
   tabOfficial.addEventListener('click', () => setMode('official'));
   tabOsm.addEventListener('click', () => setMode('osm'));
+  filterZones('all');
+  new ResizeObserver(() => { if (svg.clientWidth) applyVB(curVB); }).observe(svg);
 
   let watchId = null, simTimer = null, isRecording = false, lastPos = null;
   const TRACK_KEY = 'jikepulin_offline_track_v1';
@@ -2323,6 +2518,7 @@
       btnGps.classList.remove('is-active'); btnGps.querySelector('span').textContent = '离线定位';
       teleStatus.textContent = '已停止定位'; return;
     }
+    setView('map');
     if (simTimer) stopSim();
     if (!navigator.geolocation) { teleBar.classList.add('active'); teleStatus.textContent = '浏览器不支持地理定位'; return; }
     btnGps.classList.add('is-active'); btnGps.querySelector('span').textContent = '定位中…';
@@ -2351,6 +2547,7 @@
   btnSim.addEventListener('click', () => {
     if (simTimer) { stopSim(); return; }
     if (watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; btnGps.classList.remove('is-active'); btnGps.querySelector('span').textContent = '离线定位'; }
+    setView('map');
     setMode('osm'); btnSim.classList.add('is-active'); btnSim.querySelector('span').textContent = '停止模拟'; simIdx = 0;
     const tick = () => { const pt = SIM_ROUTE[simIdx % SIM_ROUTE.length]; updatePosition(pt[0], pt[1], pt[2], pt[3], 8, '模拟滑行(净泉谷→6索)'); simIdx++; };
     tick(); simTimer = setInterval(tick, 900);
