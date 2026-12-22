@@ -1,8 +1,12 @@
-const CACHE_NAME = 'hemu-jikepulin-pwa-v3';
+const CACHE_NAME = 'hemu-jikepulin-pwa-v4';
 const PRECACHE_URLS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
+  "./terrain3d.js",
+  "./terrain-dem.png",
+  "./terrain-sat.jpg",
+  "./terrain-meta.json",
   "./official-map.jpg",
   "./osm.geojson",
   "./icon-180.png",
@@ -55,7 +59,7 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    Promise.all(['hemu-jikepulin-pwa-v1', 'hemu-jikepulin-pwa-v2'].map(key => caches.delete(key)))
+    Promise.all(['hemu-jikepulin-pwa-v1', 'hemu-jikepulin-pwa-v2', 'hemu-jikepulin-pwa-v3'].map(key => caches.delete(key)))
       .then(() => self.clients.claim())
   );
 });

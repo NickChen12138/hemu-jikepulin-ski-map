@@ -135,8 +135,7 @@
   .canvas .seg-group { position: absolute; left: 10px; top: 10px; z-index: 7; box-shadow: var(--shadow-sm); }
   .canvas .seg-btn { min-height: 40px; }
   .map-note { font-size: 12px; text-align: center; padding: 5px; color: var(--ink-2); }
-  .app-shell[data-layer=osm] :is(.legend-inline,.map-note,#focusHud) { display: none; }
-  .app-shell[data-layer=osm][data-view=map] .regions button[aria-pressed=true] { box-shadow: none; color: var(--ink-2); }
+  .app-shell[data-layer=osm] :is(.legend-inline,.map-note) { display: none; }
   #mapKey { display: none; }
   #mapKey button {
     display: flex; align-items: center; gap: 6px; min-height: 44px; background: none;
@@ -455,50 +454,300 @@
   .osm-info-pill {
     position: absolute;
     left: 10px;
-    top: 68px;
-    background: oklch(0.16 0.02 252 / 0.90);
+    bottom: 62px;
+    background: oklch(0.14 0.022 252 / 0.88);
     color: oklch(0.96 0.006 240);
-    padding: 7px 12px;
+    padding: 6px 11px;
     border-radius: var(--radius-md);
     font-size: 13px;
     font-weight: 600;
-    border: 1px solid oklch(0.75 0.02 245 / 0.28);
-    max-width: 68%;
+    border: 1px solid oklch(0.78 0.02 245 / 0.28);
+    max-width: min(520px, calc(100% - 20px));
+    backdrop-filter: blur(8px);
     pointer-events: none;
-    z-index: 5;
+    z-index: 6;
   }
-  .osm-legend {
+  .gl3d-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+    touch-action: none;
+  }
+  .gl3d-canvas:active { cursor: grabbing; }
+  .gl3d-labels {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 4;
+  }
+  .gl3d-landmark {
+    position: absolute;
+    top: 0; left: 0;
+    padding: 3px 8px;
+    border-radius: 7px;
+    background: oklch(0.14 0.02 252 / 0.84);
+    color: oklch(0.96 0.008 240);
+    border: 1px solid oklch(0.72 0.06 235 / 0.45);
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 2px 8px oklch(0.05 0.01 250 / 0.45);
+  }
+  .gl3d-landmark.is-peak {
+    border-color: oklch(0.84 0.14 82 / 0.72);
+    color: oklch(0.97 0.04 90);
+  }
+  .gl3d-lift-tag {
+    position: absolute;
+    top: 0; left: 0;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: oklch(0.28 0.08 75 / 0.90);
+    color: oklch(0.97 0.03 90);
+    border: 1px solid oklch(0.82 0.14 82 / 0.75);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .gl3d-zone-pin {
+    position: absolute;
+    top: 0; left: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px 3px 4px;
+    border-radius: 999px;
+    border: 1.5px solid oklch(0.92 0.02 240 / 0.7);
+    background: oklch(0.16 0.03 252 / 0.90);
+    color: oklch(0.98 0.005 240);
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    pointer-events: auto;
+    cursor: pointer;
+    box-shadow: 0 3px 10px oklch(0.05 0.02 250 / 0.55);
+  }
+  .gl3d-zone-pin .gl3d-pin-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .gl3d-zone-pin.cat-top { border-color: #34d399; }
+  .gl3d-zone-pin.cat-top .gl3d-pin-num { background: #059669; }
+  .gl3d-zone-pin.cat-niche { border-color: #60a5fa; }
+  .gl3d-zone-pin.cat-niche .gl3d-pin-num { background: #2563eb; }
+  .gl3d-zone-pin.cat-ctrl { border-color: #fbbf24; }
+  .gl3d-zone-pin.cat-ctrl .gl3d-pin-num { background: #b45309; }
+  .gl3d-zone-pin.cat-ban { border-color: #f87171; background: oklch(0.24 0.10 24 / 0.92); }
+  .gl3d-zone-pin.cat-ban .gl3d-pin-num { background: #dc2626; }
+
+  .gl3d-gps-pin {
+    position: absolute;
+    top: 0; left: 0;
+    display: none;
+    align-items: center;
+    gap: 5px;
+    pointer-events: none;
+    z-index: 120;
+  }
+  .gl3d-gps-dot {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: #0ea5e9;
+    border: 2.5px solid #ffffff;
+    box-shadow: 0 2px 6px oklch(0.08 0.02 250 / 0.55);
+    position: relative;
+    z-index: 2;
+  }
+  .gl3d-gps-ring {
+    position: absolute;
+    left: 7px; top: 7px;
+    width: 34px; height: 34px;
+    margin: -17px 0 0 -17px;
+    border-radius: 50%;
+    border: 2px solid #38bdf8;
+    animation: gl3dPulse 1.8s ease-out infinite;
+  }
+  .gl3d-gps-tag {
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: oklch(0.14 0.03 250 / 0.90);
+    color: #e0f2fe;
+    border: 1px solid #38bdf8;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  @keyframes gl3dPulse { 0% { transform: scale(0.4); opacity: 0.9; } 100% { transform: scale(1.6); opacity: 0; } }
+
+  /* Top-right 3D/2D Mode Pill & Top-left Compass + Search */
+  .t3d-top-right {
     position: absolute;
     right: 10px;
     top: 10px;
-    background: oklch(0.16 0.02 252 / 0.88);
-    color: oklch(0.92 0.01 240);
-    padding: 8px 10px;
-    border-radius: var(--radius-md);
-    font-size: 12px;
-    border: 1px solid oklch(0.75 0.02 245 / 0.24);
+    z-index: 7;
     display: flex;
-    flex-direction: column;
-    gap: 4px;
-    pointer-events: none;
-    z-index: 4;
+    align-items: center;
+    gap: 6px;
   }
-  .osm-leg-row { display: flex; align-items: center; gap: 6px; }
-  .osm-sw { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
-  .osm-attr {
+  .t3d-mode-pill {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: var(--radius-md);
+    background: oklch(0.14 0.022 252 / 0.88);
+    border: 1px solid oklch(0.85 0.02 240 / 0.26);
+    backdrop-filter: blur(8px);
+    gap: 2px;
+  }
+  .t3d-mode-pill button {
+    min-height: 36px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: oklch(0.82 0.015 240);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .t3d-mode-pill button.active {
+    background: oklch(0.50 0.16 250);
+    color: #ffffff;
+  }
+  .t3d-compass-search {
     position: absolute;
     left: 10px;
-    bottom: 62px;
-    background: oklch(0.16 0.02 252 / 0.84);
-    color: oklch(0.84 0.01 240);
-    padding: 5px 10px;
-    border-radius: 8px;
-    font-size: 12px;
-    z-index: 4;
+    top: 60px;
+    z-index: 7;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: calc(100% - 20px);
   }
-  .osm-attr a { color: oklch(0.78 0.13 230); text-decoration: underline; text-underline-offset: 2px; }
-  .osm-piste { cursor: pointer; transition: stroke-width 150ms var(--ease); }
-  .osm-piste:hover { stroke-width: 5.5 !important; }
+  .t3d-compass {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    border: 1px solid oklch(0.85 0.02 240 / 0.28);
+    background: oklch(0.14 0.022 252 / 0.88);
+    color: #f8fafc;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(8px);
+    flex-shrink: 0;
+    position: relative;
+  }
+  .t3d-compass-n { font-size: 12px; font-weight: 800; line-height: 1; color: #fbbf24; }
+  .t3d-compass-needle {
+    width: 6px; height: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 80ms linear;
+  }
+  .t3d-compass-needle::before {
+    content: '';
+    border-left: 3.5px solid transparent;
+    border-right: 3.5px solid transparent;
+    border-bottom: 8px solid #fbbf24;
+  }
+  .t3d-compass-needle::after {
+    content: '';
+    border-left: 3px solid transparent;
+    border-right: 3px solid transparent;
+    border-top: 6px solid #94a3b8;
+  }
+  .t3d-search-wrap {
+    position: relative;
+    width: min(230px, calc(100vw - 120px));
+  }
+  .t3d-search-input {
+    width: 100%;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: var(--radius-md);
+    border: 1px solid oklch(0.85 0.02 240 / 0.28);
+    background: oklch(0.14 0.022 252 / 0.88);
+    color: #f8fafc;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    backdrop-filter: blur(8px);
+  }
+  .t3d-search-input::placeholder { color: oklch(0.76 0.015 240); }
+  .t3d-search-results {
+    position: absolute;
+    left: 0; right: 0; top: 44px;
+    background: oklch(0.16 0.024 252 / 0.96);
+    border: 1px solid oklch(0.75 0.03 245 / 0.32);
+    border-radius: var(--radius-md);
+    max-height: 220px;
+    overflow: auto;
+    box-shadow: var(--shadow-md);
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+  }
+  .t3d-sr-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px;
+    border: 0;
+    border-bottom: 1px solid oklch(0.35 0.02 250 / 0.5);
+    background: transparent;
+    color: #f8fafc;
+    text-align: left;
+    font-size: 13px;
+  }
+  .t3d-sr-item:last-child { border-bottom: 0; }
+  .t3d-sr-item:hover { background: oklch(0.28 0.06 250 / 0.6); }
+  .t3d-sr-item span { font-size: 12px; color: oklch(0.78 0.015 240); }
+  .t3d-sr-empty { padding: 10px; font-size: 13px; color: oklch(0.78 0.015 240); }
+
+  .t3d-legend-bar {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    border-radius: var(--radius-md);
+    background: oklch(0.14 0.022 252 / 0.84);
+    color: oklch(0.92 0.01 240);
+    border: 1px solid oklch(0.85 0.02 240 / 0.2);
+    font-size: 12px;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .t3d-leg-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 4px; vertical-align: middle; }
+  .osm-controls-3d {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: calc(100% - 20px);
+  }
+  @media (max-width: 680px) {
+    .t3d-legend-bar { display: none; }
+    .osm-info-pill { bottom: 64px; font-size: 12.5px; }
+    .gl3d-zone-pin .gl3d-pin-name { display: none; }
+    .gl3d-zone-pin { padding: 2px; }
+    .t3d-top-right { top: 60px; }
+    .t3d-search-wrap { width: min(176px, calc(100vw - 178px)); }
+  }
 
   /* Zoom-only SVG route overlays */
   .route-layer { opacity: 0; pointer-events: none; transition: opacity 260ms var(--ease); }
@@ -972,8 +1221,8 @@
           <span>官方雪道图</span>
         </button>
         <button class="seg-btn" id="tabOsm" role="tab" aria-selected="false">
-          <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-          <span>GPS 矢量图</span>
+          <svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>
+          <span>3D 立体雪场</span>
         </button>
       </div>
   <!-- View 1: Official Trail Map + Spotlight Denoise + Animated Routes -->
@@ -1395,42 +1644,46 @@
       <button class="map-btn" id="btnZoomOut" aria-label="缩小地图">−</button>
     </div>
   </div>
-  <!-- View 2: Pure Offline OpenStreetMap Vector GPS Map -->
+  <!-- View 2: True-Offline 3D Alpine Terrain + 2D Plan Switch + OSM Trails + Slope Heat + GPS -->
   <div class="osm-stage" id="osmStage">
-    <svg class="osm-svg" id="osmSvg" viewBox="0 0 1000 780" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OpenStreetMap 离线GPS矢量雪道图">
-      <defs>
-        <pattern id="osmGrid" width="80" height="80" patternUnits="userSpaceOnUse">
-          <path d="M 80 0 L 0 0 0 80" fill="none" stroke="#1e293b" stroke-width="1" />
-        </pattern>
-      </defs>
-      <rect x="0" y="0" width="1000" height="780" fill="#0d1526" />
-      <rect x="0" y="0" width="1000" height="780" fill="url(#osmGrid)" />
-      <g id="osmLayerBoundary"></g>
-      <g id="osmLayerPistes"></g>
-      <g id="osmLayerLifts"></g>
-      <g id="osmLayerLabels"></g>
-      <g id="osmLayerTrack"></g>
-      <g id="osmLayerGps" style="display:none; pointer-events:none;">
-        <circle id="osmGpsAcc" cx="0" cy="0" r="16" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.55" />
-        <circle id="osmGpsPulse" cx="0" cy="0" r="8" fill="#38bdf8" class="gps-pulse" />
-        <circle id="osmGpsDot" cx="0" cy="0" r="6" fill="#0ea5e9" stroke="#f8fafc" stroke-width="2.2" />
-      </g>
-    </svg>
-    <div class="osm-info-pill" id="osmInfoPill">离线矢量底图 · 88段雪道 / 11条索道 · 点选雪道查看名称与长度</div>
-    <div class="osm-legend">
-      <div class="osm-leg-row"><span class="osm-sw" style="background:#22c55e;"></span>初级绿道</div>
-      <div class="osm-leg-row"><span class="osm-sw" style="background:#38bdf8;"></span>中级蓝道</div>
-      <div class="osm-leg-row"><span class="osm-sw" style="background:#e2e8f0;"></span>高级黑道</div>
-      <div class="osm-leg-row"><span class="osm-sw" style="background:#f59e0b;"></span>专家/野雪</div>
-      <div class="osm-leg-row"><span class="osm-sw" style="background:#ef4444;"></span>索道/拖牵</div>
-      <div class="osm-leg-row"><span class="osm-sw" style="background:#facc15;"></span>离线轨迹</div>
+    <canvas class="gl3d-canvas" id="gl3dCanvas" aria-label="禾木吉克普林 3D 立体雪场与离线GPS地图"></canvas>
+    <div class="gl3d-labels" id="gl3dLabels"></div>
+
+    <div class="t3d-top-right">
+      <div class="t3d-mode-pill" role="group" aria-label="3D立体与平面视角切换">
+        <button type="button" id="btnMode3d" class="active">立体</button>
+        <button type="button" id="btnMode2d">平面</button>
+      </div>
     </div>
-    <div class="osm-attr">矢量底图 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap (ODbL)</a> · 实际开放以现场公告为准</div>
-    <div class="map-controls">
-      <button class="map-btn" id="btnOsmCenter">居中定位</button>
-      <button class="map-btn" id="btnOsmReset">全景</button>
-      <button class="map-btn" id="btnOsmIn" aria-label="放大矢量图">+</button>
-      <button class="map-btn" id="btnOsmOut" aria-label="缩小矢量图">−</button>
+
+    <div class="t3d-compass-search">
+      <button type="button" class="t3d-compass" id="btnCompass" title="点击指北复位" aria-label="指南针复位正北">
+        <span class="t3d-compass-n">N</span>
+        <span class="t3d-compass-needle" id="compassNeedle"></span>
+      </button>
+      <div class="t3d-search-wrap">
+        <input type="search" class="t3d-search-input" id="t3dSearch" placeholder="搜索雪道、缆车或粉雪区…" autocomplete="off" aria-label="搜索雪道、缆车或粉雪区" />
+        <div class="t3d-search-results" id="t3dSearchResults" hidden></div>
+      </div>
+    </div>
+
+    <div class="osm-info-pill" id="osmInfoPill">正在加载真实 DEM 高程与 3D 雪山地形…</div>
+
+    <div class="t3d-legend-bar" aria-hidden="true">
+      <span><i class="t3d-leg-dot" style="background:#34d399;"></i>初级</span>
+      <span><i class="t3d-leg-dot" style="background:#38bdf8;"></i>中级</span>
+      <span><i class="t3d-leg-dot" style="background:#f87171;"></i>高级</span>
+      <span><i class="t3d-leg-dot" style="background:#fbbf24;"></i>野雪/缆车</span>
+      <span><i class="t3d-leg-dot" style="background:#0ea5e9;"></i>我的位置</span>
+    </div>
+
+    <div class="map-controls osm-controls-3d">
+      <button class="map-btn" id="btnSlopeHeat" aria-pressed="false" title="叠加真实物理坡度（30°–45°雪崩高发带）">坡度热力</button>
+      <button class="map-btn primary" id="btnTogglePins" aria-pressed="true" title="显示或隐藏粉雪与雪崩标点">标点</button>
+      <button class="map-btn" id="btnOsmCenter" title="飞镜到当前定位">定位</button>
+      <button class="map-btn" id="btnOsmReset" title="复位全山视角">全景</button>
+      <button class="map-btn" id="btnOsmIn" aria-label="放大3D视角">+</button>
+      <button class="map-btn" id="btnOsmOut" aria-label="缩小3D视角">−</button>
     </div>
   </div>
     </div>
@@ -1633,7 +1886,7 @@
     <h3>安装到手机桌面（飞行模式可用）</h3>
     <div class="install-step">
       <strong>iPhone（用 Safari 打开）</strong><br/>
-      1. 确认顶部绿点显示「全离线就绪 (20/20)」<br/>
+      1. 确认顶部绿点显示「全离线就绪 (24/24)」<br/>
       2. 点底部中间「分享」按钮 → 选择「添加到主屏幕」<br/>
       3. 上山前切飞行模式点桌面图标验证一次，并授权定位权限。
     </div>
@@ -1651,6 +1904,7 @@
   </div>
 </div>
 
+<script src="./terrain3d.js"></script>
 <script>
   // Theme switcher (Daylight Snow-Glare default vs Alpine Twilight Dark)
   const rootEl = document.documentElement;
@@ -1661,6 +1915,7 @@
     rootEl.setAttribute('data-theme', t);
     try { localStorage.setItem('hemu_theme_v2', t); } catch(_) {}
     if (metaTheme) metaTheme.setAttribute('content', t === 'dark' ? '#111827' : '#f3f6fa');
+    if (typeof terrain3d !== 'undefined' && terrain3d) terrain3d.setDarkMode(t === 'dark');
     icoTheme.innerHTML = t === 'dark'
       ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>'
       : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
@@ -2133,8 +2388,8 @@
     if (activeZone || curVB.w < FULL_VB.w - 20) resetView();
   });
   regionButtons.forEach(b => b.onclick = () => {
-    setMode('official');
     filterZones(b.dataset.region);
+    if (currentMode === 'osm' && terrain3d) terrain3d.flyToRegion(b.dataset.region);
   });
   category.onchange = () => {
     setMode('official');
@@ -2222,8 +2477,6 @@
   const tabOfficial = document.getElementById('tabOfficial');
   const tabOsm = document.getElementById('tabOsm');
   const osmStage = document.getElementById('osmStage');
-  const osmSvg = document.getElementById('osmSvg');
-  const osmInfoPill = document.getElementById('osmInfoPill');
   const teleBar = document.getElementById('teleBar');
   const teleStatus = document.getElementById('teleStatus');
   const teleCoord = document.getElementById('teleCoord');
@@ -2236,18 +2489,7 @@
   const btnRec = document.getElementById('btnRec');
   const btnGpx = document.getElementById('btnGpx');
 
-  const OSM_BBOX = { minLon: 87.5135, maxLon: 87.5880, minLat: 48.5795, maxLat: 48.6355 };
   const COS_LAT = Math.cos(48.607 * Math.PI / 180);
-  const OSM_W = 1000, OSM_H = 780, PAD = 38;
-  const spanX = (OSM_BBOX.maxLon - OSM_BBOX.minLon) * COS_LAT;
-  const spanY = (OSM_BBOX.maxLat - OSM_BBOX.minLat);
-  const projScale = Math.min((OSM_W - 2 * PAD) / spanX, (OSM_H - 2 * PAD) / spanY);
-  const offX = (OSM_W - spanX * projScale) / 2;
-  const offY = (OSM_H - spanY * projScale) / 2;
-
-  function llToOsmXY(lon, lat) {
-    return [offX + (lon - OSM_BBOX.minLon) * COS_LAT * projScale, offY + (OSM_BBOX.maxLat - lat) * projScale];
-  }
 
   const CTRL_PTS = [
     { lon: 87.55464, lat: 48.62961, x: 868, y: 106 },
@@ -2318,123 +2560,19 @@
     return inside;
   }
 
-  (function renderOsmVector() {
-    const gBound = document.getElementById('osmLayerBoundary');
-    const gPiste = document.getElementById('osmLayerPistes');
-    const gLift = document.getElementById('osmLayerLifts');
-    const gLbl = document.getElementById('osmLayerLabels');
-    const NS = 'http://www.w3.org/2000/svg';
-    const diffColors = { easy: '#22c55e', intermediate: '#38bdf8', advanced: '#e2e8f0', expert: '#f59e0b' };
-    const diffNames = { easy: '初级绿道', intermediate: '中级蓝道', advanced: '高级黑道', expert: '专家/野雪道' };
-    const labeled = new Set();
+  const boundaryFeature = OSM_DATA.features.find(f => f.geometry && f.geometry.type === 'Polygon');
+  boundaryRing = boundaryFeature ? boundaryFeature.geometry.coordinates[0] : null;
 
-    OSM_DATA.features.forEach(f => {
-      const p = f.properties || {}, g = f.geometry;
-      if (g.type === 'Polygon') {
-        boundaryRing = g.coordinates[0];
-        const poly = document.createElementNS(NS, 'polygon');
-        poly.setAttribute('points', boundaryRing.map(c => llToOsmXY(c[0], c[1]).map(v => v.toFixed(1)).join(',')).join(' '));
-        poly.setAttribute('fill', '#1e293b'); poly.setAttribute('fill-opacity', '0.45');
-        poly.setAttribute('stroke', '#ef4444'); poly.setAttribute('stroke-width', '2'); poly.setAttribute('stroke-dasharray', '7 5');
-        gBound.appendChild(poly);
-      } else if (g.type === 'LineString' && p['piste:type']) {
-        const diff = p['piste:difficulty'] || 'intermediate';
-        const pl = document.createElementNS(NS, 'polyline');
-        pl.setAttribute('points', g.coordinates.map(c => llToOsmXY(c[0], c[1]).map(v => v.toFixed(1)).join(',')).join(' '));
-        pl.setAttribute('fill', 'none'); pl.setAttribute('stroke', diffColors[diff] || '#94a3b8');
-        pl.setAttribute('stroke-width', diff === 'expert' ? '2.6' : '2.2');
-        pl.setAttribute('stroke-linecap', 'round'); pl.setAttribute('stroke-linejoin', 'round');
-        if (diff === 'expert') pl.setAttribute('stroke-dasharray', '5 3');
-        pl.classList.add('osm-piste');
-        pl.addEventListener('click', (e) => {
-          e.stopPropagation();
-          let lenM = 0;
-          for (let i = 1; i < g.coordinates.length; i++) lenM += haversineM(g.coordinates[i-1][0], g.coordinates[i-1][1], g.coordinates[i][0], g.coordinates[i][1]);
-          const title = [p['piste:ref'], p.name].filter(Boolean).join(' · ') || '未命名雪道';
-          osmInfoPill.textContent = `${title}（${diffNames[diff] || diff} · 约 ${Math.round(lenM)}m）`;
-        });
-        gPiste.appendChild(pl);
-        if (p.name && !labeled.has(p.name) && g.coordinates.length >= 2) {
-          labeled.add(p.name);
-          const mid = g.coordinates[Math.floor(g.coordinates.length / 2)];
-          const [mx, my] = llToOsmXY(mid[0], mid[1]);
-          const t = document.createElementNS(NS, 'text');
-          t.setAttribute('x', mx.toFixed(1)); t.setAttribute('y', (my - 3).toFixed(1));
-          t.setAttribute('fill', diffColors[diff] || '#cbd5e1'); t.setAttribute('font-size', '9'); t.setAttribute('font-weight', '600');
-          t.setAttribute('text-anchor', 'middle'); t.setAttribute('opacity', '0.88'); t.style.pointerEvents = 'none';
-          t.textContent = p.name;
-          gLbl.appendChild(t);
-        }
-      } else if (g.type === 'LineString' && p.aerialway) {
-        const pl = document.createElementNS(NS, 'polyline');
-        pl.setAttribute('points', g.coordinates.map(c => llToOsmXY(c[0], c[1]).map(v => v.toFixed(1)).join(',')).join(' '));
-        pl.setAttribute('fill', 'none'); pl.setAttribute('stroke', '#ef4444');
-        pl.setAttribute('stroke-width', p.aerialway === 'magic_carpet' ? '1.8' : '3.2');
-        pl.setAttribute('stroke-dasharray', p.aerialway === 'gondola' ? 'none' : '4 3');
-        gLift.appendChild(pl);
-        if (p.name) {
-          const mid = g.coordinates[Math.floor(g.coordinates.length / 2)];
-          const [mx, my] = llToOsmXY(mid[0], mid[1]);
-          const bg = document.createElementNS(NS, 'rect');
-          const w = p.name.length * 9 + 10;
-          bg.setAttribute('x', (mx - w/2).toFixed(1)); bg.setAttribute('y', (my - 8).toFixed(1));
-          bg.setAttribute('width', w); bg.setAttribute('height', 15); bg.setAttribute('rx', 7.5);
-          bg.setAttribute('fill', '#991b1b'); bg.setAttribute('stroke', '#fca5a5'); bg.setAttribute('stroke-width', '1');
-          gLbl.appendChild(bg);
-          const t = document.createElementNS(NS, 'text');
-          t.setAttribute('x', mx.toFixed(1)); t.setAttribute('y', (my + 2.5).toFixed(1));
-          t.setAttribute('fill', '#f8fafc'); t.setAttribute('font-size', '9.5'); t.setAttribute('font-weight', '800'); t.setAttribute('text-anchor', 'middle');
-          t.textContent = p.name;
-          gLbl.appendChild(t);
-        }
-      } else if (g.type === 'Point' && (p.natural === 'peak' || p.tourism === 'attraction') && p.name) {
-        const [px, py] = llToOsmXY(g.coordinates[0], g.coordinates[1]);
-        const c = document.createElementNS(NS, 'circle');
-        c.setAttribute('cx', px.toFixed(1)); c.setAttribute('cy', py.toFixed(1)); c.setAttribute('r', '4.5');
-        c.setAttribute('fill', p.natural === 'peak' ? '#fbbf24' : '#38bdf8'); c.setAttribute('stroke', '#0f172a'); c.setAttribute('stroke-width', '1.5');
-        gLbl.appendChild(c);
-        const t = document.createElementNS(NS, 'text');
-        t.setAttribute('x', px.toFixed(1)); t.setAttribute('y', (py - 7).toFixed(1));
-        t.setAttribute('fill', p.natural === 'peak' ? '#fde68a' : '#bae6fd'); t.setAttribute('font-size', '10.5'); t.setAttribute('font-weight', '800'); t.setAttribute('text-anchor', 'middle');
-        t.textContent = p.ele ? `${p.name} ${p.ele}m` : p.name.replace('禾木吉克普林滑雪场', '');
-        gLbl.appendChild(t);
-      }
-    });
-  })();
-
-  const OSM_FULL = { x: 0, y: 0, w: 1000, h: 780 };
-  let osmVB = { ...OSM_FULL };
-  function applyOsmVB(vb) {
-    const w = Math.max(180, Math.min(OSM_FULL.w, vb.w)), h = w * (OSM_FULL.h / OSM_FULL.w);
-    const x = Math.max(0, Math.min(OSM_FULL.w - w, vb.x)), y = Math.max(0, Math.min(OSM_FULL.h - h, vb.y));
-    osmVB = { x, y, w, h };
-    osmSvg.setAttribute('viewBox', `${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
-  }
-  document.getElementById('btnOsmIn').addEventListener('click', () => { const cx=osmVB.x+osmVB.w/2, cy=osmVB.y+osmVB.h/2, nw=osmVB.w*0.72, nh=nw*(OSM_FULL.h/OSM_FULL.w); applyOsmVB({x:cx-nw/2,y:cy-nh/2,w:nw,h:nh}); });
-  document.getElementById('btnOsmOut').addEventListener('click', () => { const cx=osmVB.x+osmVB.w/2, cy=osmVB.y+osmVB.h/2, nw=osmVB.w*1.38, nh=nw*(OSM_FULL.h/OSM_FULL.w); applyOsmVB({x:cx-nw/2,y:cy-nh/2,w:nw,h:nh}); });
-  document.getElementById('btnOsmReset').addEventListener('click', () => applyOsmVB(OSM_FULL));
-  document.getElementById('btnOsmCenter').addEventListener('click', () => {
-    if (!lastPos) { osmInfoPill.textContent = '请先开启「离线定位」或点击「模拟滑行」'; return; }
-    const [gx, gy] = llToOsmXY(lastPos.lon, lastPos.lat);
-    applyOsmVB({ x: gx - 210, y: gy - 164, w: 420, h: 328 });
-  });
-
-  let osmDown = false, osmStart = null, osmStartVB = null;
-  osmSvg.addEventListener('pointerdown', e => {
-    osmDown = true; osmStart = { x: e.clientX, y: e.clientY }; osmStartVB = { ...osmVB };
-  });
-  osmSvg.addEventListener('pointermove', e => {
-    if (!osmDown) return;
-    const dx = e.clientX - osmStart.x, dy = e.clientY - osmStart.y;
-    if (Math.hypot(dx, dy) < 4) return;
-    osmSvg.classList.add('dragging');
-    osmSvg.setPointerCapture(e.pointerId);
-    const units = Math.max(osmStartVB.w / osmSvg.clientWidth, osmStartVB.h / osmSvg.clientHeight);
-    applyOsmVB({ ...osmStartVB, x: osmStartVB.x - dx * units, y: osmStartVB.y - dy * units });
-  });
-  function endOsmDrag(e) { if (!osmDown) return; osmDown = false; osmSvg.classList.remove('dragging'); try { osmSvg.releasePointerCapture(e.pointerId); } catch(_) {} }
-  osmSvg.addEventListener('pointerup', endOsmDrag);
-  osmSvg.addEventListener('pointercancel', endOsmDrag);
+  var terrain3d = window.createHemuTerrain3D ? window.createHemuTerrain3D({
+    container: osmStage,
+    osmData: OSM_DATA,
+    onSelectZone: (zid) => {
+      activeZone = zid;
+      cards.forEach(c => c.classList.toggle('selected', c.dataset.zone === zid));
+      renderHud(zid);
+    }
+  }) : null;
+  if (terrain3d) terrain3d.setDarkMode(rootEl.getAttribute('data-theme') === 'dark');
 
   let currentMode = 'official';
   function setMode(m) {
@@ -2446,6 +2584,7 @@
     tabOsm.setAttribute('aria-selected', String(m === 'osm'));
     stage.classList.toggle('hidden-view', m !== 'official');
     osmStage.classList.toggle('active', m === 'osm');
+    if (terrain3d) terrain3d.setActive(m === 'osm');
   }
   tabOfficial.addEventListener('click', () => setMode('official'));
   tabOsm.addEventListener('click', () => setMode('osm'));
@@ -2457,15 +2596,8 @@
   let trackPts = [];
   try { trackPts = JSON.parse(localStorage.getItem(TRACK_KEY) || '[]'); } catch(_) { trackPts = []; }
   function drawTrack() {
-    const gT = document.getElementById('osmLayerTrack');
-    gT.innerHTML = '';
-    if (trackPts.length < 2) return;
-    const pl = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-    pl.setAttribute('points', trackPts.map(p => llToOsmXY(p.lon, p.lat).map(v => v.toFixed(1)).join(',')).join(' '));
-    pl.setAttribute('fill', 'none'); pl.setAttribute('stroke', '#facc15'); pl.setAttribute('stroke-width', '3.2');
-    pl.setAttribute('stroke-linecap', 'round'); pl.setAttribute('stroke-linejoin', 'round');
-    gT.appendChild(pl);
-    btnGpx.style.display = 'inline-flex';
+    if (terrain3d) terrain3d.setTrack(trackPts);
+    if (trackPts.length >= 2) btnGpx.style.display = 'inline-flex';
   }
   drawTrack();
 
@@ -2487,12 +2619,7 @@
     teleBound.textContent = inside ? '雪场界内' : '已越出OSM边界';
     teleBound.className = 'tele-v ' + (inside ? 'ok' : 'warn');
 
-    const [ox, oy] = llToOsmXY(lon, lat);
-    document.getElementById('osmLayerGps').style.display = 'block';
-    document.getElementById('osmGpsDot').setAttribute('cx', ox.toFixed(1)); document.getElementById('osmGpsDot').setAttribute('cy', oy.toFixed(1));
-    document.getElementById('osmGpsPulse').setAttribute('cx', ox.toFixed(1)); document.getElementById('osmGpsPulse').setAttribute('cy', oy.toFixed(1));
-    document.getElementById('osmGpsAcc').setAttribute('cx', ox.toFixed(1)); document.getElementById('osmGpsAcc').setAttribute('cy', oy.toFixed(1));
-    document.getElementById('osmGpsAcc').setAttribute('r', Math.max(8, Math.min(45, (accM || 15) / 111000 * projScale)).toFixed(1));
+    if (terrain3d) terrain3d.setPosition(lastPos);
 
     const [fx, fy] = llToOfficialXY(lon, lat);
     const inOff = fx >= 0 && fx <= 1400 && fy >= 0 && fy <= 1172;
@@ -2643,7 +2770,6 @@
     el.addEventListener('touchend', (e) => { if (e.touches.length < 2) { d0 = 0; vb0 = null; } });
   }
   attachPinch(stage, () => curVB, applyVB, FULL_VB);
-  attachPinch(osmSvg, () => osmVB, applyOsmVB, OSM_FULL);
 </script>
 </body>
 </html>

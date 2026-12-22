@@ -1,0 +1,99 @@
+{
+  "bbox": {
+    "lonMin": 87.495,
+    "lonMax": 87.61,
+    "latMin": 48.568,
+    "latMax": 48.646
+  },
+  "meters": {
+    "width": 8480.761029256939,
+    "height": 8673.765131769604
+  },
+  "dem": {
+    "width": 256,
+    "height": 256,
+    "minEle": 1193.0,
+    "maxEle": 2966.218512481414,
+    "slopeMaxDeg": 60,
+    "zoom": 13,
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
+  },
+  "sat": {
+    "width": 1536,
+    "height": 1536,
+    "zoom": 14,
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+  },
+  "landmarksCheck": [
+    {
+      "name": "阿西麦里峰",
+      "coordinates": [
+        87.56788,
+        48.63263
+      ],
+      "ele": 2811.97,
+      "osmEle": 2848,
+      "delta": -36.03
+    },
+    {
+      "name": "云霄峰",
+      "coordinates": [
+        87.55202,
+        48.62982
+      ],
+      "ele": 2743.35,
+      "osmEle": 2779,
+      "delta": -35.65
+    },
+    {
+      "name": "2号下站",
+      "coordinates": [
+        87.54445,
+        48.58382
+      ],
+      "ele": 1404.33,
+      "osmEle": null,
+      "delta": null
+    },
+    {
+      "name": "1号上站",
+      "coordinates": [
+        87.55464,
+        48.62961
+      ],
+      "ele": 2753.82,
+      "osmEle": null,
+      "delta": null
+    },
+    {
+      "name": "东侧1号下站",
+      "coordinates": [
+        87.55789,
+        48.58748
+      ],
+      "ele": 1436.6,
+      "osmEle": null,
+      "delta": null
+    },
+    {
+      "name": "1号中站",
+      "coordinates": [
+        87.55273,
+        48.60626
+      ],
+      "ele": 2109.65,
+      "osmEle": null,
+      "delta": null
+    },
+    {
+      "name": "西侧3号下站",
+      "coordinates": [
+        87.53352,
+        48.5854
+      ],
+      "ele": 1381.28,
+      "osmEle": null,
+      "delta": null
+    }
+  ]
+}
