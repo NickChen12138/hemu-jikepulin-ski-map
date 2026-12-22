@@ -122,9 +122,219 @@
   .regions button:last-child { color: var(--ban-fg); flex: 1.4; }
   .regions button[aria-pressed=true] { color: var(--accent); box-shadow: inset 0 -3px currentColor; }
   .regions button:last-child[aria-pressed=true] { color: var(--ban-fg); }
-  .dock { grid-area: dock; border-top: 1px solid var(--border); padding: 4px 0; }
-  .dock button { min-height: 48px; font-size: 14px; }
-  .dock .ui-ico { width: 21px; height: 21px; }
+  .dock { grid-area: dock; border-top: 1px solid var(--border); padding: 4px 2px; gap: 2px; }
+  .dock button { min-height: 48px; font-size: 13.5px; gap: 4px; }
+  .dock .ui-ico { width: 20px; height: 20px; }
+  @media (max-width: 440px) {
+    .dock button { flex-direction: column; gap: 2px; font-size: 12px; min-height: 50px; }
+  }
+  .app-shell[data-view=sim] :is(.regions, #focusHud, #teleBar) { display: none !important; }
+  #simView {
+    grid-area: content;
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+    background: oklch(0.14 0.02 252);
+    color: oklch(0.96 0.008 240);
+    user-select: none;
+    touch-action: none;
+  }
+  .sim-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: ew-resize;
+  }
+  .sim-topbar {
+    position: absolute;
+    left: 10px; right: 10px; top: 10px;
+    z-index: 6;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    pointer-events: none;
+  }
+  .sim-topbar > * { pointer-events: auto; }
+  .sim-route-select {
+    min-height: 40px;
+    max-width: min(260px, calc(100vw - 24px));
+    padding: 0 10px;
+    border-radius: var(--radius-md);
+    border: 1px solid oklch(0.85 0.02 240 / 0.30);
+    background: oklch(0.14 0.022 252 / 0.88);
+    color: #f8fafc;
+    font-size: 13px;
+    font-weight: 700;
+    backdrop-filter: blur(8px);
+  }
+  .sim-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sim-actions .map-btn { min-height: 40px; padding: 0 10px; font-size: 12.5px; }
+  .sim-hud-left {
+    position: absolute;
+    left: 10px; top: 58px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    pointer-events: none;
+    max-width: calc(100% - 134px);
+  }
+  .sim-metrics {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    padding: 8px 12px;
+    border-radius: var(--radius-md);
+    background: oklch(0.14 0.022 252 / 0.84);
+    border: 1px solid oklch(0.82 0.02 245 / 0.24);
+    backdrop-filter: blur(8px);
+    font-variant-numeric: tabular-nums;
+  }
+  .sim-m-cell { display: flex; flex-direction: column; line-height: 1.15; }
+  .sim-m-k { font-size: 12px; color: oklch(0.76 0.015 240); font-weight: 600; }
+  .sim-m-v { font-family: var(--font-mono); font-size: 18px; font-weight: 800; color: #f8fafc; }
+  .sim-m-v small { font-size: 12px; font-weight: 600; margin-left: 2px; color: oklch(0.82 0.015 240); }
+  .sim-sub-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .sim-surface {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    border: 1px solid transparent;
+  }
+  .sim-surface.powder { background: oklch(0.24 0.07 245 / 0.90); color: #bae6fd; border-color: #38bdf8; }
+  .sim-surface.groomed { background: oklch(0.24 0.07 162 / 0.90); color: #a7f3d0; border-color: #34d399; }
+  .sim-surface.air { background: oklch(0.28 0.09 75 / 0.92); color: #fef08a; border-color: #fbbf24; }
+  .sim-air-badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: oklch(0.32 0.11 162 / 0.94);
+    color: #ecfdf5;
+    border: 1px solid #34d399;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .sim-route-hint {
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: oklch(0.14 0.022 252 / 0.78);
+    color: oklch(0.88 0.012 240);
+    font-size: 12px;
+    font-weight: 500;
+    width: fit-content;
+  }
+  .sim-alert {
+    position: absolute;
+    left: 50%; top: 118px;
+    transform: translateX(-50%);
+    z-index: 7;
+    padding: 6px 12px;
+    border-radius: var(--radius-md);
+    background: oklch(0.26 0.12 24 / 0.94);
+    color: #fee2e2;
+    border: 1px solid #f87171;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    max-width: calc(100% - 20px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+  }
+  .sim-radar-wrap {
+    position: absolute;
+    right: 10px; top: 58px;
+    z-index: 5;
+    width: 108px; height: 108px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid oklch(0.82 0.02 245 / 0.34);
+    background: oklch(0.12 0.02 252 / 0.85);
+    pointer-events: none;
+    box-shadow: var(--shadow-sm);
+  }
+  .sim-radar { width: 100%; height: 100%; display: block; }
+  .sim-radar-n {
+    position: absolute;
+    top: 3px; left: 50%; transform: translateX(-50%);
+    font-size: 12px; font-weight: 800; color: #fbbf24; line-height: 1;
+  }
+  .sim-controls-bottom {
+    position: absolute;
+    left: 10px; right: 10px; bottom: 12px;
+    z-index: 6;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    pointer-events: none;
+  }
+  .sim-pad-group {
+    display: flex;
+    gap: 8px;
+    pointer-events: auto;
+  }
+  .sim-pad {
+    min-width: 62px;
+    min-height: 52px;
+    padding: 0 14px;
+    border-radius: 14px;
+    border: 1px solid oklch(0.92 0.015 240 / 0.32);
+    background: oklch(0.15 0.022 252 / 0.84);
+    color: #f8fafc;
+    font-size: 14px;
+    font-weight: 800;
+    backdrop-filter: blur(8px);
+    touch-action: none;
+    transition: transform 90ms ease, background 120ms ease;
+  }
+  .sim-pad.pressed, .sim-pad:active {
+    transform: scale(0.95);
+    background: oklch(0.48 0.165 252 / 0.94);
+    border-color: #93c5fd;
+  }
+  .sim-pad.jump {
+    border-color: oklch(0.76 0.14 162 / 0.65);
+    color: #d1fae5;
+  }
+  .sim-pad.brake {
+    border-color: oklch(0.72 0.16 24 / 0.65);
+    color: #fee2e2;
+  }
+  .sim-kbd-hint {
+    padding: 6px 11px;
+    border-radius: var(--radius-md);
+    background: oklch(0.14 0.022 252 / 0.80);
+    color: oklch(0.84 0.012 240);
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid oklch(0.85 0.02 240 / 0.18);
+  }
+  @media (max-width: 680px) {
+    .sim-kbd-hint, .sim-route-hint { display: none; }
+    .sim-radar-wrap { width: 88px; height: 88px; top: 106px; }
+    .sim-hud-left { top: 106px; max-width: calc(100% - 110px); }
+    .sim-metrics { gap: 8px 10px; padding: 6px 9px; }
+    .sim-m-v { font-size: 16px; }
+    .sim-alert { top: 196px; }
+    .sim-pad { min-width: 56px; padding: 0 11px; font-size: 13.5px; }
+  }
   .dock button:is([aria-pressed=true],[aria-expanded=true],.is-active) { color: var(--accent); background: var(--accent-soft); border-radius: var(--radius-md); }
   .app-shell:has(.is-rec) #tools { color: var(--ban-fg); }
   .app-shell:has(.is-rec) #tools::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
@@ -1853,19 +2063,71 @@
     </button>
     </div>
   </section>
+  <!-- New Dedicated Menu: True-Physics 3D Snowboard Simulator on Real Jikepulin DEM -->
+  <section id="simView" aria-label="3D滑行模拟器" hidden>
+    <canvas class="sim-canvas" id="simCanvas" aria-label="吉克普林3D单板物理模拟器画布"></canvas>
+
+    <div class="sim-topbar">
+      <select class="sim-route-select" id="simRouteSelect" aria-label="选择模拟滑行线路"></select>
+      <div class="sim-actions">
+        <button type="button" class="map-btn primary" id="simBtnAuto" title="切换自动S弯巡航或手动操控">自动巡航</button>
+        <button type="button" class="map-btn" id="simBtnCam" title="切换追尾 / 第一人称 / 高空跟拍 (C)">追尾视角</button>
+        <button type="button" class="map-btn" id="simBtnPause">暂停</button>
+        <button type="button" class="map-btn" id="simBtnReset" title="回到起点重新出发 (R)">重来</button>
+      </div>
+    </div>
+
+    <div class="sim-hud-left">
+      <div class="sim-metrics">
+        <div class="sim-m-cell"><span class="sim-m-k">速度</span><span class="sim-m-v"><span id="simValSpd">0</span><small>km/h</small></span></div>
+        <div class="sim-m-cell"><span class="sim-m-k">海拔</span><span class="sim-m-v"><span id="simValAlt">2750</span><small>m</small></span></div>
+        <div class="sim-m-cell"><span class="sim-m-k">坡度</span><span class="sim-m-v" id="simValSlope">18°</span></div>
+        <div class="sim-m-cell"><span class="sim-m-k">落差</span><span class="sim-m-v" id="simValDrop">0m</span></div>
+      </div>
+      <div class="sim-sub-row">
+        <span class="sim-surface powder" id="simSurfaceBadge">深粉雪区 · 浮力</span>
+        <span class="sim-air-badge" id="simAirBadge" hidden></span>
+      </div>
+      <div class="sim-route-hint" id="simRouteHint">正在加载真实吉克普林 DEM 物理地形…</div>
+    </div>
+
+    <div class="sim-alert" id="simAlertBanner" hidden></div>
+
+    <div class="sim-radar-wrap" aria-hidden="true">
+      <canvas class="sim-radar" id="simRadar" width="108" height="108"></canvas>
+      <span class="sim-radar-n">N</span>
+    </div>
+
+    <div class="sim-controls-bottom">
+      <div class="sim-pad-group">
+        <button type="button" class="sim-pad" id="simPadLeft" aria-label="向左刻滑">◀ 左刃</button>
+        <button type="button" class="sim-pad" id="simPadRight" aria-label="向右刻滑">右刃 ▶</button>
+      </div>
+      <div class="sim-kbd-hint">键盘 A/D 刻滑 · W 俯冲 · S 刹车 · 空格起跳 · C 切视角（或直接滑屏转向）</div>
+      <div class="sim-pad-group">
+        <button type="button" class="sim-pad jump" id="simPadJump" aria-label="起跳豚跳">起跳</button>
+        <button type="button" class="sim-pad brake" id="simPadBrake" aria-label="推坡刹车">刹车</button>
+      </div>
+    </div>
+  </section>
+
   <nav class="dock" aria-label="主功能">
     <button id="showMap" aria-pressed="true" aria-controls="mapView">
-          <svg class="ui-ico" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21 3 6"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+      <svg class="ui-ico" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21 3 6"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
       地图
     </button>
     <button id="showList" aria-pressed="false" aria-controls="listView">
       <svg class="ui-ico" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg>
       列表
     </button>
-      <button class="ui-btn" id="btnGps" title="调用手机GPS/北斗卫星离线定位（无需蜂窝网络）">
-        <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/></svg>
-        <span>离线定位</span>
-      </button>
+    <button id="showSim" aria-pressed="false" aria-controls="simView">
+      <svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 19l6-11 4 6 3-4 5 9H3z"/><circle cx="17.5" cy="5.5" r="2"/></svg>
+      模拟
+    </button>
+    <button class="ui-btn" id="btnGps" title="调用手机GPS/北斗卫星离线定位（无需蜂窝网络）">
+      <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/></svg>
+      <span>定位</span>
+    </button>
     <button id="tools" aria-controls="toolPanel" aria-expanded="false">
       <svg class="ui-ico" viewBox="0 0 24 24"><path d="M4 7h5m4 0h7M4 17h10m4 0h2"/><circle cx="11" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg>
       工具
@@ -1886,7 +2148,7 @@
     <h3>安装到手机桌面（飞行模式可用）</h3>
     <div class="install-step">
       <strong>iPhone（用 Safari 打开）</strong><br/>
-      1. 确认顶部绿点显示「全离线就绪 (24/24)」<br/>
+      1. 确认顶部绿点显示「全离线就绪 (25/25)」<br/>
       2. 点底部中间「分享」按钮 → 选择「添加到主屏幕」<br/>
       3. 上山前切飞行模式点桌面图标验证一次，并授权定位权限。
     </div>
@@ -1905,6 +2167,7 @@
 </div>
 
 <script src="./terrain3d.js"></script>
+<script src="./sim3d.js"></script>
 <script>
   // Theme switcher (Daylight Snow-Glare default vs Alpine Twilight Dark)
   const rootEl = document.documentElement;
@@ -1916,6 +2179,7 @@
     try { localStorage.setItem('hemu_theme_v2', t); } catch(_) {}
     if (metaTheme) metaTheme.setAttribute('content', t === 'dark' ? '#111827' : '#f3f6fa');
     if (typeof terrain3d !== 'undefined' && terrain3d) terrain3d.setDarkMode(t === 'dark');
+    if (typeof skiSim !== 'undefined' && skiSim) skiSim.setDarkMode(t === 'dark');
     icoTheme.innerHTML = t === 'dark'
       ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>'
       : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
@@ -2135,8 +2399,10 @@
   const regionButtons = document.querySelectorAll('[data-region]');
   const listView = document.getElementById('listView');
   const mapView = document.getElementById('mapView');
+  const simView = document.getElementById('simView');
   const showMap = document.getElementById('showMap');
   const showList = document.getElementById('showList');
+  const showSim = document.getElementById('showSim');
   const category = document.getElementById('category');
   const panel = document.getElementById('toolPanel');
   const tools = document.getElementById('tools');
@@ -2162,12 +2428,18 @@
   }).observe(mapView);
   function setView(view) {
     const isMap = view === 'map';
+    const isList = view === 'list';
+    const isSim = view === 'sim';
     shell.dataset.view = view;
     mapView.hidden = !isMap;
-    listView.hidden = isMap;
-    showMap.setAttribute('aria-pressed', isMap);
-    showList.setAttribute('aria-pressed', !isMap);
-    if (!isMap && activeZone) {
+    listView.hidden = !isList;
+    if (simView) simView.hidden = !isSim;
+    showMap.setAttribute('aria-pressed', String(isMap));
+    showList.setAttribute('aria-pressed', String(isList));
+    if (showSim) showSim.setAttribute('aria-pressed', String(isSim));
+    if (typeof terrain3d !== 'undefined' && terrain3d) terrain3d.setActive(isMap && currentMode === 'osm');
+    if (typeof skiSim !== 'undefined' && skiSim) skiSim.setActive(isSim);
+    if (isList && activeZone) {
       directory.querySelector('.selected')?.scrollIntoView({block:'nearest'});
     }
   }
@@ -2183,6 +2455,7 @@
   }
   showMap.onclick = () => { setView('map'); if (hud.classList.contains('expanded')) setExpanded(false); };
   showList.onclick = () => setView('list');
+  if (showSim) showSim.onclick = () => { setTools(false); setView('sim'); };
   expand.onclick = () => setExpanded(!hud.classList.contains('expanded'));
   tools.onclick = () => setTools(panel.hidden);
   document.addEventListener('click', e => {
@@ -2573,6 +2846,12 @@
     }
   }) : null;
   if (terrain3d) terrain3d.setDarkMode(rootEl.getAttribute('data-theme') === 'dark');
+
+  var skiSim = window.createHemuSkiSimulator ? window.createHemuSkiSimulator({
+    container: simView,
+    osmData: OSM_DATA
+  }) : null;
+  if (skiSim) skiSim.setDarkMode(rootEl.getAttribute('data-theme') === 'dark');
 
   let currentMode = 'official';
   function setMode(m) {
