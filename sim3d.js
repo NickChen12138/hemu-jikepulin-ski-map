@@ -38,7 +38,7 @@
       id: 'noon_clear', name: '晴雪 · 正午', time: '12:30',
       skyTop: [0.14, 0.36, 0.66], skyMid: [0.44, 0.66, 0.88], skyHor: [0.80, 0.89, 0.96],
       sunDir: [-0.36, 0.64, 0.68], sunCol: [1.00, 0.99, 0.96],
-      snowSun: [1.02, 1.03, 1.06], snowShad: [0.52, 0.64, 0.80],
+      snowSun: [.92, .955, .99], snowShad: [0.52, 0.64, 0.80],
       cloudCol: [0.95, 0.97, 1.00], cloudShad: [0.72, 0.80, 0.90],
       cloudEle: 1750, cloudDensity: 0.25, nightStars: 0.0
     },
@@ -231,10 +231,10 @@
       // Warm golden haze band around sun azimuth
       vec3 sunD = normalize(uSunDir);
       float sDot = max(dot(rd, sunD), 0.0);
-      sky += uSunCol * pow(sDot, 5.0) * 0.34;
-      sky += uSunCol * pow(sDot, 42.0) * 0.65;
+      sky += uSunCol * pow(sDot, 5.0) * 0.13;
+      sky += uSunCol * pow(sDot, 42.0) * 0.26;
       // Crisp bright solar disk + starburst rays
-      float disk = smoothstep(0.9982, 0.9997, sDot);
+      float disk = smoothstep(0.99965, 0.99996, sDot);
       sky += vec3(1.0, 0.98, 0.94) * disk * 2.2;
 
       // Subtle starburst diffraction spikes around sun
@@ -299,7 +299,9 @@
     precision highp float;
     uniform sampler2D uTex;
     uniform vec3 uCamPos;
-    uniform vec3 uCamFwd;
+    uniform vec3 uRider;
+    uniform float uMeters;
+    uniform float uGroomed;
     uniform vec3 uSunDir;
     uniform vec3 uSunCol;
     uniform vec3 uSnowSun;
@@ -309,7 +311,6 @@
     uniform vec3 uCloudShad;
     uniform float uCloudEle;
     uniform float uCloudDensity;
-    uniform float uSpeedNorm;
     uniform float uTime;
     varying vec2 vUv;
     varying vec3 vNorm;
@@ -342,49 +343,36 @@
       float isForest = smoothstep(0.42, 0.22, satLuma) * smoothstep(2350.0, 1950.0, vEle);
 
       // Soft rolling powder micro-bumps + groomed snowcat corduroy grooves near trails
-      float onTrail = smoothstep(0.012, 0.002, vTrailDist);
-      float cordFade = smoothstep(0.24, 0.02, dist);
-      float corduroy = sin((vPos.x * 1650.0 + vPos.z * 520.0)) * 0.5 + 0.5;
-      float windRipple = noise(vPos.xz * 240.0) * 0.6 + noise(vPos.xz * 680.0) * 0.4;
+      float onTrail = uGroomed*(1.-smoothstep(10.,30.,vTrailDist*uMeters));
+      vec2 snow = vPos.xz*uMeters;
+      float cordFade = 1.-smoothstep(2.,12.,dist*uMeters);
+      float corduroy = .5+.5*sin(dot(snow,vec2(45.,40.)));
+      float windRipple = noise(snow)*.45+noise(snow*.15)*.55;
 
       // Perturb lighting normal gently for tactile corduroy & wind-sculpted powder
-      vec3 nPert = normalize(N + vec3((windRipple - 0.5) * 0.16, 0.0, (corduroy - 0.5) * 0.14 * onTrail * cordFade));
+      vec3 nPert = normalize(N + vec3((windRipple - 0.5) * 0.16, 0.0, (corduroy - 0.5) * 0.062 * onTrail * cordFade));
       float ndl = max(dot(nPert, L), 0.0);
       float wrapDiff = clamp((dot(nPert, L) + 0.35) / 1.35, 0.0, 1.0);
 
       vec3 snowBase = mix(uSnowShad, uSnowSun, wrapDiff);
       // Slight corduroy groove contrast on groomed slopes (matches IMG_8728)
-      snowBase *= 1.0 - onTrail * cordFade * (1.0 - corduroy) * 0.085;
+      snowBase *= 1.0 - onTrail * cordFade * (1.0 - corduroy) * 0.045;
       // Blend real dark Altai taiga forests & exposed rock ridges from satellite image
       vec3 forestCol = sat * mix(uSnowShad, uSnowSun, 0.55) * 1.15;
       vec3 col = mix(snowBase, forestCol, isForest * 0.80);
 
       // Warm grazing-angle golden sunset specular sheen across the snow slope!
       vec3 H = normalize(L + V);
-      float specBroad = pow(max(dot(nPert, H), 0.0), 18.0) * 0.34;
-      float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0) * 0.22;
+      float specBroad = pow(max(dot(nPert, H), 0.0), 18.0) * 0.14;
+      float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0) * 0.10;
       col += uSunCol * (specBroad + fresnel) * (1.0 - isForest * 0.7);
+      // Roll off highlights to keep terrain readable in the midday preset.
+      vec3 excess = max(col-.83,vec3(0.));
+      col += excess/(1.+5.*excess) - excess;
 
-      // Fine glittering ice-crystal pinpoints + slender golden high-speed motion streaks!
-      if (dist < 0.26) {
-        float nearMask = smoothstep(0.26, 0.015, dist);
-        vec2 fwd2 = normalize(uCamFwd.xz + vec2(0.0001));
-        vec2 right2 = vec2(-fwd2.y, fwd2.x);
-        float along = dot(vPos.xz, fwd2);
-        float across = dot(vPos.xz, right2);
-        // Pinpoint golden snow crystals (fine 5600 scale, circular soft falloff — zero chunky squares!)
-        vec2 sg1 = vec2(across * 5600.0, along * mix(5600.0, 950.0, uSpeedNorm));
-        vec2 cell1 = floor(sg1);
-        vec2 f1 = fract(sg1) - 0.5;
-        float r1 = smoothstep(0.42, 0.05, length(f1));
-        float spark1 = step(0.955, hash(cell1)) * r1;
-        // Secondary sunlit micro-glint layer
-        vec2 sg2 = vec2(across * 3100.0, along * mix(3100.0, 520.0, uSpeedNorm));
-        vec2 f2 = fract(sg2) - 0.5;
-        float spark2 = step(0.976, hash(floor(sg2) + 17.3)) * smoothstep(0.36, 0.04, length(f2));
-        float glisten = pow(max(dot(N, H), 0.0), 5.0) * 1.1 + 0.25;
-        col += uSunCol * (spark1 * 0.9 + spark2 * 1.3) * glisten * nearMask * mix(0.85, 1.45, uSpeedNorm) * (1.0 - isForest);
-      }
+      vec2 crystal = snow*28.;
+      float glint = step(.953,hash(floor(crystal))) * (1.-smoothstep(.04,.32,length(fract(crystal)-.5)));
+      col += uSunCol * glint * cordFade * .36 * (1.-isForest);
 
       // Volumetric billowing Cloud Sea filling the valley below uCloudEle (matches IMG_8731!)
       if (uCloudDensity > 0.05) {
@@ -392,7 +380,7 @@
         if (below > 0.005) {
           vec2 cUv = vPos.xz * 7.5 + vec2(uTime * 0.012, -uTime * 0.007);
           float billow = noise(cUv) * 0.6 + noise(cUv * 2.3 + vec2(4.1, 1.7)) * 0.4;
-          float cAlpha = clamp(below * smoothstep(0.18, 0.78, billow + below * 0.45) * uCloudDensity, 0.0, 0.96);
+          float cAlpha = clamp(below * smoothstep(0.18, 0.78, billow + below * 0.45) * uCloudDensity, 0.0, 0.96) * smoothstep(.01,.09,dist);
           vec3 cTone = mix(uCloudShad, uCloudCol, clamp(0.4 + billow * 0.55 + ndl * 0.25, 0.0, 1.0));
           col = mix(col, cTone, cAlpha);
         }
@@ -402,6 +390,12 @@
       float fog = smoothstep(0.48, 2.25, dist);
       col = mix(col, uSkyHor, fog * 0.78);
 
+      vec2 shadow = snow - uRider.xy*uMeters;
+      vec2 shadowDir = -L.xz*min(4.,1.3/max(.1,L.y));
+      float t = clamp(dot(shadow,shadowDir)/max(.01,dot(shadowDir,shadowDir)),0.,1.);
+      vec2 offset = shadow - t*shadowDir;
+      float shade = exp(-dot(shadow,shadow)*4.)+.52*exp(-dot(offset,offset)*10.);
+      col *= 1.-uRider.z*shade*vec3(1.,.88,.64);
       gl_FragColor = vec4(col, 1.0);
     }
   `;
@@ -425,6 +419,42 @@
     }
   `;
 
+  const NET_VS = `
+    attribute vec3 aPos;
+    attribute vec2 aPanel;
+    uniform mat4 uMvp;
+    varying highp vec2 vPanel;
+    void main() {
+      vPanel = aPanel;
+      gl_Position = uMvp * vec4(aPos, 1.);
+    }
+  `;
+  const NET_FS = `
+    precision highp float;
+    varying highp vec2 vPanel;
+    uniform float uMeters;
+    uniform float uLight;
+    void main() {
+      float d = uMeters / gl_FragCoord.w;
+      if (d > 320.) discard;
+      float u = vPanel.x, h = vPanel.y;
+      float top = 1.20 - .065*sin(3.14159*u);
+      float pole = min(u,1.-u)*2.5;
+      float px = clamp(d*.0013,.002,.052);
+      float post = 1. - smoothstep(.017,.02+px,pole);
+      float band = 1. - smoothstep(.016,.021+px, min(abs(h-top),abs(h-.035)));
+      float rim = max(post,band);
+      if (h>top+.025 && post<.01) discard;
+      vec2 cell = abs(fract(vec2(u*25.,h*12./top)+.5)-.5);
+      float thread = 1.-smoothstep(.017,.02+px*10.,min(cell.x,cell.y));
+      float mesh = mix(.08+.72*thread, .33, smoothstep(3.,17.,d));
+      float alpha = mix(mesh,.98,rim)*(1.-smoothstep(125.,320.,d));
+      vec3 red = mix(vec3(.95,.064,.065),vec3(.69,.015,.052),post);
+      if (h>1.34) red = vec3(.16,.13,.16);
+      gl_FragColor = vec4(red*uLight,alpha);
+    }
+  `;
+
   const PARTICLE_VS = `
     attribute vec3 aPos;
     attribute float aSize;
@@ -435,7 +465,7 @@
       vAlpha = aAlpha;
       vec4 p = uMvp * vec4(aPos, 1.0);
       gl_Position = p;
-      gl_PointSize = clamp(aSize / max(0.04, p.w), 2.0, 26.0);
+      gl_PointSize = clamp(aSize / max(1.,p.w*650.),1.,9.);
     }
   `;
   const PARTICLE_FS = `
@@ -559,7 +589,8 @@
     let demW = 256, demH = 256;
     let eleGrid = null, slopeGrid = null;
     let worldW = 2.0, worldD = 2.0455, metersPerUnit = 4240.38;
-    const RELIEF = 1.28;
+    const RELIEF = 1;
+    let netVbo = null, netCount = 0, progNet = null;
 
     let gl = null;
     let progSky = null, progTerrain = null, progSolid = null, progParticle = null;
@@ -634,8 +665,9 @@
       const x0 = Math.floor(fx), y0 = Math.floor(fy);
       const tx = fx - x0, ty = fy - y0;
       const i00 = y0 * demW + x0;
-      return (eleGrid[i00] * (1 - tx) + eleGrid[i00 + 1] * tx) * (1 - ty) +
-             (eleGrid[i00 + demW] * (1 - tx) + eleGrid[i00 + demW + 1] * tx) * ty;
+      // Interpolate on the exact triangle used by buildTerrainMesh.
+      const a = eleGrid[i00], b = eleGrid[i00+1], c = eleGrid[i00+demW], d = eleGrid[i00+demW+1];
+      return tx+ty <= 1 ? a+(b-a)*tx+(c-a)*ty : d+(c-d)*(1-tx)+(b-d)*(1-ty);
     }
     function sampleDem(xM, zM) {
       const u = Math.max(0.002, Math.min(0.998, xM / meta.meters.width + 0.5));
@@ -644,8 +676,7 @@
       const x0 = Math.floor(fx), y0 = Math.floor(fy);
       const tx = fx - x0, ty = fy - y0;
       const i00 = y0 * demW + x0;
-      const ele = (eleGrid[i00] * (1 - tx) + eleGrid[i00 + 1] * tx) * (1 - ty) +
-                  (eleGrid[i00 + demW] * (1 - tx) + eleGrid[i00 + demW + 1] * tx) * ty;
+      const ele = sampleEleOnly(xM,zM);
       const slope = (slopeGrid[i00] * (1 - tx) + slopeGrid[i00 + 1] * tx) * (1 - ty) +
                     (slopeGrid[i00 + demW] * (1 - tx) + slopeGrid[i00 + demW + 1] * tx) * ty;
       const eps = 18;
@@ -687,7 +718,7 @@
     }
 
     function buildTerrainMesh() {
-      const N = 160;
+      const N = demW;
       // 10 floats/vert: x,y,z, u,v, nx,ny,nz, eleM, trailDistWorld
       const verts = new Float32Array(N * N * 10);
       const dxW = worldW / (N - 1), dzW = worldD / (N - 1);
@@ -775,8 +806,8 @@
           const zM = a[1] + (b[1] - a[1]) * t;
           const e = sampleEleOnly(xM, zM);
           const base = metersToWorld(xM, e, zM, 0);
-          const top = metersToWorld(xM, e, zM, 26);
-          const wP = 0.00055, wArm = 0.0022;
+          const top = metersToWorld(xM, e, zM, 16);
+          const wP = .42/metersPerUnit, wArm = 3.3/metersPerUnit;
           const pL = [base[0] - rx * wP, base[1], base[2] - rz * wP];
           const pR = [base[0] + rx * wP, base[1], base[2] + rz * wP];
           const tL = [top[0] - rx * wP, top[1], top[2] - rz * wP];
@@ -786,19 +817,30 @@
           // Cross-arm bar
           const armL = [top[0] - rx * wArm, top[1], top[2] - rz * wArm];
           const armR = [top[0] + rx * wArm, top[1], top[2] + rz * wArm];
-          const armL2 = [armL[0], armL[1] + 0.0005, armL[2]];
-          const armR2 = [armR[0], armR[1] + 0.0005, armR[2]];
+          const armL2 = [armL[0], armL[1] + .4/metersPerUnit, armL[2]];
+          const armR2 = [armR[0], armR[1] + .4/metersPerUnit, armR[2]];
           addQuad(verts, armL, armR, armR2, armL2, steel);
 
           // Overhead cables between towers
           if (prevTopL) {
-            const cThick = 0.00022;
+            const cThick = .07/metersPerUnit;
             addQuad(verts, prevTopL, armL, [armL[0], armL[1] + cThick, armL[2]], [prevTopL[0], prevTopL[1] + cThick, prevTopL[2]], cableCol);
             addQuad(verts, prevTopR, armR, [armR[0], armR[1] + cThick, armR[2]], [prevTopR[0], prevTopR[1] + cThick, prevTopR[2]], cableCol);
-            // Mid-span gondola cabin silhouette
-            const mL = [(prevTopL[0] + armL[0]) * 0.5, (prevTopL[1] + armL[1]) * 0.5 - 0.0018, (prevTopL[2] + armL[2]) * 0.5];
-            const cw = 0.0009, ch = 0.0014;
-            addQuad(verts, [mL[0] - cw, mL[1] - ch, mL[2]], [mL[0] + cw, mL[1] - ch, mL[2]], [mL[0] + cw, mL[1], mL[2]], [mL[0] - cw, mL[1], mL[2]], cabinCol);
+            // Suspension arm and cabin are anchored to the same span.
+            const mid = armL.map((v,i) => (v+prevTopL[i])*.5);
+            const cabin = (x,y,z) => [mid[0]+x/metersPerUnit,mid[1]-y/metersPerUnit,mid[2]+z/metersPerUnit];
+            addQuad(verts,cabin(-.065,0,0),cabin(.065,0,0),cabin(.065,1.4,0),cabin(-.065,1.4,0),steel);
+            addQuad(verts,cabin(0,0,-.065),cabin(0,0,.065),cabin(0,1.4,.065),cabin(0,1.4,-.065),steel);
+            for (const s of [-1,1]) {
+              const side = (x,y) => cabin(x,y,s);
+              const end = (z,y) => cabin(s,y,z);
+              for (const face of [side,end]) {
+                for (const [top,bottom,color] of [[1.35,1.55,steel],[1.55,2.75,cabinCol],[2.75,3.4,steel]]) {
+                  addQuad(verts,face(-1,top),face(1,top),face(1,bottom),face(-1,bottom),color);
+                }
+              }
+            }
+            addQuad(verts,cabin(-1,3.4,-1),cabin(1,3.4,-1),cabin(1,3.4,1),cabin(-1,3.4,1),cabinCol);
           }
           prevTopL = armL; prevTopR = armR;
         }
@@ -808,6 +850,51 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, propsVbo);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
       propsCount = verts.length / 6;
+    }
+
+    // Decorative resort fencing. Only the centreline comes from OSM.
+    // Follow both edges in metre space, leaving gaps and skipping tight bends.
+    function buildNets() {
+      netCount = 0;
+      if (SIM_ROUTES[rider.routeIdx].diff === '野雪' || activeRoutePts.length < 2) return;
+      const run = [0], vertices = [];
+      for (let i = 1; i < activeRoutePts.length; ++i) {
+        const a = activeRoutePts[i-1], b = activeRoutePts[i];
+        run.push(run[i-1] + Math.hypot(b.xM-a.xM, b.zM-a.zM));
+      }
+      const length = run[run.length-1];
+      function along(d) {
+        d = Math.max(0, Math.min(length, d));
+        const j = Math.max(1, run.findIndex(v => v >= d));
+        const a = activeRoutePts[j-1], b = activeRoutePts[j];
+        const t = (d-run[j-1]) / (run[j]-run[j-1]);
+        return [a.xM+(b.xM-a.xM)*t, a.zM+(b.zM-a.zM)*t];
+      }
+      function edge(d, side) {
+        const [x,z] = along(d), a = along(d-10), b = along(d+10);
+        const dx = b[0]-a[0], dz = b[1]-a[1];
+        const offset = side * (11.5 + 1.5*Math.sin(d/65) + (side > 0 ? 2 : 0)) / Math.max(1,Math.hypot(dx,dz));
+        return [x-dz*offset,z+dx*offset];
+      }
+      for (const side of [-1,1]) {
+        for (let d = 0; d+2.5 < length; d += 2.5) {
+          if ((d+(side>0 ? 95 : 0)) % 240 >= 150) continue;
+          const a = edge(d,side), b = edge(d+2.5,side);
+          const seg = Math.hypot(b[0]-a[0],b[1]-a[1]);
+          if (seg < 1 || seg > 4.2) continue;
+          function point(t, h) {
+            const x = a[0]+(b[0]-a[0])*t, z = a[1]+(b[1]-a[1])*t;
+            return [...metersToWorld(x,sampleEleOnly(x,z),z,h),t,h];
+          }
+          const p = point(0,-.08), q = point(1,-.08);
+          const r = point(0,1.42), s = point(1,1.42);
+          vertices.push(...p,...q,...r,...q,...s,...r);
+        }
+      }
+      if (!netVbo) netVbo = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, netVbo);
+      gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
+      netCount = vertices.length/5;
     }
 
     // Build 3D trail slalom gate flags along selected route (matches red flag in IMG_8728!)
@@ -826,7 +913,7 @@
         const rx = -dz, rz = dx;
         let d = flagStep - acc;
         while (d <= seg) {
-          const side = (routeFlags.length % 2 === 0 ? 1 : -1) * 14;
+          const side = (routeFlags.length % 2 === 0 ? 1 : -1) * 9;
           const xM = a.xM + dx * d + rx * side;
           const zM = a.zM + dz * d + rz * side;
           const ele = sampleEleOnly(xM, zM);
@@ -834,12 +921,12 @@
 
           // 3D pole + crimson-red / warm-gold fluttering banner
           const base = metersToWorld(xM, ele, zM, 0);
-          const top  = metersToWorld(xM, ele, zM, 7.5);
-          const mid  = metersToWorld(xM, ele, zM, 4.4);
-          const pw = 0.00018;
+          const top  = metersToWorld(xM, ele, zM, 2.1);
+          const mid  = metersToWorld(xM, ele, zM, 1.55);
+          const pw = .03/metersPerUnit;
           addQuad(verts, [base[0] - pw, base[1], base[2]], [base[0] + pw, base[1], base[2]], [top[0] + pw, top[1], top[2]], [top[0] - pw, top[1], top[2]], [0.18, 0.20, 0.24]);
           const fCol = (routeFlags.length % 2 === 0) ? [0.84, 0.14, 0.16] : [0.92, 0.66, 0.20];
-          const tip = [top[0] + rx * 0.0015, (top[1] + mid[1]) * 0.5, top[2] + rz * 0.0015];
+          const tip = [top[0] + rx * .7/metersPerUnit, (top[1] + mid[1]) * 0.5, top[2] + rz * .7/metersPerUnit];
           addTri(verts, top, mid, tip, fCol);
           d += flagStep;
         }
@@ -867,7 +954,7 @@
           });
         }
       });
-      if (gl) buildRouteFlags();
+      if (gl) { buildRouteFlags(); buildNets(); }
       resetRider();
       syncUiSelections();
     }
@@ -882,7 +969,7 @@
       rider.vx = Math.cos(rider.heading) * initSpd;
       rider.vz = Math.sin(rider.heading) * initSpd;
       rider.lean = 0; rider.weightShift = 0;
-      rider.airY = 0; rider.vy = 0; rider.airTime = 0; rider.peakAir = 0;
+      rider.airY = 0; rider.vy = 0; rider.airTime = 0; rider.peakAir = 0; rider.airMsgTimer = 0;
       const dem = sampleDem(rider.xM, rider.zM);
       rider.startEle = dem.ele;
       rider.curEle = dem.ele;
@@ -904,20 +991,20 @@
     }
 
     function spawnSpray(count, intensity) {
-      const posW = metersToWorld(rider.xM, rider.curEle + rider.airY, rider.zM, 1.4);
+      const posW = metersToWorld(rider.xM, rider.curEle + rider.airY, rider.zM, .05);
       const bx = -Math.cos(rider.heading), bz = -Math.sin(rider.heading);
       const sx = -Math.sin(rider.heading), sz = Math.cos(rider.heading);
       for (let i = 0; i < count; i++) {
         if (particles.length > 140) particles.shift();
-        const spread = (Math.random() - 0.5) * 0.014;
-        const kick = rider.lean * (0.009 + Math.random() * 0.014);
+        const spread = (Math.random() - 0.5) * .9/metersPerUnit;
+        const kick = rider.lean * (1.2 + Math.random()*2)/metersPerUnit;
         particles.push({
           x: posW[0] + sx * spread * 0.3,
-          y: posW[1] + 0.0008,
+          y: posW[1] + .05/metersPerUnit,
           z: posW[2] + sz * spread * 0.3,
-          vx: (bx * 0.012 + sx * (kick + spread)) * intensity,
-          vy: (0.009 + Math.random() * 0.015) * intensity,
-          vz: (bz * 0.012 + sz * (kick + spread)) * intensity,
+          vx: (bx * 1.5/metersPerUnit + sx * (kick + spread)) * intensity,
+          vy: (1 + Math.random()*2)/metersPerUnit * intensity,
+          vz: (bz * 1.5/metersPerUnit + sz * (kick + spread)) * intensity,
           life: 0, maxLife: 0.38 + Math.random() * 0.32,
           size: 2.4 + Math.random() * 3.4 * intensity
         });
@@ -927,7 +1014,7 @@
     function rebuildCarveBuffer() {
       if (!gl || carvedPath.length < 2) return;
       const verts = [];
-      const hw = 0.00085;
+      const hw = .08/metersPerUnit;
       for (let i = 0; i < carvedPath.length - 1; i++) {
         const a = carvedPath[i], b = carvedPath[i + 1];
         const dx = b[0] - a[0], dz = b[2] - a[2];
@@ -943,45 +1030,88 @@
       trackCount = verts.length / 6;
     }
 
-    // Build 3D Board-Nose (FPV) OR Articulated Skier/Snowboarder wearing wardrobe skins!
+    // Local axes in metres: along the board, height above the base, across.
     function buildGearGeometry() {
-      const posW = metersToWorld(rider.xM, rider.curEle + rider.airY, rider.zM, 1.2);
+      const verts = [], ski = gear.style === 'ski';
       const fx = Math.cos(rider.heading), fz = Math.sin(rider.heading);
-      const rx = -fz, rz = fx;
-      const lean = rider.lean;
-      const verts = [];
-      const b1 = gear.board.c1, b2 = gear.board.c2;
-
-      if (camMode === 0) {
-        // FPV board nose is rendered by crisp curved bottom-center overlay (#simBoardNoseWrap), zero mid-screen floating geometry!
-        return new Float32Array(0);
+      const lean = rider.lean, tuck = Math.abs(lean)*.12 + Math.max(0,rider.weightShift)*.10;
+      const base = sampleEleOnly(rider.xM,rider.zM);
+      const grade = sampleEleOnly(rider.xM+fx*.5,rider.zM+fz*.5)
+                  - sampleEleOnly(rider.xM-fx*.5,rider.zM-fz*.5);
+      const cos = 1/Math.hypot(1,grade);
+      function world([f,h,s]) {
+        const x = rider.xM + f*cos*fx - s*fz, z = rider.zM + f*cos*fz + s*fx;
+        const ground = sampleEleOnly(x,z);
+        const y = Math.max(ground+.018,base+grade*f*cos+h+.026);
+        return metersToWorld(x,y,z,rider.airY);
       }
-
-      // 3rd-Person Articulated Rider with Wardrobe Jacket, Pants, Helmet & Board Skin!
-      const bLen = 0.0044, bWid = 0.0013, rH = 0.0054;
-      const nose = [posW[0] + fx * bLen, posW[1] + 0.0007, posW[2] + fz * bLen];
-      const tail = [posW[0] - fx * bLen, posW[1] + 0.0003, posW[2] - fz * bLen];
-      const lft  = [posW[0] + rx * bWid, posW[1] + 0.0005 + lean * 0.0006, posW[2] + rz * bWid];
-      const rgt  = [posW[0] - rx * bWid, posW[1] + 0.0005 - lean * 0.0006, posW[2] - rz * bWid];
-      addTri(verts, nose, lft, rgt, b1);
-      addTri(verts, tail, rgt, lft, b2);
-
-      const leanOff = lean * 0.0022;
-      const jCol = gear.jacket.rgb, pCol = gear.pants.rgb, hCol = [0.12, 0.14, 0.19];
-      const hip  = [posW[0] + rx * leanOff * 0.42, posW[1] + rH * 0.44, posW[2] + rz * leanOff * 0.42];
-      const neck = [posW[0] + rx * leanOff * 0.86, posW[1] + rH * 0.82, posW[2] + rz * leanOff * 0.86];
-      const head = [posW[0] + rx * leanOff,        posW[1] + rH * 1.06, posW[2] + rz * leanOff];
-      const shW  = gear.gender === 'female' ? 0.0014 : 0.0018;
-      const shL  = [posW[0] + rx * (leanOff + shW), posW[1] + rH * 0.74, posW[2] + rz * (leanOff + shW)];
-      const shR  = [posW[0] + rx * (leanOff - shW), posW[1] + rH * 0.74, posW[2] + rz * (leanOff - shW)];
-      // Legs/pants
-      addTri(verts, lft, rgt, hip, pCol);
-      // Jacket torso
-      addTri(verts, hip, shL, shR, jCol);
-      addTri(verts, shL, shR, neck, jCol);
-      // Helmet + goggles accent
-      addTri(verts, shL, neck, head, hCol);
-      addTri(verts, neck, shR, head, hCol);
+      const dark = [.075,.092,.13], trim = [.24,.29,.34], ice = [.39,.81,.91];
+      const jacket = gear.jacket.rgb, pants = gear.pants.rgb;
+      // Tapered rings create solid limbs with a rounded silhouette and shaded facets.
+      function tube(a,b,wa,wb,color,depth=1) {
+        const dx=b[0]-a[0], dy=b[1]-a[1], dz=b[2]-a[2];
+        const len=Math.hypot(dx,dy,dz), l=Math.hypot(dx,dy);
+        const t=l ? [dy/l,-dx/l,0] : [1,0,0];
+        const n=[-dz*t[1]/len,dz*t[0]/len,(dx*t[1]-dy*t[0])/len];
+        const ring=(p,r,i)=>world(p.map((v,k)=>v+r*(t[k]*Math.cos(i)*depth+n[k]*Math.sin(i))));
+        const ca=world(a), cb=world(b);
+        let prevA=ring(a,wa,0),prevB=ring(b,wb,0);
+        for(let j=1;j<=10;j++) {
+          const angle=j*Math.PI/5, A=ring(a,wa,angle), B=ring(b,wb,angle);
+          const shade=color.map(v=>v*(.84+.18*Math.cos(angle-.7))+.018);
+          addQuad(verts,prevA,A,B,prevB,shade);
+          addTri(verts,ca,A,prevA,shade);
+          addTri(verts,cb,prevB,B,shade);
+          prevA=A; prevB=B;
+        }
+      }
+      for (const centre of ski ? [-.18,.18] : [0]) {
+        const half = ski ? .855 : .785, w = ski ? .052 : .135;
+        let prev;
+        for (const t of [-1,-.975,-.92,-.78,0,.78,.92,.975,1]) {
+          const width=w*(Math.abs(t)===1 ? .24 : Math.abs(t)>.95 ? .78 : t===0 ? .93 : 1);
+          const edge=(sign,h)=>world([half*t, h+Math.pow(Math.abs(t),12)*.105 + width*(Math.abs(lean)-sign*lean)*.58,centre+sign*width]);
+          const l=edge(-1,.037),r=edge(1,.037),bl=edge(-1,0),br=edge(1,0);
+          if(prev) {
+            addQuad(verts,prev.l,prev.r,r,l,t>.8 || t<-.8 ? gear.board.c1 : gear.board.c2);
+            addQuad(verts,prev.bl,prev.l,l,bl,dark);
+            addQuad(verts,prev.r,prev.br,br,r,dark);
+            addQuad(verts,prev.br,prev.bl,bl,br,trim);
+          }
+          prev={l,r,bl,br};
+        }
+      }
+      const shift=lean*.45, hipH=.83-tuck, shoulderH=hipH+.52;
+      const hip=[-.10,hipH,shift*.53-(ski ? 0 : .075)], chest=[.025,shoulderH,shift];
+      const shoulder=gear.gender==='female' ? .213 : .244;
+      const panel = jacket.map(c=>c*.63);
+      const yoke = [-.01,shoulderH-.14,shift*.87];
+      tube(hip,yoke,.215,shoulder,jacket,.82);
+      tube(yoke,chest,shoulder+.003,shoulder,panel,.82);
+      tube([-.10,hipH-.045,hip[2]],hip,.21,.22,dark,.8);
+      tube(chest,[.045,shoulderH+.085,shift],.19,.123,jacket);
+      tube([-.13,shoulderH-.18,shift],[-.058,shoulderH+.035,shift],.085,.173,jacket,.64);
+      for(const side of [-1,1]) {
+        const x=ski ? 0 : side*.28, z=ski ? side*.18 : 0;
+        const ankle=[x,.15,z], knee=[x+(ski ? .12 : side*.045+.04),.47-tuck*.6,z+shift*.36+(ski ? 0 : .14)];
+        const thigh=[hip[0]+(ski ? 0 : side*.09),hipH,hip[2]+side*(ski ? .08 : .025)];
+        tube(ankle,knee,.097,.098,pants);
+        tube(knee,thigh,.105,.127,pants);
+        tube([x,.06,z], [x,.19,z],.09,.082,dark);
+        tube([x,.095,z],[x+(ski ? .145 : .04),.089,z+(ski ? 0 : .115)],.076,.063,dark);
+        const arm=[chest[0]+(ski ? 0 : side*.17),shoulderH-.05,shift+(ski ? side*.12 : -side*.09)];
+        const elbow=[ski ? -.05 : side*.39,shoulderH-.265,shift+(ski ? side*.32 : -.16*side)];
+        const wrist=[ski ? .23 : side*.53,shoulderH-.42-lean*side*.12,shift+(ski ? side*.34 : .18-side*.18)];
+        tube(arm,elbow,.107,.085,jacket);
+        tube(elbow,wrist,.086,.063,jacket);
+        tube(wrist,[wrist[0]+.056,wrist[1]-.09,wrist[2]],.073,.054,dark);
+      }
+      const head = (h,x=.085)=>[x,shoulderH+h,shift];
+      tube(head(.055),head(.16),.09,.136,dark);
+      tube(head(.16),head(.215),.14,.142,trim);
+      tube(head(.16,.185),head(.221,.18),.10,.10,ice,.51);
+      tube(head(.215),head(.285),.148,.118,dark);
+      tube(head(.285),head(.322),.118,.058,dark);
       return new Float32Array(verts);
     }
 
@@ -1005,7 +1135,7 @@
       if (rider.autopilot && activeRoutePts.length > 1) {
         while (rider.wpIdx < activeRoutePts.length - 1) {
           const wp = activeRoutePts[rider.wpIdx];
-          if (Math.hypot(wp.xM - rider.xM, wp.zM - rider.zM) < 52) rider.wpIdx++;
+          if (Math.hypot(wp.xM - rider.xM, wp.zM - rider.zM) < 17) rider.wpIdx++;
           else break;
         }
         const wp = activeRoutePts[rider.wpIdx];
@@ -1014,10 +1144,10 @@
           return;
         }
         const targetH = Math.atan2(wp.zM - rider.zM, wp.xM - rider.xM);
-        const sCurve = Math.sin(rider.distM * 0.018) * 0.36;
+        const sCurve = Math.sin(rider.distM * 0.018) * 0.22;
         steer = Math.max(-1, Math.min(1, wrapAngle(targetH + sCurve - rider.heading) * 2.1));
         const spd = Math.hypot(rider.vx, rider.vz);
-        if (spd > 24.5) braking = true;
+        if (spd > 18) braking = true;
         if (spd < 15.0) boosting = true;
       } else {
         if (input.left) steer -= 1;
@@ -1035,7 +1165,7 @@
       const turnRate = rider.airY > 0.25 ? 0.75 : (1.45 + Math.min(1.0, speed / 22) * 0.65);
       rider.heading = wrapAngle(rider.heading + rider.lean * turnRate * dt);
 
-      const gBoost = 2.05;
+      const gBoost = 1 / (1 + dem.gx*dem.gx + dem.gz*dem.gz);
       const axGrav = -dem.gx * 9.81 * gBoost;
       const azGrav = -dem.gz * 9.81 * gBoost;
       const fx = Math.cos(rider.heading), fz = Math.sin(rider.heading);
@@ -1049,7 +1179,7 @@
         }
         const snowDrag = rider.onPiste ? 0.009 : 0.017;
         const aeroDrag = boosting ? 0.0018 : 0.0034;
-        const carveDrag = Math.abs(rider.lean) * 0.34 + (braking ? 2.6 : 0);
+        const carveDrag = Math.abs(rider.lean) * 0.34 + (braking ? 7 : 0);
         const totalDrag = snowDrag * speed + aeroDrag * speed * speed + carveDrag * Math.min(1, speed / 6);
         if (speed > 0.1) {
           ax -= (rider.vx / speed) * totalDrag;
@@ -1090,10 +1220,9 @@
         }
       }
 
-      const pace = 1.45;
-      rider.xM += rider.vx * dt * pace;
-      rider.zM += rider.vz * dt * pace;
-      rider.distM += Math.hypot(rider.vx, rider.vz) * dt * pace;
+      rider.xM += rider.vx * dt;
+      rider.zM += rider.vz * dt;
+      rider.distM += Math.hypot(rider.vx, rider.vz) * dt;
 
       const maxX = meta.meters.width * 0.43, maxZ = meta.meters.height * 0.43;
       if (Math.abs(rider.xM) > maxX || Math.abs(rider.zM) > maxZ) {
@@ -1110,10 +1239,11 @@
       }
 
       const nextDem = sampleDem(rider.xM, rider.zM);
+      rider.curEle = nextDem.ele;
       if (rider.airY <= 0.05) {
-        const wPt = metersToWorld(rider.xM, nextDem.ele, rider.zM, 1.0);
+        const wPt = metersToWorld(rider.xM, nextDem.ele, rider.zM, .028);
         const prev = carvedPath[carvedPath.length - 1];
-        if (!prev || Math.hypot(wPt[0] - prev[0], wPt[2] - prev[2]) > 0.0022) {
+        if (!prev || Math.hypot(wPt[0] - prev[0], wPt[2] - prev[2]) > .65/metersPerUnit) {
           carvedPath.push(wPt);
           if (carvedPath.length > 220) carvedPath.shift();
           rebuildCarveBuffer();
@@ -1125,7 +1255,7 @@
         pt.life += dt;
         if (pt.life >= pt.maxLife) { particles.splice(i, 1); continue; }
         pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.z += pt.vz * dt;
-        pt.vy -= 0.032 * dt;
+        pt.vy -= 9.81/metersPerUnit * dt;
       }
       if (rider.airMsgTimer > 0) rider.airMsgTimer = Math.max(0, rider.airMsgTimer - dt);
 
@@ -1233,40 +1363,35 @@
         targetEye = [posW[0] + Math.sin(ang) * 0.18, posW[1] + 0.09, posW[2] + Math.cos(ang) * 0.18];
         targetLook = [posW[0] - 0.12, posW[1] - 0.03, posW[2] + 0.04];
         fovDeg = 52;
-      } else if (camMode === 0) {
-        // First-Person Board-Nose GoPro Cam with dramatic carving horizon roll (exact IMG_8731 vibe!)
-        targetEye = [posW[0] - fx * 0.006, posW[1] + 0.0075, posW[2] - fz * 0.006];
-        targetLook = [posW[0] + fx * 0.14, posW[1] - 0.022, posW[2] + fz * 0.14];
-        fovDeg = 62 + spdNorm * 14;
-        targetRoll = rider.lean * (0.28 + spdNorm * 0.16); // realistic 16°–25° carve horizon bank!
-      } else if (camMode === 1) {
-        // Close 3rd-person Chase Cam
-        targetEye = [posW[0] - fx * 0.036 + rx * rider.lean * 0.008, posW[1] + 0.018, posW[2] - fz * 0.036 + rz * rider.lean * 0.008];
-        targetLook = [posW[0] + fx * 0.09, posW[1] - 0.008, posW[2] + fz * 0.09];
-        fovDeg = 56 + spdNorm * 10;
-        targetRoll = rider.lean * 0.10;
       } else {
-        // Cinema Drone Follow
-        targetEye = [posW[0] - fx * 0.12 + rx * 0.05, posW[1] + 0.085, posW[2] - fz * 0.12 + rz * 0.05];
-        targetLook = [posW[0] + fx * 0.05, posW[1], posW[2] + fz * 0.05];
-        fovDeg = 48;
-        targetRoll = 0;
+        const fp = camMode === 0, chase = camMode === 1;
+        const back = fp ? 0 : chase ? 4.4 : 16;
+        const side = fp ? 0 : chase ? (gear.style === 'ski' ? .55 : -1.65) : 6;
+        const ex = rider.xM - fx*back + rx*side, ez = rider.zM - fz*back + rz*side;
+        const ey = Math.max(sampleEleOnly(ex,ez) + (fp ? 1.52 : chase ? 2.05 : 8),
+                            rider.curEle + (fp ? 1.52 : chase ? 1.8 : 6)) + rider.airY;
+        targetEye = metersToWorld(ex,ey,ez,0);
+        if (fp) {
+          const x = ex+fx*12, z = ez+fz*12;
+          const pitch = Math.max(-.1,Math.min(.65,Math.atan2(rider.curEle-sampleEleOnly(x,z),12)+.09));
+          targetLook = metersToWorld(x,ey-12*Math.tan(pitch),z,0);
+        } else {
+          targetLook = metersToWorld(rider.xM,rider.curEle,rider.zM,rider.airY+(chase ? 1.55 : 1.9));
+        }
+        fovDeg = fp ? 68+spdNorm*6 : chase ? 58 : 48;
+        targetRoll = rider.lean * (fp ? .19 : chase ? .04 : 0);
       }
 
-      const lerp = camMode === 0 ? 0.32 : Math.min(1, dt * 8.0);
+      const lerp = launched ? 1 : Math.min(1, dt * 8.0);
       for (let k = 0; k < 3; k++) {
         camEye[k] += (targetEye[k] - camEye[k]) * lerp;
         camLook[k] += (targetLook[k] - camLook[k]) * lerp;
       }
       camRoll += (targetRoll - camRoll) * Math.min(1, dt * 7.5);
 
-      const camDem = sampleEleOnly(camEye[0] * metersPerUnit, camEye[2] * metersPerUnit);
-      const minY = ((camDem - meta.dem.minEle) * RELIEF + (camMode === 0 ? 11 : 16)) / metersPerUnit;
-      if (camEye[1] < minY) camEye[1] = minY;
-
       const aspect = cssW / cssH;
       const fovRad = fovDeg * Math.PI / 180;
-      const proj = mat4Perspective(fovRad, aspect, 0.0025, 6.5);
+      const proj = mat4Perspective(fovRad, aspect, (launched ? .16 : 2) / metersPerUnit, 6.5);
       // Compute rolled camera basis
       let fwd = [camLook[0] - camEye[0], camLook[1] - camEye[1], camLook[2] - camEye[2]];
       const fl = Math.hypot(fwd[0], fwd[1], fwd[2]) || 1;
@@ -1328,7 +1453,9 @@
       gl.useProgram(progTerrain);
       gl.uniformMatrix4fv(gl.getUniformLocation(progTerrain, 'uMvp'), false, mvp);
       gl.uniform3fv(gl.getUniformLocation(progTerrain, 'uCamPos'), new Float32Array(camEye));
-      gl.uniform3fv(gl.getUniformLocation(progTerrain, 'uCamFwd'), new Float32Array(fwd));
+      gl.uniform1f(gl.getUniformLocation(progTerrain,'uMeters'),metersPerUnit);
+      gl.uniform1f(gl.getUniformLocation(progTerrain,'uGroomed'),SIM_ROUTES[rider.routeIdx].diff === '野雪' ? 0 : 1);
+      gl.uniform3f(gl.getUniformLocation(progTerrain,'uRider'),posW[0],posW[2],launched && camMode !== 0 ? .36/(1+rider.airY) : 0);
       gl.uniform3fv(gl.getUniformLocation(progTerrain, 'uSunDir'), new Float32Array(env.sunDir));
       gl.uniform3fv(gl.getUniformLocation(progTerrain, 'uSunCol'), new Float32Array(env.sunCol));
       gl.uniform3fv(gl.getUniformLocation(progTerrain, 'uSnowSun'), new Float32Array(env.snowSun));
@@ -1338,7 +1465,6 @@
       gl.uniform3fv(gl.getUniformLocation(progTerrain, 'uCloudShad'), new Float32Array(env.cloudShad));
       gl.uniform1f(gl.getUniformLocation(progTerrain, 'uCloudEle'), env.cloudEle);
       gl.uniform1f(gl.getUniformLocation(progTerrain, 'uCloudDensity'), env.cloudDensity);
-      gl.uniform1f(gl.getUniformLocation(progTerrain, 'uSpeedNorm'), spdNorm);
       gl.uniform1f(gl.getUniformLocation(progTerrain, 'uTime'), totalTime);
 
       gl.activeTexture(gl.TEXTURE0);
@@ -1388,6 +1514,20 @@
           gl.bufferData(gl.ARRAY_BUFFER, gVerts, gl.DYNAMIC_DRAW);
           drawSolid(riderVbo, gVerts.length / 6, 1.0);
         }
+      }
+
+      if (netCount) {
+        gl.useProgram(progNet);
+        gl.uniformMatrix4fv(gl.getUniformLocation(progNet,'uMvp'),false,mvp);
+        gl.uniform1f(gl.getUniformLocation(progNet,'uMeters'),metersPerUnit);
+        gl.uniform1f(gl.getUniformLocation(progNet,'uLight'),envIdx === 3 ? .62 : 1);
+        gl.bindBuffer(gl.ARRAY_BUFFER,netVbo);
+        const pos = gl.getAttribLocation(progNet,'aPos'), panel = gl.getAttribLocation(progNet,'aPanel');
+        gl.enableVertexAttribArray(pos); gl.vertexAttribPointer(pos,3,gl.FLOAT,false,20,0);
+        gl.enableVertexAttribArray(panel); gl.vertexAttribPointer(panel,2,gl.FLOAT,false,20,12);
+        gl.depthMask(false);
+        gl.drawArrays(gl.TRIANGLES,0,netCount);
+        gl.depthMask(true);
       }
 
       // Animate sleek curved bottom-center FPV Snowboard Nose / Ski Tips
@@ -1660,6 +1800,7 @@
         progSky = createProgram(gl, SKY_VS, SKY_FS);
         progTerrain = createProgram(gl, TERRAIN_VS, TERRAIN_FS);
         progSolid = createProgram(gl, SOLID_VS, SOLID_FS);
+        progNet = createProgram(gl, NET_VS, NET_FS);
         progParticle = createProgram(gl, PARTICLE_VS, PARTICLE_FS);
 
         skyVbo = gl.createBuffer();
