@@ -290,13 +290,13 @@
     varying vec3 vNorm;
     varying vec3 vPos;
     varying float vEle;
-    varying float vTrailDist;
+    varying vec2 vTrailDist;
     void main() {
       vUv = aUv;
       vNorm = aNorm;
       vPos = aPos;
       vEle = aEle;
-      vTrailDist = aTrailDist;
+      vTrailDist = vec2(aTrailDist,abs(aTrailDist));
       gl_Position = uMvp * vec4(aPos, 1.0);
     }
   `;
@@ -322,7 +322,7 @@
     varying vec3 vNorm;
     varying vec3 vPos;
     varying float vEle;
-    varying float vTrailDist;
+    varying vec2 vTrailDist;
 
     float hash(vec2 p) {
       return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -349,10 +349,11 @@
       float isForest = smoothstep(0.42, 0.22, satLuma) * smoothstep(2350.0, 1950.0, vEle);
 
       // Soft rolling powder micro-bumps + groomed snowcat corduroy grooves near trails
-      float onTrail = uGroomed*(1.-smoothstep(10.,30.,vTrailDist*uMeters));
+      float lateral = vTrailDist.x*uMeters;
+      float onTrail = uGroomed*(1.-smoothstep(14.,18.,vTrailDist.y*uMeters));
       vec2 snow = vPos.xz*uMeters;
       float cordFade = 1.-smoothstep(2.,12.,dist*uMeters);
-      float corduroy = .5+.5*sin(dot(snow,vec2(45.,40.)));
+      float corduroy = .5+.5*sin(lateral*58.);
       float windRipple = noise(snow)*.45+noise(snow*.15)*.55;
 
       // Perturb lighting normal gently for tactile corduroy & wind-sculpted powder
@@ -365,7 +366,7 @@
       snowBase *= 1.0 - onTrail * cordFade * (1.0 - corduroy) * 0.045;
       // Blend real dark Altai taiga forests & exposed rock ridges from satellite image
       vec3 forestCol = sat * mix(uSnowShad, uSnowSun, 0.55) * 1.15;
-      vec3 col = mix(snowBase, forestCol, isForest * 0.80);
+      vec3 col = mix(snowBase, forestCol, isForest * 0.80 * (1.-onTrail));
 
       // Warm grazing-angle golden sunset specular sheen across the snow slope!
       vec3 H = normalize(L + V);
@@ -589,7 +590,11 @@
     // Dynamic state
     let meta = DEFAULT_META;
     let demW = 256, demH = 256;
-    let eleGrid = null, slopeGrid = null;
+    let eleGrid = null;
+    const subdivisions = 8, stride = subdivisions + 1;
+    const tileSize = stride * stride, batchSize = Math.floor(65535 / tileSize);
+    const pisteTiles = new Map();
+    let pisteVbo, pisteIbo;
     let worldW = 2.0, worldD = 2.0455, metersPerUnit = 4240.38;
     const RELIEF = 1;
     let netVbo = null, netCount = 0, progNet = null;
@@ -660,6 +665,10 @@
         zM / metersPerUnit
       ];
     }
+    function triangle(grid, i, width, tx, ty) {
+      const a = grid[i], b = grid[i+1], c = grid[i+width], d = grid[i+width+1];
+      return tx+ty <= 1 ? a+(b-a)*tx+(c-a)*ty : d+(c-d)*(1-tx)+(b-d)*(1-ty);
+    }
     function sampleEleOnly(xM, zM) {
       const u = Math.max(0.001, Math.min(0.999, xM / meta.meters.width + 0.5));
       const v = Math.max(0.001, Math.min(0.999, zM / meta.meters.height + 0.5));
@@ -667,24 +676,17 @@
       const x0 = Math.floor(fx), y0 = Math.floor(fy);
       const tx = fx - x0, ty = fy - y0;
       const i00 = y0 * demW + x0;
-      // Interpolate on the exact triangle used by buildTerrainMesh.
-      const a = eleGrid[i00], b = eleGrid[i00+1], c = eleGrid[i00+demW], d = eleGrid[i00+demW+1];
-      return tx+ty <= 1 ? a+(b-a)*tx+(c-a)*ty : d+(c-d)*(1-tx)+(b-d)*(1-ty);
+      const tile = pisteTiles.get(i00);
+      if (!tile) return triangle(eleGrid, i00, demW, tx, ty);
+      const x = tx*subdivisions, y = ty*subdivisions, i = Math.floor(x), j = Math.floor(y);
+      return triangle(tile.heights, j*stride+i, stride, x-i, y-j);
     }
     function sampleDem(xM, zM) {
-      const u = Math.max(0.002, Math.min(0.998, xM / meta.meters.width + 0.5));
-      const v = Math.max(0.002, Math.min(0.998, zM / meta.meters.height + 0.5));
-      const fx = u * (demW - 1), fy = v * (demH - 1);
-      const x0 = Math.floor(fx), y0 = Math.floor(fy);
-      const tx = fx - x0, ty = fy - y0;
-      const i00 = y0 * demW + x0;
       const ele = sampleEleOnly(xM,zM);
-      const slope = (slopeGrid[i00] * (1 - tx) + slopeGrid[i00 + 1] * tx) * (1 - ty) +
-                    (slopeGrid[i00 + demW] * (1 - tx) + slopeGrid[i00 + demW + 1] * tx) * ty;
-      const eps = 18;
+      const eps = pisteTiles.size ? 3 : 18;
       const gx = (sampleEleOnly(xM + eps, zM) - sampleEleOnly(xM - eps, zM)) / (2 * eps);
       const gz = (sampleEleOnly(xM, zM + eps) - sampleEleOnly(xM, zM - eps)) / (2 * eps);
-      return { ele, gx, gz, slope };
+      return { ele, gx, gz, slope: Math.atan(Math.hypot(gx,gz))*180/Math.PI };
     }
 
     function distToTrailsM(xM, zM) {
@@ -721,7 +723,7 @@
 
     function buildTerrainMesh() {
       const N = demW;
-      // 10 floats/vert: x,y,z, u,v, nx,ny,nz, eleM, trailDistWorld
+      // 10 floats/vert: x,y,z, u,v, nx,ny,nz, eleM, lateral offset
       const verts = new Float32Array(N * N * 10);
       const dxW = worldW / (N - 1), dzW = worldD / (N - 1);
       const hArr = new Float32Array(N * N);
@@ -739,31 +741,20 @@
 
       let p = 0;
       for (let j = 0; j < N; j++) {
-        const v = j / (N - 1), z = (v - 0.5) * worldD, zM = (v - 0.5) * meta.meters.height;
+        const v = j / (N - 1), z = (v - 0.5) * worldD;
         for (let i = 0; i < N; i++) {
-          const u = i / (N - 1), x = (u - 0.5) * worldW, xM = (u - 0.5) * meta.meters.width;
+          const u = i / (N - 1), x = (u - 0.5) * worldW;
           const idx = j * N + i;
           const y = hArr[idx];
           const hL = hArr[j * N + Math.max(0, i - 1)], hR = hArr[j * N + Math.min(N - 1, i + 1)];
           const hU = hArr[Math.max(0, j - 1) * N + i], hD = hArr[Math.min(N - 1, j + 1) * N + i];
           let nx = -(hR - hL) / (2 * dxW), ny = 1.0, nz = -(hD - hU) / (2 * dzW);
           const nl = Math.hypot(nx, ny, nz) || 1;
-          const td = Math.min(180, distToTrailsM(xM, zM)) / metersPerUnit;
           verts[p++] = x; verts[p++] = y; verts[p++] = z;
           verts[p++] = u; verts[p++] = v;
           verts[p++] = nx / nl; verts[p++] = ny / nl; verts[p++] = nz / nl;
           verts[p++] = eleArr[idx];
-          verts[p++] = td;
-        }
-      }
-
-      const idx = new Uint16Array((N - 1) * (N - 1) * 6);
-      let ip = 0;
-      for (let j = 0; j < N - 1; j++) {
-        for (let i = 0; i < N - 1; i++) {
-          const a = j * N + i, b = a + 1, c = a + N, d = c + 1;
-          idx[ip++] = a; idx[ip++] = c; idx[ip++] = b;
-          idx[ip++] = b; idx[ip++] = c; idx[ip++] = d;
+          verts[p++] = 180 / metersPerUnit;
         }
       }
 
@@ -771,9 +762,37 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, terrainVbo);
       gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
       terrainIbo = gl.createBuffer();
+      pisteVbo = gl.createBuffer();
+      pisteIbo = gl.createBuffer();
+      // Reuse one 16-bit index buffer for successive batches, including in WebGL 1.
+      const indices = new Uint16Array(batchSize * subdivisions * subdivisions * 6);
+      let n = 0;
+      for (let k=0; k<batchSize; k++) {
+        for (let j=0; j<subdivisions; j++) for (let i=0; i<subdivisions; i++) {
+          const a = k*tileSize + j*stride+i, c = a+stride;
+          indices[n++]=a; indices[n++]=c; indices[n++]=a+1;
+          indices[n++]=a+1; indices[n++]=c; indices[n++]=c+1;
+        }
+      }
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, pisteIbo);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+    }
+
+    function updateGroundIndices() {
+      const N = demW, idx = new Uint16Array((N - 1) * (N - 1) * 6);
+      let ip = 0;
+      for (let j = 0; j < N - 1; j++) {
+        for (let i = 0; i < N - 1; i++) {
+          const a = j * N + i, b = a + 1, c = a + N, d = c + 1;
+          if (pisteTiles.has(a)) continue;
+          idx[ip++] = a; idx[ip++] = c; idx[ip++] = b;
+          idx[ip++] = b; idx[ip++] = c; idx[ip++] = d;
+        }
+      }
+
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, terrainIbo);
-      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
-      terrainIdxCount = idx.length;
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx.subarray(0,ip), gl.STATIC_DRAW);
+      terrainIdxCount = ip;
     }
 
     function addTri(arr, a, b, c, col) {
@@ -848,15 +867,99 @@
         }
       });
 
-      propsVbo = gl.createBuffer();
+      if (!propsVbo) propsVbo = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, propsVbo);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
       propsCount = verts.length / 6;
     }
 
-    // Decorative resort fencing. Only the centreline comes from OSM.
-    // Follow both piste edges continuously, including the last partial panel.
-    function buildNets() {
+    function gradePiste(length, along) {
+      const dx = meta.meters.width/(demW-1), dz = meta.meters.height/(demH-1);
+      const x0 = -meta.meters.width/2, z0 = -meta.meters.height/2;
+      const count = Math.ceil(length/5), step = length/count;
+      const profile = [];
+      // Read the unmodified DEM first. Each cross section has longitudinal grade only.
+      for (let k=0; k<=count; k++) {
+        const [x,z] = along(k*step);
+        profile.push({x,z,ele:sampleEleOnly(x,z)});
+      }
+      // A coarse hillside DEM can put a switchback uphill. Split the correction
+      // between cut and fill, anchoring both ends and retaining the downhill pitch.
+      const top = profile[0].ele, bottom = profile[count].ele;
+      const fall = Math.min(.02*step, (top-bottom)/count);
+      let low = top, high = bottom+count*fall;
+      for (let k=0; k<=count; k++) {
+        low = Math.min(low,profile[k].ele+k*fall);
+        profile[k].low = Math.max(bottom+count*fall,low);
+      }
+      for (let k=count; k>=0; k--) {
+        high = Math.max(high,profile[k].ele+k*fall);
+        profile[k].ele = (profile[k].low+Math.min(top,high))/2-k*fall;
+      }
+      for (let k=0; k<=count; k++) {
+        const p = profile[k], a = profile[Math.max(0,k-2)], b = profile[Math.min(count,k+2)];
+        const span = Math.hypot(b.x-a.x,b.z-a.z) || 1;
+        p.tx = (b.x-a.x)/span;
+        p.tz = (b.z-a.z)/span;
+        p.grade = (b.ele-a.ele)/span;
+        const cx = Math.floor((p.x-x0)/dx), cz = Math.floor((p.z-z0)/dz);
+        for (let j=Math.max(0,cz-2); j<=Math.min(demH-2,cz+2); j++) {
+          for (let i=Math.max(0,cx-2); i<=Math.min(demW-2,cx+2); i++) {
+            const edgeX = Math.max(0,Math.abs(x0+(i+.5)*dx-p.x)-dx/2);
+            const edgeZ = Math.max(0,Math.abs(z0+(j+.5)*dz-p.z)-dz/2);
+            if (edgeX*edgeX+edgeZ*edgeZ > 60*60) continue;
+            const key = j*demW+i;
+            if (!pisteTiles.has(key)) pisteTiles.set(key,{points:[], heights:new Float32Array(tileSize)});
+            pisteTiles.get(key).points.push(p);
+          }
+        }
+      }
+      const verts = new Float32Array(pisteTiles.size*tileSize*10);
+      let v = 0;
+      for (const [key,tile] of pisteTiles) {
+        const col = key%demW, row = Math.floor(key/demW);
+        for (let j=0; j<stride; j++) for (let i=0; i<stride; i++) {
+          const u = i/subdivisions, w = j/subdivisions;
+          const x = x0+(col+u)*dx, z = z0+(row+w)*dz;
+          const raw = triangle(eleGrid,key,demW,u,w);
+          // Blend nearby tangent planes through bends, then feather the cut/fill
+          // outside the nets. The original triangles remain intact beyond 44 m.
+          let min2 = Infinity, sum = 0, h = 0, lateral = 0;
+          for (const p of tile.points) {
+            const rx = x-p.x, rz = z-p.z, r2 = rx*rx+rz*rz;
+            if (r2 > 60*60) continue;
+            min2 = Math.min(min2,r2);
+            const weight = Math.exp(-r2/(2*6*6)); // 6 m smoothing along the run
+            sum += weight;
+            h += weight*(p.ele+p.grade*(rx*p.tx+rz*p.tz));
+            lateral += weight*(rz*p.tx-rx*p.tz);
+          }
+          const t = Math.min(1,Math.max(0,(Math.sqrt(min2)-17)/27));
+          const ele = t===1 ? raw : raw+(h/sum-raw)*(1-t*t*(3-2*t));
+          tile.heights[j*stride+i] = ele;
+          verts[v] = x/metersPerUnit;
+          verts[v+1] = (ele-meta.dem.minEle)*RELIEF/metersPerUnit;
+          verts[v+2] = z/metersPerUnit;
+          verts[v+3] = (col+u)/(demW-1);
+          verts[v+4] = (row+w)/(demH-1);
+          verts[v+8] = ele;
+          verts[v+9] = (min2<22*22 ? lateral/sum : 24)/metersPerUnit;
+          v += 10;
+        }
+        tile.points = null;
+      }
+      // Normals use the same finished triangles as the board and camera.
+      for (let k=0; k<verts.length; k+=10) {
+        const {gx,gz} = sampleDem(verts[k]*metersPerUnit,verts[k+2]*metersPerUnit);
+        const inv = 1/Math.hypot(gx,1,gz);
+        verts[k+5] = -gx*inv; verts[k+6] = inv; verts[k+7] = -gz*inv;
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER,pisteVbo);
+      gl.bufferData(gl.ARRAY_BUFFER,verts,gl.STATIC_DRAW);
+    }
+
+    // Only the centreline comes from OSM. Width, grading and nets are simulated.
+    function buildPiste() {
       netCount = 0;
       if (SIM_ROUTES[rider.routeIdx].diff === '野雪' || activeRoutePts.length < 2) return;
       const run = [0], vertices = [];
@@ -872,6 +975,7 @@
         const t = (d-run[j-1]) / (run[j]-run[j-1]);
         return [a.xM+(b.xM-a.xM)*t, a.zM+(b.zM-a.zM)*t];
       }
+      gradePiste(length, along);
       function edge(d, side) {
         const [x,z] = along(d), a = along(d-10), b = along(d+10);
         const dx = b[0]-a[0], dz = b[1]-a[1];
@@ -1029,7 +1133,8 @@
       rider.routeIdx = ((idx % SIM_ROUTES.length) + SIM_ROUTES.length) % SIM_ROUTES.length;
       const rt = SIM_ROUTES[rider.routeIdx];
       routeSelect.value = rider.routeIdx;
-      container.querySelector('#simRouteInfo').textContent = rt.desc + (rt.diff === '野雪' ? ' · 无红网' : ' · 模拟红网');
+      container.querySelector('#simRouteInfo').textContent = rt.desc + (rt.diff === '野雪' ? ' · 自然坡面 · 无红网' : ' · 模拟整坡与红网');
+      pisteTiles.clear();
       activeRoutePts.length = 0;
       rt.ways.forEach(wid => {
         const feat = osmData.features.find(f => f.id === wid);
@@ -1047,7 +1152,12 @@
       routePath = new Path2D();
       for (const p of activeRoutePts) routePath.lineTo(p.xM,p.zM);
       lastMapTime = -Infinity;
-      if (gl) { buildRouteFlags(); buildNets(); }
+      if (gl) {
+        buildPiste();
+        updateGroundIndices();
+        buildLiftProps();
+        buildRouteFlags();
+      }
       resetRider();
       syncUiSelections();
     }
@@ -1576,12 +1686,22 @@
       const aN = gl.getAttribLocation(progTerrain, 'aNorm');
       const aE = gl.getAttribLocation(progTerrain, 'aEle');
       const aD = gl.getAttribLocation(progTerrain, 'aTrailDist');
-      gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, sT, 0);
-      gl.enableVertexAttribArray(aU); gl.vertexAttribPointer(aU, 2, gl.FLOAT, false, sT, 12);
-      gl.enableVertexAttribArray(aN); gl.vertexAttribPointer(aN, 3, gl.FLOAT, false, sT, 20);
-      gl.enableVertexAttribArray(aE); gl.vertexAttribPointer(aE, 1, gl.FLOAT, false, sT, 32);
-      gl.enableVertexAttribArray(aD); gl.vertexAttribPointer(aD, 1, gl.FLOAT, false, sT, 36);
-      gl.drawElements(gl.TRIANGLES, terrainIdxCount, gl.UNSIGNED_SHORT, 0);
+      const drawGround = (offset, count) => {
+        gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, sT, offset);
+        gl.enableVertexAttribArray(aU); gl.vertexAttribPointer(aU, 2, gl.FLOAT, false, sT, offset+12);
+        gl.enableVertexAttribArray(aN); gl.vertexAttribPointer(aN, 3, gl.FLOAT, false, sT, offset+20);
+        gl.enableVertexAttribArray(aE); gl.vertexAttribPointer(aE, 1, gl.FLOAT, false, sT, offset+32);
+        gl.enableVertexAttribArray(aD); gl.vertexAttribPointer(aD, 1, gl.FLOAT, false, sT, offset+36);
+        gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+      };
+      drawGround(0,terrainIdxCount);
+      if (pisteTiles.size) {
+        gl.bindBuffer(gl.ARRAY_BUFFER,pisteVbo);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,pisteIbo);
+        for (let k=0; k<pisteTiles.size; k+=batchSize) {
+          drawGround(k*tileSize*sT, Math.min(batchSize,pisteTiles.size-k)*subdivisions*subdivisions*6);
+        }
+      }
 
       // 3. 3D Lift Towers/Cables, Trail Slalom Flags, Snow Carve Track, and Board Nose / Rider
       gl.enable(gl.BLEND);
@@ -1891,12 +2011,9 @@
         octx.drawImage(demImg, 0, 0, demW, demH);
         const raw = octx.getImageData(0, 0, demW, demH).data;
         eleGrid = new Float32Array(demW * demH);
-        slopeGrid = new Float32Array(demW * demH);
         const minE = meta.dem.minEle, spanE = meta.dem.maxEle - minE;
-        const slopeMax = meta.dem.slopeMaxDeg || 60;
         for (let i = 0, p = 0; i < eleGrid.length; i++, p += 4) {
           eleGrid[i] = minE + ((raw[p] * 256 + raw[p + 1]) / 65535.0) * spanE;
-          slopeGrid[i] = (raw[p + 2] / 255.0) * slopeMax;
         }
 
         parseOsm();
@@ -1916,7 +2033,6 @@
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
 
         buildTerrainMesh();
-        buildLiftProps();
 
         satTex = gl.createTexture();
         gl.bindTexture(gl.TEXTURE_2D, satTex);
