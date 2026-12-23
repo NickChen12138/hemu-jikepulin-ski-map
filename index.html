@@ -128,8 +128,8 @@
   @media (max-width: 440px) {
     .dock button { flex-direction: column; gap: 2px; font-size: 12px; min-height: 50px; }
   }
-  .app-shell[data-view=sim] :is(.regions, #focusHud, #teleBar) { display: none !important; }
-  /* Hallmark · locked tokens for V6 Cinematic Alpine Simulator (extracted from reference screenshots) */
+  .app-shell[data-view=sim] { display: block; padding: 0; }
+  .app-shell[data-view=sim] :is(.app-header, .dock, .regions, #focusHud, #teleBar) { display: none !important; }
   #simView {
     --sim-gold: #e5c687;
     --sim-gold-dim: rgba(229, 198, 135, 0.45);
@@ -138,14 +138,18 @@
     --sim-ink: #f8f6f0;
     --sim-ink-soft: rgba(248, 246, 240, 0.76);
     --sim-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
-    grid-area: content;
+    --sim-gap: clamp(10px, min(3dvh, 4vw), 24px);
+    --sim-top: max(var(--sim-gap), env(safe-area-inset-top));
+    --sim-bottom: max(var(--sim-gap), env(safe-area-inset-bottom));
+    --sim-left: max(var(--sim-gap), env(safe-area-inset-left));
+    --sim-right: max(var(--sim-gap), env(safe-area-inset-right));
+    height: 100%;
     position: relative;
     min-height: 0;
     overflow: hidden;
     background: #10151e;
     color: var(--sim-ink);
     user-select: none;
-    touch-action: none;
   }
   .sim-canvas {
     position: absolute;
@@ -170,241 +174,87 @@
     z-index: 2;
   }
 
-  /* Editorial In-Ride HUD (Top-Left Speed + Vertical Gold Hairline + Trail Meta) */
-  .sim-hud-top-left {
+  /* Keep the snow full bleed and only inset touch targets. */
+  .sim-hud-top-left, .sim-hud-top-right {
     position: absolute;
-    left: clamp(14px, 3vw, 34px);
-    top: clamp(14px, 2.5vw, 28px);
-    z-index: 4;
-    display: flex;
-    align-items: flex-start;
-    gap: 16px;
-    pointer-events: none;
-    text-shadow: 0 2px 12px rgba(10, 14, 22, 0.55);
-  }
-  .sim-speed-block {
-    display: flex;
-    flex-direction: column;
-    min-width: 82px;
-  }
-  .sim-speed-num {
-    font-family: var(--sim-serif);
-    font-size: clamp(44px, 6.5vw, 66px);
-    font-weight: 400;
-    line-height: 0.92;
-    letter-spacing: -0.02em;
-    color: var(--sim-ink);
-    font-variant-numeric: tabular-nums;
-  }
-  .sim-speed-unit {
-    margin-top: 4px;
-    font-size: 12px;
-    letter-spacing: 0.22em;
-    color: var(--sim-ink-soft);
-  }
-  .sim-drop-line {
-    margin-top: 6px;
-    font-family: var(--sim-serif);
-    font-size: 13px;
-    letter-spacing: 0.12em;
-    color: var(--sim-ink-soft);
-    font-variant-numeric: tabular-nums;
-  }
-  .sim-prog-track {
-    margin-top: 5px;
-    width: 82px;
-    height: 2px;
-    background: rgba(255, 255, 255, 0.24);
-    border-radius: 2px;
-    overflow: hidden;
-  }
-  .sim-prog-fill {
-    height: 100%;
-    width: 12%;
-    background: var(--sim-gold);
-    transition: width 180ms linear;
-  }
-  .sim-meta-block {
-    padding-left: 14px;
-    border-left: 1px solid var(--sim-gold-dim);
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-  .sim-alt-line {
-    font-family: var(--sim-serif);
-    font-size: 12.5px;
-    letter-spacing: 0.06em;
-    color: var(--sim-ink-soft);
-    font-variant-numeric: tabular-nums;
-  }
-  .sim-trail-title {
-    font-family: var(--sim-serif);
-    font-size: clamp(22px, 3vw, 30px);
-    font-weight: 500;
-    line-height: 1.15;
-    color: var(--sim-ink);
-  }
-  .sim-slope-line, .sim-prog-line, .sim-flag-line {
-    font-family: var(--sim-serif);
-    font-size: 13px;
-    color: var(--sim-ink-soft);
-    font-variant-numeric: tabular-nums;
-  }
-  .sim-flag-line { color: var(--sim-gold); }
-
-  /* Top-Right Frosted Utility Pill + Sunset Clock */
-  .sim-hud-top-right {
-    position: absolute;
-    right: clamp(14px, 3vw, 30px);
-    top: clamp(14px, 2.5vw, 24px);
+    top: var(--sim-top);
     z-index: 5;
     display: flex;
-    flex-direction: column;
-    align-items: flex-end;
+    align-items: center;
+    color: white;
+    border-radius: 24px;
+    background: rgba(16,24,38,.64);
+    backdrop-filter: blur(10px);
+    font-variant-numeric: tabular-nums;
+  }
+  .sim-hud-top-left {
+    left: var(--sim-left);
+    pointer-events: none;
+    padding: 5px 14px;
     gap: 10px;
   }
-  .sim-top-pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 4px 8px;
-    gap: 4px;
-    border-radius: 999px;
-    background: var(--sim-glass);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    backdrop-filter: blur(12px);
+  .sim-speed-block { display: grid; text-align: center; line-height: 1; gap: 2px; }
+  .sim-speed-num { font-size: 23px; font-weight: 650; letter-spacing: -.04em; }
+  .sim-speed-unit { font-size: 9px; letter-spacing: .08em; }
+  .sim-meta-block {
+    border-left: 1px solid var(--sim-gold-dim);
+    padding-left: 10px;
+    line-height: 1.35;
+    max-width: min(40vw, 190px);
   }
+  .sim-trail-title { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sim-bearing { display: flex; align-items: center; gap: 3px; font-size: 11px; color: #ffe5b4; }
+  #simDirArrow { width: 13px; height: 13px; transition: transform 120ms linear; }
+  .sim-hud-top-right { right: var(--sim-right); }
   .sim-icon-btn {
-    width: 40px; height: 40px;
+    width: 46px;
+    height: 46px;
     border-radius: 50%;
+    background: none;
     border: 0;
-    background: transparent;
-    color: var(--sim-ink);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 150ms ease, color 150ms ease;
+    color: inherit;
+    display: grid;
+    place-items: center;
   }
-  .sim-icon-btn:hover { background: rgba(255, 255, 255, 0.12); }
-  .sim-icon-btn.is-on { color: var(--sim-gold); }
-  .sim-env-clock {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    padding-right: 10px;
-    border-right: 1px solid var(--sim-gold-dim);
-    background: transparent;
-    border-top: 0; border-bottom: 0; border-left: 0;
-    color: var(--sim-ink);
-    text-shadow: 0 2px 10px rgba(10, 14, 22, 0.55);
-  }
-  .sim-clock-num {
-    font-family: var(--sim-serif);
-    font-size: 24px;
-    line-height: 1.05;
-    letter-spacing: 0.04em;
-    font-variant-numeric: tabular-nums;
-  }
-  .sim-clock-weather {
-    font-family: var(--sim-serif);
-    font-size: 12.5px;
-    letter-spacing: 0.08em;
-    color: var(--sim-ink-soft);
-  }
+  .sim-icon-btn .ui-ico { width: 20px; height: 20px; }
+  .sim-icon-btn:hover { background: rgba(255,255,255,.14); }
+  #simView.is-clean :is(.sim-hud-top-left,.sim-circle-cluster,.sim-board-nose-wrap,.sim-air-badge) { display: none; }
+  #simView.is-clean .sim-hud-top-right { background: rgba(16,24,38,.36); }
+  #simBtnClean[aria-pressed=false] .eye-slash { display: none; }
+  #simBtnClean[aria-pressed=true] { color: #ffe1a7; }
 
-  /* Contextual Air / Danger / Drag Hint Badges */
-  .sim-air-badge {
+  /* Keep warnings readable even when the riding controls are hidden. */
+  .sim-air-badge, .sim-alert {
     position: absolute;
-    left: 50%; top: 18%;
+    left: 50%;
+    top: calc(var(--sim-top) + 54px);
     transform: translateX(-50%);
     z-index: 6;
-    padding: 6px 16px;
-    border-radius: 999px;
+    padding: 5px 12px;
+    border-radius: 16px;
     background: var(--sim-glass-strong);
-    border: 1px solid var(--sim-gold);
     color: var(--sim-gold);
-    font-family: var(--sim-serif);
-    font-size: 14px;
-    letter-spacing: 0.08em;
-    pointer-events: none;
-  }
-  .sim-alert {
-    position: absolute;
-    left: 50%; top: 10%;
-    transform: translateX(-50%);
-    z-index: 6;
-    padding: 6px 14px;
-    border-radius: 999px;
-    background: rgba(120, 22, 24, 0.86);
-    border: 1px solid rgba(252, 165, 165, 0.7);
-    color: #fef2f2;
     font-size: 13px;
-    font-weight: 600;
     pointer-events: none;
     white-space: nowrap;
   }
-  .sim-drag-hint {
-    position: absolute;
-    left: 50%; bottom: 20px;
-    transform: translateX(-50%);
-    z-index: 5;
-    padding: 6px 16px;
-    border-radius: 999px;
-    background: var(--sim-glass);
-    color: var(--sim-ink-soft);
-    font-family: var(--sim-serif);
-    font-size: 13px;
-    letter-spacing: 0.06em;
-    backdrop-filter: blur(8px);
-    pointer-events: none;
-    white-space: nowrap;
+  .sim-alert { background: rgba(120,22,24,.92); color: #fff; font-weight: 600; }
+  .sim-alert:not([hidden]) + .sim-air-badge { display: none; }
+  @media (min-width: 860px) {
+    .sim-air-badge, .sim-alert { top: calc(var(--sim-top) + 8px); }
   }
-
-  /* Bottom-Left Return Lift Pill & Bottom-Right Circular Frosted Action Cluster (Matches IMG_8731 & IMG_8728!) */
-  .sim-lift-pill {
-    position: absolute;
-    left: clamp(14px, 3vw, 32px);
-    bottom: clamp(18px, 3vw, 30px);
-    z-index: 5;
-    min-height: 44px;
-    padding: 0 22px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    background: var(--sim-glass);
-    color: var(--sim-ink);
-    font-family: var(--sim-serif);
-    font-size: 14px;
-    letter-spacing: 0.14em;
-    backdrop-filter: blur(10px);
-  }
-  .sim-lift-pill:hover { background: rgba(34, 40, 54, 0.78); }
-
   .sim-circle-cluster {
     position: absolute;
-    right: clamp(14px, 3vw, 32px);
-    bottom: clamp(16px, 3vw, 28px);
+    right: var(--sim-right);
+    bottom: var(--sim-bottom);
     z-index: 5;
     display: grid;
     grid-template-columns: auto auto;
-    grid-template-rows: auto auto auto;
+    grid-template-rows: auto auto;
     gap: 10px 12px;
     align-items: center;
     justify-items: center;
   }
-  .sim-dir-circle {
-    grid-column: 2; grid-row: 1;
-    width: 44px; height: 44px;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    background: var(--sim-glass);
-    color: var(--sim-ink);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    backdrop-filter: blur(10px);
-    pointer-events: none;
-  }
-  .sim-dir-circle svg { transition: transform 120ms linear; }
   .sim-act-circle {
     border-radius: 50%;
     border: 1px solid rgba(255, 255, 255, 0.24);
@@ -419,12 +269,12 @@
   }
   .sim-act-circle:active, .sim-act-circle.pressed { transform: scale(0.93); }
   .sim-act-circle.brake {
-    grid-column: 1; grid-row: 2;
+    grid-column: 1; grid-row: 1;
     width: 56px; height: 56px;
     font-size: 13.5px;
   }
   .sim-act-circle.boost {
-    grid-column: 1; grid-row: 3;
+    grid-column: 1; grid-row: 2;
     width: 60px; height: 60px;
     font-size: 14px;
     background: rgba(235, 202, 138, 0.88);
@@ -433,7 +283,7 @@
     font-weight: 700;
   }
   .sim-act-circle.jump {
-    grid-column: 2; grid-row: 2 / span 2;
+    grid-column: 2; grid-row: 1 / span 2;
     width: 74px; height: 74px;
     font-size: 20px;
   }
@@ -446,7 +296,9 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: clamp(20px, 6vw, 72px);
+    padding: max(20px,var(--sim-top)) max(6vw,var(--sim-right)) max(20px,var(--sim-bottom)) max(6vw,var(--sim-left));
+    overflow-y: auto;
+    justify-content: safe center;
     background: linear-gradient(115deg, rgba(12, 16, 24, 0.86) 0%, rgba(16, 20, 30, 0.56) 58%, rgba(18, 22, 32, 0.28) 100%);
     backdrop-filter: blur(3px);
   }
@@ -472,13 +324,6 @@
     letter-spacing: 0.08em;
     line-height: 1.1;
     color: var(--sim-ink);
-  }
-  .sim-launch-sub {
-    margin-top: 10px;
-    font-family: var(--sim-serif);
-    font-size: 15px;
-    letter-spacing: 0.06em;
-    color: var(--sim-ink-soft);
   }
   .sim-launch-pills {
     margin-top: 22px;
@@ -539,54 +384,44 @@
     letter-spacing: 0.06em;
   }
 
-  /* Cinematic PAUSED · 暂停 + 雪场衣橱 Modal (Matches IMG_8732!) */
+  /* Pause actions stay reachable while only the selected pane scrolls. */
   .sim-pause-modal {
     position: absolute;
     inset: 0;
     z-index: 12;
     display: grid;
-    grid-template-columns: 180px minmax(0, 1fr);
-    gap: 20px;
-    padding: clamp(16px, 3vw, 32px);
-    background: rgba(11, 16, 26, 0.90);
-    backdrop-filter: blur(18px);
-    overflow: auto;
+    grid-template-rows: auto auto minmax(0,1fr);
+    padding: var(--sim-top) var(--sim-right) var(--sim-bottom) var(--sim-left);
+    background: rgba(11,16,26,.91);
+    backdrop-filter: blur(16px);
   }
-  .sim-pause-nav {
+  .sim-pause-modal > * { width: min(100%, 860px); margin-inline: auto; }
+  .sim-pause-actions, .sim-pause-nav {
     display: flex;
-    flex-direction: column;
-    gap: 6px;
-    border-right: 1px solid rgba(255, 255, 255, 0.10);
-    padding-right: 16px;
+    align-items: center;
+    gap: 4px;
+    border-bottom: 1px solid rgba(255,255,255,.16);
   }
-  .sim-pause-kicker {
-    font-size: 12px;
-    letter-spacing: 0.22em;
-    color: var(--sim-ink-soft);
-    margin-bottom: 6px;
-  }
-  .sim-pause-nav button {
-    min-height: 40px;
-    padding: 0 8px;
+  .sim-pause-actions { padding-bottom: 8px; }
+  .sim-pause-actions button, .sim-pause-nav button, #simBtnBack {
+    font-size: 14px;
+    min-height: 44px;
+    padding: 0 clamp(6px,2vw,18px);
+    background: none;
     border: 0;
-    background: transparent;
-    color: var(--sim-ink-soft);
-    text-align: left;
-    font-family: var(--sim-serif);
-    font-size: 16px;
-    letter-spacing: 0.08em;
-    border-radius: 8px;
+    border-radius: 12px;
+    color: var(--sim-ink);
+    white-space: nowrap;
   }
-  .sim-pause-nav button:hover { color: var(--sim-ink); background: rgba(255, 255, 255, 0.05); }
-  .sim-pause-nav button.active { color: var(--sim-gold); }
-  .sim-pause-nav hr { border: 0; border-top: 1px solid rgba(255, 255, 255, 0.10); margin: 6px 0; }
-  .sim-pause-body {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    min-width: 0;
-    overflow: auto;
-  }
+  .sim-pause-actions button:hover, .sim-pause-nav button:hover, #simBtnBack:hover { background: rgba(255,255,255,.12); }
+  #simBtnResume { margin-right: auto; background: var(--sim-gold); color: #161d29; font-weight: 650; border-radius: 24px; }
+  .sim-pause-nav button { flex: 1; color: var(--sim-ink-soft); border-radius: 0; }
+  .sim-pause-nav button.active { color: var(--sim-gold); box-shadow: inset 0 -2px var(--sim-gold); }
+  .sim-pause-body { min-width: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 0; }
+  .sim-stats { display: flex; gap: 4px 16px; flex-wrap: wrap; color: var(--sim-ink-soft); font-size: 12px; margin-top: 14px; }
+  #simBtnSound { margin-top: 12px; flex-direction: row; align-items: center; }
+  #simBtnSound.is-on { color: var(--sim-gold); border-color: currentColor; }
+  #simBtnBack { position: absolute; top: var(--sim-top); right: var(--sim-right); display: flex; align-items: center; gap: 4px; background: var(--sim-glass); }
   .sim-pane-title {
     font-family: var(--sim-serif);
     font-size: 20px;
@@ -633,7 +468,7 @@
   }
   .sim-choice-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
     gap: 10px;
   }
   .sim-choice-card {
@@ -669,11 +504,8 @@
   .sim-choice-row em { font-style: normal; font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--sim-gold-dim); color: var(--sim-gold); flex-shrink: 0; }
   .sim-choice-row.active { border-color: var(--sim-gold); background: rgba(229, 198, 135, 0.14); }
 
-  /* Hide ride HUD cleanly while launch curtain is open */
-  #simView:not(.is-riding) :is(.sim-hud-top-left, .sim-hud-top-right, .sim-lift-pill, .sim-circle-cluster, .sim-board-nose-wrap) {
-    opacity: 0;
-    pointer-events: none;
-  }
+  #simView:not(.is-riding) :is(.sim-hud-top-left, .sim-hud-top-right, .sim-alert, .sim-air-badge, .sim-circle-cluster, .sim-board-nose-wrap),
+  #simView.is-paused :is(.sim-hud-top-left, .sim-hud-top-right, .sim-circle-cluster) { display: none; }
   .sim-board-nose-wrap {
     position: absolute;
     left: 50%;
@@ -686,36 +518,78 @@
   }
 
   @media (max-width: 680px) {
-    .sim-hud-top-left { gap: 8px; left: 10px; top: 10px; }
-    .sim-speed-block { min-width: 58px; }
-    .sim-speed-num { font-size: 38px; }
-    .sim-prog-track { width: 58px; }
-    .sim-meta-block { padding-left: 8px; max-width: 146px; }
-    .sim-trail-title { font-size: 19px; }
-    .sim-alt-line, .sim-slope-line, .sim-prog-line, .sim-flag-line { font-size: 11.5px; }
-    .sim-hud-top-right { right: 10px; top: 10px; gap: 6px; }
-    .sim-top-pill { padding: 2px 5px; gap: 1px; }
-    .sim-icon-btn { width: 34px; height: 34px; }
-    .sim-clock-num { font-size: 19px; }
-    .sim-pause-modal { grid-template-columns: 1fr; gap: 12px; }
-    .sim-pause-nav { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.12); padding-right: 0; padding-bottom: 10px; }
-    .sim-pause-nav hr, .sim-pause-kicker { display: none; }
     .sim-wardrobe-layout { grid-template-columns: 1fr; }
     .sim-avatar-stage { display: none; }
-    .sim-drag-hint { display: none; }
+    .sim-pause-actions button, .sim-pause-nav button { padding-inline: 5px; font-size: 13px; }
+    #simBtnResume { padding-inline: 10px; }
+    .sim-choice-grid { grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); }
   }
-  /* Phone Landscape full-bleed cinema mode (Matches IMG_8731 844x390!) */
-  @media (max-height: 460px) {
-    .app-shell[data-view=sim] .app-header { display: none; }
-    .sim-hud-top-right { gap: 4px; }
-    .sim-clock-num { font-size: 18px; }
-    .sim-circle-cluster { gap: 6px 8px; bottom: 10px; }
-    .sim-dir-circle { width: 34px; height: 34px; }
-    .sim-act-circle.brake { width: 46px; height: 46px; font-size: 12px; }
-    .sim-act-circle.boost { width: 48px; height: 48px; font-size: 12px; }
-    .sim-act-circle.jump { width: 60px; height: 60px; font-size: 17px; }
-    .sim-drag-hint { display: none; }
+  @media (max-height: 520px) {
+    .sim-launch-title { font-size: clamp(30px,10dvh,50px); }
+    .sim-launch-pills, .sim-launch-cta, .sim-launch-tip { margin-top: 10px; }
+    .sim-launch-tip { font-size: 12px; }
+    .sim-circle-cluster { gap: 8px; }
+    .sim-act-circle.brake, .sim-act-circle.boost { width: 50px; height: 50px; font-size: 13px; }
+    .sim-act-circle.jump { width: 62px; height: 62px; font-size: 17px; }
+    .sim-pause-body { padding-block: 10px; }
+    .sim-pane-title { font-size: 17px; }
   }
+  @media (orientation: landscape) and (max-height: 340px) {
+    .sim-launch-curtain { padding-block: var(--sim-top) var(--sim-bottom); }
+    .sim-launch-title { font-size: 30px; }
+    .sim-launch-tip { font-size: 11px; }
+  }
+  @media (max-width: 360px) {
+    .sim-meta-block { max-width: 33vw; }
+    .sim-hud-top-left { padding-inline: 10px; gap: 6px; }
+    .sim-pause-actions button, .sim-pause-nav button { font-size: 12px; }
+  }
+  .sim-mini {
+    position: absolute;
+    z-index: 4;
+    bottom: var(--sim-bottom);
+    left: var(--sim-left);
+    width: clamp(100px,28dvh,146px);
+    background: #1b2635;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,.7);
+    overflow: hidden;
+    color: white;
+    box-shadow: 0 2px 12px #0d15243b;
+  }
+  .sim-mini canvas, #simOverview { display: block; width: 100%; }
+  .sim-mini span { position: absolute; left: 6px; top: 4px; font-size: 10px; text-shadow: 0 1px 4px black; }
+  .sim-mini strong { display: block; padding: 3px 0; font-size: 11px; font-weight: 500; }
+  #simView:not(.is-riding) .sim-mini, #simView:is(.is-clean,.is-paused) .sim-mini { display: none; }
+  .sim-route-layout { display: grid; grid-template-columns: min(38%,310px) minmax(0,1fr); gap: 16px; align-items: start; }
+  .sim-overview-wrap { position: sticky; top: 0; text-align: center; font-size: 12px; color: var(--sim-ink-soft); }
+  #simOverview { border-radius: 12px; margin: auto auto 6px; max-width: max(155px,calc(140dvh - 260px)); }
+  .sim-overview-wrap strong { display: block; color: var(--sim-gold); }
+  #simLaunchRoute {
+    display: block; min-height: 44px; width: min(100%,300px); margin-top: 14px;
+    border: 1px solid var(--sim-gold-dim); border-radius: 12px; padding: 0 12px;
+    color: white; font-size: 15px; background: #18202ddd; color-scheme: dark;
+  }
+  #simRouteInfo { display: block; font-size: 12px; margin-top: 5px; color: var(--sim-ink-soft); }
+  @media (max-width: 540px) {
+    .sim-route-layout { grid-template-columns: 1fr; }
+    .sim-overview-wrap { position: static; }
+    #simOverview { max-width: 300px; }
+  }
+  @media (orientation: landscape) and (max-height: 440px) and (min-width: 480px) {
+    .sim-launch-curtain { display: grid; grid-template-columns: 1fr 1fr; align-content: center; gap: 6px 18px; }
+    .sim-launch-kicker, .sim-launch-title, #simLaunchRoute, #simRouteInfo { grid-column: 1; margin: 0; }
+    .sim-launch-pills, .sim-launch-cta, .sim-launch-tip { grid-column: 2; margin: 0; }
+    .sim-launch-pills { grid-row: 2; gap: 6px; align-self: end; }
+    .sim-launch-cta { grid-row: 3; margin-top: 6px; }
+    .sim-launch-tip { grid-row: 4; }
+    .sim-gold-seg button { padding-inline: clamp(8px,1.9vw,18px); }
+    .sim-launch-title { align-self: center; }
+    .sim-launch-kicker { margin-top: 20px; }
+  }
+  #simMapPin .gl3d-gps-dot { background: #ff5744; }
+  #simMapPin .gl3d-gps-tag { border-color: #ff9277; color: white; }
+  #simMapPin { z-index: 121; }
   .dock button:is([aria-pressed=true],[aria-expanded=true],.is-active) { color: var(--accent); background: var(--accent-soft); border-radius: var(--radius-md); }
   .app-shell:has(.is-rec) #tools { color: var(--ban-fg); }
   .app-shell:has(.is-rec) #tools::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
@@ -1284,7 +1158,7 @@
     background: oklch(0.16 0.024 252 / 0.96);
     border: 1px solid oklch(0.75 0.03 245 / 0.32);
     border-radius: var(--radius-md);
-    max-height: 220px;
+    max-height: min(220px, 100dvh - 204px);
     overflow: auto;
     box-shadow: var(--shadow-md);
     z-index: 20;
@@ -1722,7 +1596,8 @@
     .map-caption-pill, .legend-inline { display: none; }
     .canvas .seg-group { top: 4px; left: 4px; }
     .seg-btn { padding-inline: 6px; }
-    .osm-info-pill { top: 55px; max-width: 40%; }
+    .osm-info-pill { max-width: 40%; font-size: 11px; }
+    .osm-stage.show-ride .osm-info-pill { display: none; }
     .osm-legend { font-size: 10px; gap: 0; }
     .inspector-head { position: static; }
   }
@@ -1775,7 +1650,7 @@
   </nav>
   <div class="field-toolbar" id="toolPanel" hidden>
     <div class="toolbar-left">
-      <button class="ui-btn" id="btnSim" title="模拟从云霄峰经净泉谷滑回6索下站">
+      <button class="ui-btn" id="btnSim" title="选择起点并进入滑行模拟器">
         <svg class="ui-ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
         <span>模拟滑行</span>
       </button>
@@ -2218,6 +2093,11 @@
         <rect x="416" y="328" width="138" height="16" rx="8" class="rt-pill rt-pill-warn" /><text x="485" y="339" class="rt-txt">✕ 2450青格里检查口外全崩区</text>
       </g>
 
+      <g id="officialSimPin" style="display:none;pointer-events:none">
+        <circle r="9" fill="#ff5744" stroke="#fff" stroke-width="3"/>
+        <rect x="-47" y="-34" width="94" height="21" rx="10" fill="#182131"/>
+        <text y="-19" text-anchor="middle" fill="white" font-size="13">模拟位置（约）</text>
+      </g>
       <!-- Approximate GPS dot projected onto Official Trail Map -->
       <g id="officialGpsGroup" style="display:none; pointer-events:none;">
         <circle id="offGpsPulse" cx="0" cy="0" r="10" fill="#38bdf8" class="gps-pulse" />
@@ -2472,49 +2352,33 @@
       <div class="sim-speed-block">
         <span class="sim-speed-num" id="simValSpd">38</span>
         <span class="sim-speed-unit">KM / H</span>
-        <span class="sim-drop-line" id="simValDrop">落差 0 M</span>
-        <div class="sim-prog-track"><div class="sim-prog-fill" id="simProgBar"></div></div>
       </div>
       <div class="sim-meta-block">
-        <span class="sim-alt-line" id="simValAlt">海拔 2,754 m · 高级</span>
         <span class="sim-trail-title" id="simTrailTitle">云霄峰道</span>
-        <span class="sim-slope-line" id="simValSlope">坡度 19° · 中坡</span>
-        <span class="sim-prog-line" id="simValProgress">云霄峰道 · 进度 0% · 0:00</span>
-        <span class="sim-flag-line" id="simValFlag">下一面旗 · 78 m</span>
+        <span class="sim-bearing">
+          <svg id="simDirArrow" class="ui-ico" viewBox="0 0 24 24"><path d="M12 19V5"/><polyline points="6 11 12 5 18 11"/></svg>
+          <span id="simValFlag">下一面旗 · 78 m</span>
+        </span>
       </div>
     </div>
 
-    <!-- Top-Right Utility Pill + Sunset Clock -->
     <div class="sim-hud-top-right">
-      <div class="sim-top-pill">
-        <button type="button" class="sim-icon-btn" id="simBtnMap" title="打开立体雪场地图" aria-label="打开立体雪场地图">
-          <svg class="ui-ico" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21 3 6"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
-        </button>
-        <button type="button" class="sim-icon-btn" id="simBtnSound" title="切换风雪刻滑音效" aria-label="切换风雪刻滑音效">
-          <svg class="ui-ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-        </button>
-        <button type="button" class="sim-icon-btn" id="simBtnMenu" title="暂停 / 雪场衣橱 / 环境与线路" aria-label="暂停与设置菜单">
-          <svg class="ui-ico" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
-        </button>
-      </div>
-      <button type="button" class="sim-env-clock" id="simEnvClockBtn" title="点击切换天气与时段（云海傍晚 / 晴雪正午 / 日照金山 / 蓝调星空）">
-        <span class="sim-clock-num" id="simValClock">16:08</span>
-        <span class="sim-clock-weather" id="simValWeather">云海 · 傍晚</span>
+      <button type="button" class="sim-icon-btn" id="simBtnClean" aria-pressed="false" aria-label="净屏模式" title="隐藏或恢复滑行控件">
+        <svg class="ui-ico" viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3 3L21 21"/></svg>
+      </button>
+      <button type="button" class="sim-icon-btn" id="simBtnMenu" aria-label="暂停与设置" aria-haspopup="dialog" aria-controls="simPauseModal" title="暂停与设置">
+        <svg class="ui-ico" viewBox="0 0 24 24" style="stroke-width:4"><path d="M8 5v14M16 5v14"/></svg>
       </button>
     </div>
 
     <div class="sim-alert" id="simAlertBanner" hidden></div>
     <div class="sim-air-badge" id="simAirBadge" hidden></div>
-    <div class="sim-drag-hint" id="simDragHint" hidden>左右拖动换刃，上下拖动移重心，用右侧按键起跳、刹车和加速</div>
-
-    <!-- Bottom-Left Return Lift Pill -->
-    <button type="button" class="sim-lift-pill" id="simBtnLiftUp" title="乘缆车返回雪道起点">上车</button>
-
+    <button type="button" class="sim-mini" aria-label="查看模拟位置与切换雪道">
+      <canvas id="simMiniMap" width="300" height="210"></canvas>
+      <span>↑ 北</span><strong>模拟位置 · 换道</strong>
+    </button>
     <!-- Bottom-Right Circular Frosted Action Cluster -->
     <div class="sim-circle-cluster">
-      <div class="sim-dir-circle" aria-hidden="true" title="下一面旗方向">
-        <svg id="simDirArrow" class="ui-ico" viewBox="0 0 24 24"><path d="M12 19V5"/><polyline points="6 11 12 5 18 11"/></svg>
-      </div>
       <button type="button" class="sim-act-circle brake" id="simPadBrake" aria-label="推坡刹车">刹车</button>
       <button type="button" class="sim-act-circle boost" id="simPadBoost" aria-label="俯冲加速">加速</button>
       <button type="button" class="sim-act-circle jump" id="simPadJump" aria-label="起跳">跳</button>
@@ -2522,9 +2386,11 @@
 
     <!-- Cinematic Ink-Gold Launch Curtain -->
     <div class="sim-launch-curtain" id="simLaunch">
+      <button type="button" id="simBtnBack"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>返回</button>
       <span class="sim-launch-kicker">禾木 · 阿勒泰</span>
       <h2 class="sim-launch-title">吉克普林</h2>
-      <p class="sim-launch-sub">从云霄峰直滑云海，或先选一条雪道。</p>
+      <select id="simLaunchRoute" disabled aria-label="选择模拟雪道"></select>
+      <span id="simRouteInfo"></span>
       <div class="sim-launch-pills">
         <div class="sim-gold-seg" role="group" aria-label="板型选择">
           <button type="button" data-sim-style="ski">双板</button>
@@ -2536,28 +2402,27 @@
         </div>
       </div>
       <div class="sim-launch-cta">
-        <button type="button" class="sim-start-btn" id="simBtnStart">开始滑行</button>
+        <button type="button" class="sim-start-btn" id="simBtnStart" disabled>加载雪场…</button>
       </div>
-      <p class="sim-launch-tip">左右拖动换刃 · 上下拖动移重心 · 键盘支持 A/D/W/S/Space</p>
+      <p class="sim-launch-tip">左右换刃 · 上下移重心 · 点眼睛图标净屏</p>
     </div>
 
     <!-- PAUSED · 暂停 + 雪场衣橱 / 环境 / 视角 / 线路 -->
     <div class="sim-pause-modal" id="simPauseModal" hidden role="dialog" aria-modal="true" aria-label="模拟器暂停与衣橱">
-      <nav class="sim-pause-nav">
-        <span class="sim-pause-kicker">PAUSED · 暂停</span>
-        <button type="button" id="simBtnResume">继续滑</button>
-        <button type="button" id="simBtnPauseMap">雪场地图</button>
-        <hr />
-        <button type="button" data-pause-tab="wardrobe" class="active">角色衣橱</button>
-        <button type="button" data-pause-tab="env">环境时段</button>
-        <button type="button" data-pause-tab="cam">视角操控</button>
+      <div class="sim-pause-actions">
+        <button type="button" id="simBtnResume">继续滑行</button>
+        <button type="button" id="simBtnRestart">回到起点</button>
+        <button type="button" id="simBtnPauseMap">立体地图</button>
+        <button type="button" id="simBtnHome">退出模拟</button>
+      </div>
+      <nav class="sim-pause-nav" aria-label="模拟设置">
+        <button type="button" data-pause-tab="cam" class="active">视角操控</button>
         <button type="button" data-pause-tab="routes">切换雪道</button>
-        <hr />
-        <button type="button" id="simBtnRestart">回到雪道起点</button>
-        <button type="button" id="simBtnHome">回到主界面</button>
+        <button type="button" data-pause-tab="env">环境音效</button>
+        <button type="button" data-pause-tab="wardrobe">角色衣橱</button>
       </nav>
       <div class="sim-pause-body">
-        <div data-pause-pane="wardrobe">
+        <div data-pause-pane="wardrobe" hidden>
           <h3 class="sim-pane-title">雪场衣橱</h3>
           <div class="sim-launch-pills" style="margin-top:10px;margin-bottom:14px;">
             <div class="sim-gold-seg">
@@ -2598,26 +2463,46 @@
         </div>
 
         <div data-pause-pane="env" hidden>
-          <h3 class="sim-pane-title">环境与光影</h3>
+          <h3 class="sim-pane-title"><span id="simValClock"></span> · <span id="simValWeather"></span></h3>
           <div class="sim-choice-grid" id="simPauseEnvs" style="margin-top:12px;"></div>
+          <button type="button" class="sim-choice-card" id="simBtnSound" aria-pressed="false">
+          <svg class="ui-ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <span>滑行音效</span><strong>关</strong>
+          </button>
         </div>
 
-        <div data-pause-pane="cam" hidden>
+        <div data-pause-pane="cam">
           <h3 class="sim-pane-title">视角与操控</h3>
           <div class="sim-choice-grid" style="margin-top:12px;">
-            <button type="button" class="sim-choice-card active" data-sim-cam="0"><strong>第一人称 · 板头</strong><span>同款沉浸板头与压刃滚转</span></button>
+            <button type="button" class="sim-choice-card active" data-sim-cam="0"><strong>第一人称 · 板头</strong><span>跟随雪板转向和压刃</span></button>
             <button type="button" class="sim-choice-card" data-sim-cam="1"><strong>近距追尾</strong><span>展示你的雪服与雪板涂装</span></button>
             <button type="button" class="sim-choice-card" data-sim-cam="2"><strong>电影跟拍</strong><span>高空俯瞰整条粉雪山谷</span></button>
           </div>
           <div style="margin-top:14px;">
             <button type="button" class="sim-choice-card" id="simAutoToggle" style="width:100%;">自动巡航：关（手动滑行）</button>
           </div>
+          <div class="sim-stats">
+            <span class="sim-prog-line" id="simValProgress">云霄峰道 · 进度 0% · 0:00</span>
+            <span class="sim-alt-line" id="simValAlt">海拔 2,754 m · 高级</span>
+            <span class="sim-slope-line" id="simValSlope">坡度 19° · 中坡</span>
+            <span class="sim-drop-line" id="simValDrop">落差 0 M</span>
+          </div>
+          <p class="sim-launch-tip">左右拖动换刃，上下拖动移重心。键盘可用 A / D 转向，W / S 加减速，空格起跳，C 切换视角。</p>
         </div>
 
         <div data-pause-pane="routes" hidden>
-          <h3 class="sim-pane-title">选择真实吉克普林雪道</h3>
-          <p style="font-size:12px;line-height:1.5">红网位置为模拟布景，实际边界和开放情况请以雪场公告及现场标识为准。</p>
-          <div class="sim-choice-list" id="simPauseRoutes" style="margin-top:12px;"></div>
+          <div class="sim-route-layout">
+            <div class="sim-overview-wrap">
+              <canvas id="simOverview" width="600" height="400" aria-label="当前滑行线路，北向上"></canvas>
+              <strong id="simMapRoute"></strong>
+              红箭头为模拟位置 · 绿起点 · 白终点
+            </div>
+            <div>
+              <h3 class="sim-pane-title">切换雪道</h3>
+              <p style="font-size:12px;line-height:1.5">点击从新起点出发。红网仅作布景，边界与开放情况以现场为准。</p>
+              <div class="sim-choice-list" id="simPauseRoutes" style="margin-top:12px;"></div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -2634,7 +2519,7 @@
     </button>
     <button id="showSim" aria-pressed="false" aria-controls="simView">
       <svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 19l6-11 4 6 3-4 5 9H3z"/><circle cx="17.5" cy="5.5" r="2"/></svg>
-      模拟
+      <span id="simDockLabel">模拟</span>
     </button>
     <button class="ui-btn" id="btnGps" title="调用手机GPS/北斗卫星离线定位（无需蜂窝网络）">
       <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/></svg>
@@ -2950,7 +2835,7 @@
     showList.setAttribute('aria-pressed', String(isList));
     if (showSim) showSim.setAttribute('aria-pressed', String(isSim));
     if (typeof terrain3d !== 'undefined' && terrain3d) terrain3d.setActive(isMap && currentMode === 'osm');
-    if (typeof skiSim !== 'undefined' && skiSim) skiSim.setActive(isSim);
+    if (typeof skiSim !== 'undefined' && skiSim) skiSim.setActive(isSim, !!suspendedRide);
     if (isList && activeZone) {
       directory.querySelector('.selected')?.scrollIntoView({block:'nearest'});
     }
@@ -2967,7 +2852,62 @@
   }
   showMap.onclick = () => { setView('map'); if (hud.classList.contains('expanded')) setExpanded(false); };
   showList.onclick = () => setView('list');
-  if (showSim) showSim.onclick = () => { setTools(false); setView('sim'); };
+  let beforeSim = 'map', simTrail = null, suspendedRide = null;
+  const simText = document.getElementById('simDockLabel');
+  function showRideOnMap(pos) {
+    suspendedRide = pos;
+    osmStage.classList.toggle('show-ride', !!pos);
+    terrain3d?.setSimulatorPosition(pos);
+    const pin = document.getElementById('officialSimPin');
+    pin.style.display = pos ? 'block' : 'none';
+    if (pos) {
+      const [x,y] = llToOfficialXY(pos.lon,pos.lat);
+      pin.setAttribute('transform', 'translate(' + x + ',' + y + ')');
+      applyVB({x:x-250,y:y-250/ASPECT,w:500});
+    }
+    simText.textContent = pos ? '继续滑行' : '模拟';
+  }
+  function chooseSimTarget(zone, trail = null) {
+    if (suspendedRide) showRideOnMap(null);
+    simTrail = trail;
+    simText.textContent = trail ? '模拟此道' : zone && ZONES[zone].cat !== 'ban' ? '模拟此区' : '模拟';
+  }
+  function enterSim() {
+    beforeSim = shell.dataset.view;
+    setTools(false);
+    const resume = !!suspendedRide;
+    if (resume) showRideOnMap(null);
+    else {
+      if (skiSim) {
+        skiSim.setActive(false);
+        skiSim.selectStart(activeZone,region,simTrail);
+      } else {
+        document.querySelector('#simLaunch .sim-launch-tip').textContent = '模拟器没有加载成功，请联网刷新后重试。';
+      }
+    }
+    setView('sim');
+    if (resume) skiSim.setPaused(false);
+    else document.getElementById('simBtnBack').focus({preventScroll:true});
+  }
+  function exitSim(openTerrain = false) {
+    if (openTerrain) {
+      resetView();
+      showRideOnMap(skiSim.position());
+    }
+    setView(openTerrain ? 'map' : beforeSim);
+    if (openTerrain) setMode('osm');
+    showSim.focus({preventScroll:true});
+    if (history.state?.skiSimulator) history.back();
+  }
+  showSim.onclick = () => {
+    if (!history.state?.skiSimulator) history.pushState({skiSimulator:true}, '');
+    enterSim();
+  };
+  document.getElementById('simBtnBack').onclick = () => exitSim();
+  window.addEventListener('popstate', () => {
+    if (history.state?.skiSimulator) enterSim();
+    else if (!simView.hidden) exitSim();
+  });
   expand.onclick = () => setExpanded(!hud.classList.contains('expanded'));
   tools.onclick = () => setTools(panel.hidden);
   document.addEventListener('click', e => {
@@ -3023,6 +2963,12 @@
     zoomHint.textContent = isZoomed ? scaleStr + ' · 拖动平移' : '点选区域查看线路与实景';
     const scale = Math.min(svg.clientWidth / curVB.w, svg.clientHeight / curVB.h);
     svg.classList.toggle('compact', scale < 0.65);
+    if (suspendedRide && scale) {
+      const pin = document.getElementById('officialSimPin');
+      const [x,y] = llToOfficialXY(suspendedRide.lon,suspendedRide.lat);
+      const k = Math.min(3, .94/scale);
+      pin.setAttribute('transform', 'translate(' + x + ',' + y + ') scale(' + k + ')');
+    }
     if (scale && scale < 0.65 && !activeZone) {
       const k = Math.min(1.55, .32 / scale);
       badges.forEach(b => {
@@ -3054,6 +3000,7 @@
   }
 
   function renderHud(zid) {
+    chooseSimTarget(zid);
     hud.hidden = !zid;
     hud.className = 'inspector-panel';
     setExpanded(false);
@@ -3216,6 +3163,10 @@
   gifLightbox.addEventListener('click', (e) => { if (e.target === gifLightbox) closeLightbox(); });
 
   window.addEventListener('keydown', (e) => {
+    if (!simView.hidden) {
+      if (e.key === 'Escape' && !simView.classList.contains('is-riding')) exitSim();
+      return;
+    }
     if (e.key === 'Escape') {
       if (gifLightbox.classList.contains('open')) closeLightbox();
       else if (installModal.classList.contains('open')) installModal.classList.remove('open');
@@ -3351,6 +3302,11 @@
   var terrain3d = window.createHemuTerrain3D ? window.createHemuTerrain3D({
     container: osmStage,
     osmData: OSM_DATA,
+    onSelectTrail: trail => {
+      activeZone = null;
+      renderHud(null);
+      chooseSimTarget(null,trail);
+    },
     onSelectZone: (zid) => {
       activeZone = zid;
       cards.forEach(c => c.classList.toggle('selected', c.dataset.zone === zid));
@@ -3362,8 +3318,8 @@
   var skiSim = window.createHemuSkiSimulator ? window.createHemuSkiSimulator({
     container: simView,
     osmData: OSM_DATA,
-    onOpenMap: () => { setView('map'); setMode('osm'); },
-    onExitSim: () => setView('map')
+    onOpenMap: () => exitSim(true),
+    onExitSim: () => exitSim()
   }) : null;
 
   let currentMode = 'official';
@@ -3383,7 +3339,7 @@
   filterZones('all');
   new ResizeObserver(() => { if (svg.clientWidth) applyVB(curVB); }).observe(svg);
 
-  let watchId = null, simTimer = null, isRecording = false, lastPos = null;
+  let watchId = null, isRecording = false, lastPos = null;
   const TRACK_KEY = 'jikepulin_offline_track_v1';
   let trackPts = [];
   try { trackPts = JSON.parse(localStorage.getItem(TRACK_KEY) || '[]'); } catch(_) { trackPts = []; }
@@ -3438,7 +3394,6 @@
       teleStatus.textContent = '已停止定位'; return;
     }
     setView('map');
-    if (simTimer) stopSim();
     if (!navigator.geolocation) { teleBar.classList.add('active'); teleStatus.textContent = '浏览器不支持地理定位'; return; }
     btnGps.classList.add('is-active'); btnGps.querySelector('span').textContent = '定位中…';
     teleBar.classList.add('active'); teleStatus.textContent = '正在搜索卫星信号…';
@@ -3456,21 +3411,7 @@
     );
   });
 
-  const SIM_ROUTE = [
-    [87.5542,48.6294,2775,4.2],[87.5528,48.6284,2710,8.5],[87.5512,48.6272,2635,11.2],
-    [87.5496,48.6261,2560,12.6],[87.5482,48.6250,2480,11.8],[87.5470,48.6239,2405,10.4],
-    [87.5460,48.6230,2340,8.1],[87.5452,48.6224,2292,3.2]
-  ];
-  let simIdx = 0;
-  function stopSim() { if (simTimer) clearInterval(simTimer); simTimer = null; btnSim.classList.remove('is-active'); btnSim.querySelector('span').textContent = '模拟滑行'; }
-  btnSim.addEventListener('click', () => {
-    if (simTimer) { stopSim(); return; }
-    if (watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; btnGps.classList.remove('is-active'); btnGps.querySelector('span').textContent = '离线定位'; }
-    setView('map');
-    setMode('osm'); btnSim.classList.add('is-active'); btnSim.querySelector('span').textContent = '停止模拟'; simIdx = 0;
-    const tick = () => { const pt = SIM_ROUTE[simIdx % SIM_ROUTE.length]; updatePosition(pt[0], pt[1], pt[2], pt[3], 8, '模拟滑行(净泉谷→6索)'); simIdx++; };
-    tick(); simTimer = setInterval(tick, 900);
-  });
+  btnSim.addEventListener('click', () => showSim.click());
 
   btnRec.addEventListener('click', () => {
     isRecording = !isRecording;

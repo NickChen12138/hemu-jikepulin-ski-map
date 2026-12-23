@@ -296,6 +296,7 @@
     let boundaryCoords = [];
     let selectedFeature = null;
     let lastGps = null;
+    let simPosition = null, simPin = null;
     let trackPoints = [];
 
     // WebGL handles
@@ -642,11 +643,17 @@
       gpsPinEl.innerHTML = '<span class="gl3d-gps-ring"></span><span class="gl3d-gps-dot"></span><span class="gl3d-gps-tag">我的位置</span>';
       gpsPinEl.style.display = 'none';
       labelsEl.appendChild(gpsPinEl);
+      simPin = document.createElement('div');
+      simPin.id = 'simMapPin';
+      simPin.className = 'gl3d-gps-pin';
+      simPin.innerHTML = '<span class="gl3d-gps-dot"></span><span class="gl3d-gps-tag">模拟位置</span>';
+      labelsEl.appendChild(simPin);
     }
 
     function selectItem(item, fly) {
       selectedFeature = item;
       rebuildHighlightRibbon();
+      opts.onSelectTrail?.(item.kind === 'trail' ? item : null);
       if (item.kind === 'trail') {
         const refTxt = item.ref ? `${item.ref} · ` : '';
         const msg = `${refTxt}${item.name}（${item.style.label} · ${item.lenM}m · ${item.startEle}→${item.endEle}m 落差${item.dropM}m · 均坡${item.avgSlope}°/最大${item.maxSlope}°）`;
@@ -916,9 +923,9 @@
       const btnCenter = container.querySelector('#btnOsmCenter');
       if (btnIn) btnIn.addEventListener('click', () => { cam.dist = Math.max(0.28, cam.dist * 0.76); });
       if (btnOut) btnOut.addEventListener('click', () => { cam.dist = Math.min(2.4, cam.dist * 1.32); });
-      if (btnReset) btnReset.addEventListener('click', () => { selectedFeature = null; rebuildHighlightRibbon(); flyToRegion('all'); });
+      if (btnReset) btnReset.addEventListener('click', () => { selectedFeature = null; opts.onSelectTrail?.(null); rebuildHighlightRibbon(); flyToRegion('all'); });
       if (btnCenter) btnCenter.addEventListener('click', () => {
-        if (!lastGps) { infoPill.textContent = '请先点击「离线定位」或「工具 → 模拟滑行」'; return; }
+        if (!lastGps) { infoPill.textContent = '请先点击「离线定位」'; return; }
         flyToLonLat(lastGps.lon, lastGps.lat, 0.55);
       });
     }
@@ -989,7 +996,7 @@
       else gl.clearColor(0.11, 0.16, 0.24, 1.0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-      const centerY = 0.16 * cam.curRelief;
+      const centerY = (simPosition ? sampleEleSlope(simPosition.lon,simPosition.lat).yBase : 0.16) * cam.curRelief;
       const horiz = Math.cos(cam.curPitch) * cam.curDist;
       const eye = [
         cam.curTx + Math.sin(cam.curYaw) * horiz,
@@ -1077,6 +1084,14 @@
         item.el.style.zIndex = String(Math.round((1 - sp.depth) * 100));
       });
 
+      if (simPin && simPosition) {
+        const {lon,lat} = simPosition;
+        const [x,z] = llToWorldXZ(lon,lat);
+        const y = sampleEleSlope(lon,lat).yBase * cam.curRelief;
+        const sp = projectPoint(mvp,x,y+.004,z,cssW,cssH);
+        simPin.style.display = sp ? 'flex' : 'none';
+        if (sp) simPin.style.transform = `translate3d(${sp.x-7}px,${sp.y}px,0) translateY(-50%)`;
+      }
       if (gpsPinEl && lastGps) {
         const [gx, gz] = llToWorldXZ(lastGps.lon, lastGps.lat);
         const es = sampleEleSlope(lastGps.lon, lastGps.lat);
@@ -1152,7 +1167,8 @@
         createFloatingPins();
         setupSearch();
         setupInteractions();
-        flyToRegion('all');
+        if (simPosition) flyToLonLat(simPosition.lon,simPosition.lat,.65);
+        else flyToRegion('all');
         cam.curTx = cam.tx; cam.curTz = cam.tz; cam.curYaw = cam.yaw; cam.curPitch = cam.pitch; cam.curDist = cam.dist;
 
         ready = true;
@@ -1172,6 +1188,11 @@
       flyToZone(zid) {
         const pin = POWDER_3D_PINS.find(p => p.id === zid);
         if (pin) flyToLonLat(pin.lon, pin.lat, 0.72);
+      },
+      setSimulatorPosition(pos) {
+        simPosition = pos;
+        if (pos && ready) flyToLonLat(pos.lon,pos.lat,.65);
+        else if (simPin) simPin.style.display = 'none';
       },
       setPosition(pos) {
         lastGps = pos;

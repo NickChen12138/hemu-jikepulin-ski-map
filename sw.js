@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hemu-jikepulin-pwa-v7';
+const CACHE_NAME = 'hemu-jikepulin-pwa-v8';
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -60,7 +60,7 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    Promise.all(['hemu-jikepulin-pwa-v1', 'hemu-jikepulin-pwa-v2', 'hemu-jikepulin-pwa-v3', 'hemu-jikepulin-pwa-v4', 'hemu-jikepulin-pwa-v5', 'hemu-jikepulin-pwa-v6'].map(key => caches.delete(key)))
+    Promise.all(['hemu-jikepulin-pwa-v1', 'hemu-jikepulin-pwa-v2', 'hemu-jikepulin-pwa-v3', 'hemu-jikepulin-pwa-v4', 'hemu-jikepulin-pwa-v5', 'hemu-jikepulin-pwa-v6', 'hemu-jikepulin-pwa-v7'].map(key => caches.delete(key)))
       .then(() => self.clients.claim())
   );
 });

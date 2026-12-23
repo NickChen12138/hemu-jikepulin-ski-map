@@ -13,15 +13,21 @@
     dem: { width: 256, height: 256, minEle: 1193.0, maxEle: 2966.22, slopeMaxDeg: 60 }
   };
 
-  // Curated real Jikepulin OSM routes
-  const SIM_ROUTES = [
-    { id: 'yunxiaofeng', name: '云霄峰道', diff: '高级', ways: ['way/1127891878'], desc: '2762m 俯冲净泉谷云海，直接 6 索下站' },
-    { id: 'keketuohai',  name: '可可托海道', diff: '初级', ways: ['way/1127891929', 'way/1127891928'], desc: '云霄峰全景长滑，云海环绕 S 弯巡航' },
-    { id: 'jiangjun',    name: '将军山道', diff: '高级', ways: ['way/1127891922'], desc: '2150 望云台陡坡下切，穿越东区松林' },
-    { id: 'kanas',       name: '喀纳斯道', diff: '中级', ways: ['way/1060081276'], desc: '1850 飞云台出发，紧邻玫瑰谷粉雪区' },
-    { id: 'qinggeli',    name: '青格里道', diff: '高级', ways: ['way/1127891885', 'way/1127891887'], desc: '2450 观云台大落差长线直达西区大厅' },
-    { id: 'caihong',     name: '彩虹谷山脊线', diff: '野雪', ways: ['way/1595946570'], desc: '东区高陡天然脊线，临近雪崩警示区' },
-    { id: 'lingyun',     name: '泰加林道 · 凌云谷', diff: '野雪', ways: ['way/1127891903'], desc: '阿西麦里峰下东区旗舰野雪大谷' }
+  // A zone can point to an adjacent mapped piste rather than an unverified powder line.
+  const PRESETS = [
+    { zone:'z7', name:'云霄峰道', diff:'高级', ways:['way/1127891878'], desc:'东区 · 云霄峰至净泉谷' },
+    { name:'可可托海道', diff:'初级', ways:['way/1127891929','way/1127891925','way/1127891928'], desc:'东区 · 经吉克普林道连接段' },
+    { zone:'z2', name:'将军山道', diff:'高级', ways:['way/1127891922'], desc:'东区 · 将军山道下段' },
+    { name:'喀纳斯道', diff:'中级', ways:['way/1060081276'], desc:'西区 · 飞云台长线' },
+    { name:'青格里道 · 上段', diff:'高级', ways:['way/1127891885'], desc:'西区 · 观云台方向' },
+    { zone:'z8', name:'彩虹谷山脊线', diff:'野雪', ways:['way/1595946570'], desc:'彩虹谷 · 模拟山脊线' },
+    { zone:'z9', name:'泰加林道 · 凌云谷', diff:'野雪', ways:['way/1127891903'], desc:'凌云谷 · 泰加林道' },
+    { zone:'z1', name:'滴水泉道', diff:'高级', ways:['way/1127891875'], desc:'东区 · 净泉谷' },
+    { zone:'z3', name:'野卡峡道', diff:'中级', ways:['way/1127891921'], desc:'西区 · 野卡峡林区邻近雪道' },
+    { zone:'z4', name:'禾木道', diff:'中级', ways:['way/1127891947'], desc:'西区 · 玫瑰谷邻近雪道' },
+    { zone:'z5', name:'盘古道', diff:'高级', ways:['way/1127891905'], desc:'西区 · 柳兰谷邻近雪道' },
+    { zone:'z6', name:'神石城道', diff:'中级', ways:['way/1127891945'], desc:'西区 · 金莲花谷邻近雪道' },
+    { name:'青格里道 · 下段', diff:'中级', ways:['way/1127891887'], desc:'西区 · 独立下段' }
   ];
 
   // 4 Alpine atmosphere presets (WSW sunset sun directly ahead over the Altai cloud sea!)
@@ -536,7 +542,6 @@
         carveGain.gain.setTargetAtTime(cAmt * 0.16, now, 0.05);
       },
       mute() {
-        enabled = false;
         if (windGain && carveGain && ctx) {
           windGain.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
           carveGain.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
@@ -549,27 +554,24 @@
     const container = opts.container;
     const osmData = opts.osmData;
     const onOpenMap = opts.onOpenMap || function () {};
+    const SIM_ROUTES = PRESETS.slice();
     const onExitSim = opts.onExitSim || function () {};
 
     const canvas = container.querySelector('#simCanvas');
     const launchEl = container.querySelector('#simLaunch');
     const pauseEl = container.querySelector('#simPauseModal');
     const btnStartRun = container.querySelector('#simBtnStart');
-    const btnOpenMap = container.querySelector('#simBtnMap');
+    const btnClean = container.querySelector('#simBtnClean');
     const btnSound = container.querySelector('#simBtnSound');
     const btnMenu = container.querySelector('#simBtnMenu');
-    const envClockBtn = container.querySelector('#simEnvClockBtn');
-    const btnLiftUp = container.querySelector('#simBtnLiftUp');
     const padBrake = container.querySelector('#simPadBrake');
     const padBoost = container.querySelector('#simPadBoost');
     const padJump = container.querySelector('#simPadJump');
     const dirArrow = container.querySelector('#simDirArrow');
-    const dragHintEl = container.querySelector('#simDragHint');
 
     // HUD readouts
     const elSpd = container.querySelector('#simValSpd');
     const elDrop = container.querySelector('#simValDrop');
-    const elProgBar = container.querySelector('#simProgBar');
     const elAlt = container.querySelector('#simValAlt');
     const elTrailTitle = container.querySelector('#simTrailTitle');
     const elSlope = container.querySelector('#simValSlope');
@@ -853,7 +855,7 @@
     }
 
     // Decorative resort fencing. Only the centreline comes from OSM.
-    // Follow both edges in metre space, leaving gaps and skipping tight bends.
+    // Follow both piste edges continuously, including the last partial panel.
     function buildNets() {
       netCount = 0;
       if (SIM_ROUTES[rider.routeIdx].diff === '野雪' || activeRoutePts.length < 2) return;
@@ -877,11 +879,8 @@
         return [x-dz*offset,z+dx*offset];
       }
       for (const side of [-1,1]) {
-        for (let d = 0; d+2.5 < length; d += 2.5) {
-          if ((d+(side>0 ? 95 : 0)) % 240 >= 150) continue;
-          const a = edge(d,side), b = edge(d+2.5,side);
-          const seg = Math.hypot(b[0]-a[0],b[1]-a[1]);
-          if (seg < 1 || seg > 4.2) continue;
+        for (let d = 0; d < length; d += 2.5) {
+          const a = edge(d,side), b = edge(Math.min(length,d+2.5),side);
           function point(t, h) {
             const x = a[0]+(b[0]-a[0])*t, z = a[1]+(b[1]-a[1])*t;
             return [...metersToWorld(x,sampleEleOnly(x,z),z,h),t,h];
@@ -939,9 +938,98 @@
       flagCount = verts.length / 6;
     }
 
+    // North-up overview and local follow map share the terrain's metre projection.
+    const mini = container.querySelector('#simMiniMap');
+    const overview = container.querySelector('#simOverview');
+    const routeSelect = container.querySelector('#simLaunchRoute');
+    let satellite, routePath, trailPath, lastMapTime = -Infinity;
+
+    function drawRouteMap(canvas, full) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      let x = rider.xM, z = rider.zM, scale = w/520;
+      if (full) {
+        const xs = activeRoutePts.map(p => p.xM).concat(x);
+        const zs = activeRoutePts.map(p => p.zM).concat(z);
+        x = (Math.min(...xs)+Math.max(...xs))/2;
+        z = (Math.min(...zs)+Math.max(...zs))/2;
+        scale = Math.min((w-84)/Math.max(100,Math.max(...xs)-Math.min(...xs)),
+                         (h-84)/Math.max(100,Math.max(...zs)-Math.min(...zs)));
+      }
+      ctx.save();
+      ctx.fillStyle = '#162438';
+      ctx.fillRect(0,0,w,h);
+      ctx.translate(w/2,h/2);
+      ctx.scale(scale,scale);
+      ctx.translate(-x,-z);
+      ctx.globalAlpha = .58;
+      ctx.drawImage(satellite,-meta.meters.width/2,-meta.meters.height/2,meta.meters.width,meta.meters.height);
+      ctx.lineCap = ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#e2edf9';
+      ctx.lineWidth = 2/scale;
+      ctx.stroke(trailPath);
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = 13/scale;
+      ctx.strokeStyle = '#182334';
+      ctx.stroke(routePath);
+      ctx.lineWidth = 7/scale;
+      ctx.strokeStyle = '#ffce68';
+      ctx.stroke(routePath);
+      const start = activeRoutePts[0], end = activeRoutePts[activeRoutePts.length-1];
+      for (const pt of [start,end]) {
+        ctx.fillStyle = pt === start ? '#55e7ae' : '#fff';
+        ctx.beginPath(); ctx.arc(pt.xM,pt.zM,10/scale,0,2*Math.PI); ctx.fill();
+        ctx.lineWidth = 3/scale; ctx.strokeStyle = '#192531'; ctx.stroke();
+      }
+      ctx.translate(rider.xM,rider.zM);
+      ctx.scale(1/scale,1/scale);
+      ctx.rotate(rider.heading);
+      ctx.beginPath(); ctx.moveTo(23,0); ctx.lineTo(-14,-14); ctx.lineTo(-8,0); ctx.lineTo(-14,14); ctx.closePath();
+      ctx.fillStyle = '#ff5744'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.stroke(); ctx.fill();
+      ctx.restore();
+    }
+
+    function populateRoutes() {
+      routeSelect.replaceChildren();
+      const list = container.querySelector('#simPauseRoutes');
+      list.replaceChildren();
+      SIM_ROUTES.forEach((r,i) => {
+        routeSelect.add(new Option(r.name + ' · ' + r.diff, i));
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'sim-choice-row';
+        row.dataset.simRoute = i;
+        row.innerHTML = '<span><strong></strong><small></small></span><em></em>';
+        row.querySelector('strong').textContent = r.name;
+        row.querySelector('small').textContent = r.desc;
+        row.querySelector('em').textContent = r.diff;
+        list.append(row);
+      });
+    }
+
+    function selectStart(zone, region, trail) {
+      SIM_ROUTES.length = PRESETS.length;
+      const zoneId = zone || ({west:'z3', east:'z1', valley:'z9'})[region];
+      let idx = zoneId ? SIM_ROUTES.findIndex(r => r.zone === zoneId) : -1;
+      if (trail) {
+        idx = SIM_ROUTES.findIndex(r => r.ways.length === 1 && r.ways[0] === trail.id);
+        if (idx < 0) {
+          idx = SIM_ROUTES.push({ name:trail.name, ways:[trail.id], diff:trail.diff === 'expert' ? '野雪' : trail.style.label,
+            desc:'立体地图选中段 · ' + trail.lenM + ' m' }) - 1;
+        }
+      }
+      if (idx < 0) idx = rider.routeIdx < PRESETS.length ? rider.routeIdx : 0;
+      rider.routeIdx = idx;
+      populateRoutes();
+      routeSelect.value = idx;
+      if (ready) loadRoute(idx);
+    }
+
     function loadRoute(idx) {
       rider.routeIdx = ((idx % SIM_ROUTES.length) + SIM_ROUTES.length) % SIM_ROUTES.length;
       const rt = SIM_ROUTES[rider.routeIdx];
+      routeSelect.value = rider.routeIdx;
+      container.querySelector('#simRouteInfo').textContent = rt.desc + (rt.diff === '野雪' ? ' · 无红网' : ' · 模拟红网');
       activeRoutePts.length = 0;
       rt.ways.forEach(wid => {
         const feat = osmData.features.find(f => f.id === wid);
@@ -954,6 +1042,11 @@
           });
         }
       });
+      const first = activeRoutePts[0], last = activeRoutePts[activeRoutePts.length-1];
+      if (sampleEleOnly(first.xM,first.zM) < sampleEleOnly(last.xM,last.zM)) activeRoutePts.reverse();
+      routePath = new Path2D();
+      for (const p of activeRoutePts) routePath.lineTo(p.xM,p.zM);
+      lastMapTime = -Infinity;
       if (gl) { buildRouteFlags(); buildNets(); }
       resetRider();
       syncUiSelections();
@@ -1281,13 +1374,13 @@
 
       if (elSpd) elSpd.textContent = Math.round(kmh);
       if (elDrop) elDrop.textContent = `落差 ${dropM} M`;
-      if (elProgBar) elProgBar.style.width = `${Math.max(4, progPct)}%`;
       if (elAlt) elAlt.textContent = `海拔 ${Math.round(nextDem.ele).toLocaleString()} m${rider.onPiste ? ' · ' + rt.diff : ''}`;
       if (elTrailTitle) elTrailTitle.textContent = rider.onPiste ? rt.name : '道外';
       if (elSlope) elSlope.textContent = `坡度 ${slopeDeg}° · ${slopeWord}`;
       if (elProgress) elProgress.textContent = `${rt.name} · 进度 ${progPct}% · ${mins}:${secs}`;
 
       if (elNextFlag) {
+        dirArrow.style.display = rider.nextFlagIdx < routeFlags.length ? '' : 'none';
         if (rider.nextFlagIdx < routeFlags.length) {
           const nf = routeFlags[rider.nextFlagIdx];
           const df = Math.round(Math.hypot(nf.xM - rider.xM, nf.zM - rider.zM));
@@ -1298,7 +1391,7 @@
             dirArrow.style.transform = `rotate(${(angToFlag * 180 / Math.PI).toFixed(0)}deg)`;
           }
         } else {
-          elNextFlag.textContent = '已接近雪道终点 · 点「上车」回顶';
+          elNextFlag.textContent = '接近终点';
         }
       }
 
@@ -1339,6 +1432,10 @@
       totalTime += dt;
 
       if (launched && !paused) stepPhysics(dt);
+      if (launched && !paused && !container.classList.contains('is-clean') && now-lastMapTime > 100) {
+        drawRouteMap(mini,false);
+        lastMapTime = now;
+      }
 
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       const cssW = canvas.clientWidth, cssH = canvas.clientHeight;
@@ -1577,23 +1674,32 @@
       syncUiSelections();
     }
 
+    let dragOrigin = null;
+    function clearControls() {
+      dragOrigin = null;
+      Object.assign(input, { left:false, right:false, brake:false, boost:false, jumpQueued:false, dragX:0, dragY:0 });
+      container.querySelectorAll('.pressed').forEach(b => b.classList.remove('pressed'));
+    }
+
     function setPaused(on) {
       paused = !!on;
-      if (pauseEl) pauseEl.hidden = !paused;
-      if (paused) audio.mute();
+      container.classList.toggle('is-paused', paused);
+      pauseEl.hidden = !paused;
+      if (paused) {
+        drawRouteMap(overview,true);
+        container.querySelector('#simMapRoute').textContent = SIM_ROUTES[rider.routeIdx].name;
+        clearControls();
+        audio.mute();
+        container.querySelector('#simBtnResume').focus({preventScroll:true});
+      } else if (active) btnMenu.focus({preventScroll:true});
     }
 
     function startRide() {
       launched = true;
-      paused = false;
       container.classList.add('is-riding');
       if (launchEl) launchEl.hidden = true;
-      if (pauseEl) pauseEl.hidden = true;
+      setPaused(false);
       resetRider();
-      if (dragHintEl) {
-        dragHintEl.hidden = false;
-        setTimeout(() => { if (dragHintEl) dragHintEl.hidden = true; }, 4500);
-      }
     }
 
     function syncUiSelections() {
@@ -1631,13 +1737,11 @@
     }
 
     function bindUi() {
-      // Populate Pause Menu interactive grids (Routes, Environments, Wardrobe)
-      const routeListEl = container.querySelector('#simPauseRoutes');
-      if (routeListEl) {
-        routeListEl.innerHTML = SIM_ROUTES.map((r, i) =>
-          `<button type="button" class="sim-choice-row" data-sim-route="${i}"><span><strong>${r.name}</strong><small>${r.desc}</small></span><em>${r.diff}</em></button>`
-        ).join('');
-      }
+      routeSelect.addEventListener('change', () => loadRoute(Number(routeSelect.value)));
+      mini.parentElement.addEventListener('click', () => {
+        setPaused(true);
+        container.querySelector('[data-pause-tab="routes"]').click();
+      });
       const envListEl = container.querySelector('#simPauseEnvs');
       if (envListEl) {
         envListEl.innerHTML = ENVIRONMENTS.map((e, i) =>
@@ -1678,18 +1782,22 @@
         else if (t.dataset.pauseTab) {
           container.querySelectorAll('[data-pause-tab]').forEach(b => b.classList.toggle('active', b === t));
           container.querySelectorAll('[data-pause-pane]').forEach(p => { p.hidden = p.dataset.pausePane !== t.dataset.pauseTab; });
+          pauseEl.querySelector('.sim-pause-body').scrollTop = 0;
         }
       });
 
       if (btnStartRun) btnStartRun.addEventListener('click', startRide);
-      if (btnOpenMap) btnOpenMap.addEventListener('click', () => { setPaused(false); onOpenMap(); });
+      btnClean.addEventListener('click', () => {
+        clearControls();
+        btnClean.setAttribute('aria-pressed', String(container.classList.toggle('is-clean')));
+      });
       if (btnSound) btnSound.addEventListener('click', () => {
         const on = audio.toggle();
         btnSound.classList.toggle('is-on', on);
+        btnSound.setAttribute('aria-pressed', String(on));
+        btnSound.querySelector('strong').textContent = on ? '开' : '关';
       });
       if (btnMenu) btnMenu.addEventListener('click', () => setPaused(!paused));
-      if (envClockBtn) envClockBtn.addEventListener('click', () => setEnv(envIdx + 1));
-      if (btnLiftUp) btnLiftUp.addEventListener('click', resetRider);
 
       const btnResume = container.querySelector('#simBtnResume');
       const btnRestart = container.querySelector('#simBtnRestart');
@@ -1698,8 +1806,8 @@
       const btnAuto = container.querySelector('#simAutoToggle');
       if (btnResume) btnResume.addEventListener('click', () => setPaused(false));
       if (btnRestart) btnRestart.addEventListener('click', () => { resetRider(); setPaused(false); });
-      if (btnHome) btnHome.addEventListener('click', () => { setPaused(false); launched = false; container.classList.remove('is-riding'); if (launchEl) launchEl.hidden = false; });
-      if (btnPauseMap) btnPauseMap.addEventListener('click', () => { setPaused(false); onOpenMap(); });
+      btnHome.addEventListener('click', onExitSim);
+      btnPauseMap.addEventListener('click', onOpenMap);
       if (btnAuto) btnAuto.addEventListener('click', () => { rider.autopilot = !rider.autopilot; syncUiSelections(); });
 
       // Right-hand circular touch buttons (Brake / Boost / Jump)
@@ -1723,7 +1831,6 @@
       }
 
       // Direct screen drag: 左右换刃，上下移重心 (exact interaction from IMG_8732!)
-      let dragOrigin = null;
       canvas.addEventListener('pointerdown', (e) => {
         if (!launched || paused) return;
         dragOrigin = { x: e.clientX, y: e.clientY };
@@ -1743,7 +1850,8 @@
 
       // Desktop keyboard support
       window.addEventListener('keydown', (e) => {
-        if (!active || !launched) return;
+        if (!active || !launched || (e.repeat && e.key === 'Escape')) return;
+        if (e.code === 'Space' && e.target === btnClean && btnClean.matches(':focus-visible')) return;
         if (e.key === 'Escape') { setPaused(!paused); return; }
         if (paused) return;
         if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') input.left = true;
@@ -1819,23 +1927,50 @@
         const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
         if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, satImg);
+        satellite = satImg;
+        trailPath = new Path2D();
+        for (const s of allTrailSegs) {
+          trailPath.moveTo(s.ax,s.az);
+          trailPath.lineTo(s.bx,s.bz);
+        }
 
         bindUi();
         setEnv(0);
-        loadRoute(0);
+        loadRoute(rider.routeIdx);
 
         ready = true;
+        routeSelect.disabled = false;
+        btnStartRun.disabled = false;
+        btnStartRun.textContent = '开始滑行';
         requestAnimationFrame(renderFrame);
       } catch (err) {
-        if (elProgress) elProgress.textContent = '模拟器初始化失败：' + (err && err.message ? err.message : err);
+        const tip = launchEl.querySelector('.sim-launch-tip');
+        tip.textContent = '模拟器加载失败，请返回后刷新页面。' + (err.message || err);
+        btnStartRun.textContent = '加载失败';
       }
     }
 
     let initialized = false;
     return {
-      setActive(on) {
+      selectStart,
+      position() {
+        if (!launched) return null;
+        const [lon,lat] = metersToLL(rider.xM, rider.zM);
+        return {lon,lat,route:SIM_ROUTES[rider.routeIdx].name};
+      },
+      setActive(on, preserveRide = false) {
         active = !!on;
-        if (!active) audio.mute();
+        if (!active) {
+          audio.mute();
+          clearControls();
+          if (!preserveRide) {
+            launched = paused = false;
+            container.classList.remove('is-riding','is-paused','is-clean');
+            btnClean.setAttribute('aria-pressed','false');
+            pauseEl.hidden = true;
+            launchEl.hidden = false;
+          }
+        }
         if (active && !initialized) {
           initialized = true;
           init();
